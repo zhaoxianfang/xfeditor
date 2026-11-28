@@ -6605,14 +6605,26 @@
                 var markdownText = this.getMarkdown();
                 if (markdownText) {
                     var settings = this.settings;
+                    // ★ v2.1.1-FIX: 保存 marked 收集到的标题数据。旧实现传入字面量 []，
+                    //   渲染后 TOC 数据即丢失，导出的页面只有 "[TOC]" 空占位文本。
+                    var tocEntries = [];
                     var rendererOptions = this._buildRendererOptions(settings, {toc: opts.toc, tocm: false});
                     var markedOptions = {
-                        renderer: xfEditor.markedRenderer([], rendererOptions),
+                        renderer: xfEditor.markedRenderer(tocEntries, rendererOptions),
                         gfm: settings.gfm, tables: true, breaks: true,
                         pedantic: false, sanitize: false,
                         smartLists: true, smartypants: true
                     };
                     rawHTML = xfEditor._renderMarkdownPipeline(markdownText, markedOptions, rendererOptions, settings);
+                    // ★ v2.1.1-FIX: 回退渲染同样要把占位符替换为真实可导航目录。
+                    if (opts.toc && tocEntries.length) {
+                        var tocWrap = xfEditor.dom('<div><div class="markdown-toc xf_editor-markdown-toc"></div></div>');
+                        xfEditor.markdownToCRenderer(tocEntries, tocWrap, false, settings.tocStartLevel || 1);
+                        var tocInner = tocWrap.find('.markdown-toc').html();
+                        rawHTML = rawHTML.replace(
+                            /<div class="markdown-toc xf_editor-markdown-toc">[\s\S]*?<\/div>/,
+                            '<div class="markdown-toc xf_editor-markdown-toc">' + tocInner + '</div>');
+                    }
                 }
             }
             rawHTML = rawHTML || '';
@@ -7546,6 +7558,35 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('function getAttr(el,k){return el.getAttribute(k);}');
             s.push('function rmAttr(el,k){el.removeAttribute(k);}');
             s.push('');
+            // --- TOC 目录导航（★ v2.1.1-FIX：独立导出页不依赖 xfEditor 全局对象）---
+            //   原生锚点在 iframe / 自定义滚动容器 / data-anchor 与 href 编码不一致时定位不准，
+            //   这里与编辑器内 bindTocNavigation 保持同样的解析与 scrollIntoView 策略。
+            if (f.toc) {
+            s.push('function initTocNavigation(root){');
+            s.push('  if(!root)return;');
+            s.push('  var links=$dom(".markdown-toc-list a",root);');
+            s.push('  for(var i=0;i<links.length;i++){(function(link){');
+            s.push('    addEvt(link,"click",function(e){');
+            s.push('      var href=getAttr(link,"href")||"";');
+            s.push('      if(href.charAt(0)!=="#"||href.length<2)return;');
+            s.push('      var anchor=getAttr(link,"data-anchor")||"";');
+            s.push('      if(!anchor){try{anchor=decodeURIComponent(href.slice(1));}catch(err){anchor=href.slice(1);}}');
+            s.push('      if(!anchor)return;');
+            s.push('      var target=null;');
+            s.push('      var nodes=$dom("[id]",root);');
+            s.push('      for(var j=0;j<nodes.length;j++){if(nodes[j].id===anchor){target=nodes[j];break;}}');
+            s.push('      if(!target){var names=$dom("a[name]",root);for(var j=0;j<names.length;j++){if(getAttr(names[j],"name")===anchor){target=names[j];break;}}}');
+            s.push('      if(!target){var heads=$dom("h1,h2,h3,h4,h5,h6,h7,h8",root);for(var j=0;j<heads.length;j++){if((heads[j].textContent||"").trim()===anchor){target=heads[j];break;}}}');
+            s.push('      if(!target)return;');
+            s.push('      e.preventDefault();if(e.stopPropagation)e.stopPropagation();');
+            s.push('      try{target.style.scrollMarginTop="12px";target.scrollIntoView({behavior:"smooth",block:"start"});}catch(err){try{target.scrollIntoView();}catch(err2){}}');
+            s.push('      var oldOutline=target.style.outline;');
+            s.push('      target.style.outline="2px solid #2196F3";');
+            s.push('      _win.setTimeout(function(){target.style.outline=oldOutline;},1600);');
+            s.push('    });');
+            s.push('  })(links[i]);}');
+            s.push('}');
+            }
             // --- ECharts 初始化（被动模式：仅 echarts 已由父页面引入时才渲染）---
             if (f.echarts) {
             s.push('function initECharts(container){');
@@ -8108,6 +8149,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('  if(!c||c.nodeType!==1)return;');
             // 构建初始化列表 — 基于编译时检测到的功能特性
             s.push('  var inits=[];');
+            if (f.toc)       { s.push('  inits.push({name:"tocNavigation",fn:function(){initTocNavigation(c);}});'); }
             if (f.tooltip)   { s.push('  inits.push({name:"tooltips",fn:function(){initTooltips(c);}});'); }
             if (f.tabs)      { s.push('  inits.push({name:"tabs",fn:function(){initTabs(c);}});'); }
             if (f.banner)    { s.push('  inits.push({name:"banners",fn:function(){initBanners(c);}});'); }
@@ -15421,40 +15463,52 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
             if (!target) return;
 
-            // 定位实际滚动容器：优先预览区，其次向上查找第一个可滚动祖先。
-            var scroller = previewEl || null;
-            if (!scroller) {
-                var ancestor = target.parentElement;
-                while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
-                    var computed = null;
-                    try { computed = window.getComputedStyle ? window.getComputedStyle(ancestor) : null; } catch (styleErr) {}
-                    if (computed && (computed.overflowY === "auto" || computed.overflowY === "scroll" || computed.overflow === "auto")) {
-                        scroller = ancestor;
-                        break;
-                    }
-                    ancestor = ancestor.parentElement;
-                }
-            }
-
-            var targetRect = target.getBoundingClientRect();
-            var scrollerRect = scroller ? scroller.getBoundingClientRect() : { top: 0, height: window.innerHeight || 0 };
-            var currentTop = scroller ? scroller.scrollTop : (window.pageYOffset || document.documentElement.scrollTop || 0);
-            var offset = targetRect.top - scrollerRect.top;
-            var maxTop = scroller
-                ? Math.max(0, scroller.scrollHeight - scroller.clientHeight)
-                : Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0));
-            var destTop = Math.max(0, Math.min(maxTop, currentTop + offset - 12));
-
+            // ★ v2.1.1-FIX: 统一使用浏览器原生 scrollIntoView 完成定位。
+            //   历史实现只查找「overflow:auto/scroll 的第一个祖先」，会把
+            //   「overflow:auto 但 scrollHeight === clientHeight」的展示容器误判为滚动容器，
+            //   调用它的 scrollTo(0) 后页面完全不动（examples/full-preview.html 与 getHTML 导出页）。
+            //   scrollIntoView 会自动滚动目标的所有可滚动祖先（含 document.scrollingElement），
+            //   因此天然兼容页面滚动、内部滚动区与二者嵌套的场景。
+            var didScroll = false;
             try {
-                if (scroller && typeof scroller.scrollTo === "function") {
-                    scroller.scrollTo({ top: destTop, behavior: "smooth" });
-                } else if (scroller) {
-                    scroller.scrollTop = destTop;
-                } else if (typeof window.scrollTo === "function") {
-                    window.scrollTo({ top: destTop, behavior: "smooth" });
+                if (typeof target.scrollIntoView === "function") {
+                    var oldScrollMargin = target.style.scrollMarginTop;
+                    target.style.scrollMarginTop = "12px";
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    target.style.scrollMarginTop = oldScrollMargin;
+                    didScroll = true;
                 }
-            } catch (scrollErr) {
-                if (scroller) scroller.scrollTop = destTop;
+            } catch (scrollIntoViewErr) {}
+
+            if (!didScroll) {
+                // 降级路径：仅滚动「确实溢出」的祖先容器，最后再滚动窗口。
+                var scrollableNodes = [];
+                var ancestorNode = target.parentElement;
+                while (ancestorNode && ancestorNode !== document.body && ancestorNode !== document.documentElement) {
+                    var ancestorStyle = null;
+                    try { ancestorStyle = window.getComputedStyle ? window.getComputedStyle(ancestorNode) : null; } catch (styleErr) {}
+                    var canScroll = ancestorStyle &&
+                        (ancestorStyle.overflowY === "auto" || ancestorStyle.overflowY === "scroll" ||
+                         ancestorStyle.overflow === "auto" || ancestorStyle.overflow === "scroll") &&
+                        ancestorNode.scrollHeight > ancestorNode.clientHeight + 1;
+                    if (canScroll) scrollableNodes.push(ancestorNode);
+                    ancestorNode = ancestorNode.parentElement;
+                }
+                for (var scrollIndex = 0; scrollIndex < scrollableNodes.length; scrollIndex++) {
+                    var scrollNode = scrollableNodes[scrollIndex];
+                    var nodeRect = scrollNode.getBoundingClientRect();
+                    var innerRect = target.getBoundingClientRect();
+                    var nodeTop = Math.max(0, Math.min(
+                        scrollNode.scrollHeight - scrollNode.clientHeight,
+                        scrollNode.scrollTop + innerRect.top - nodeRect.top - 12));
+                    try { scrollNode.scrollTo({ top: nodeTop, behavior: "smooth" }); }
+                    catch (nodeScrollErr) { scrollNode.scrollTop = nodeTop; }
+                }
+                var windowTop = Math.max(0, Math.min(
+                    Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0)),
+                    (window.pageYOffset || document.documentElement.scrollTop || 0) + target.getBoundingClientRect().top - 12));
+                try { window.scrollTo({ top: windowTop, behavior: "smooth" }); }
+                catch (windowScrollErr) { window.scrollTo(0, windowTop); }
             }
 
             // 与章节同步引擎协同：目录导航归属于预览区主控，滚动后同步左侧编辑区。
@@ -17379,8 +17433,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         {
             div.tocContainer = this.markdownToCRenderer(markdownToC, tocContainer, settings.tocDropdown, settings.tocStartLevel);
 
-            // ★ v2.1.1: 纯预览模式同样需要显式目录跳转（原生锚点在独立滚动容器内定位不准）。
-            xfEditor.bindTocNavigation(tocContainer, null, null);
+            // ★ v2.1.1-FIX: 纯预览模式同样需要显式目录跳转。
+            //   第二参数必须传「真正包含标题的预览容器」，否则当 tocContainer 位于页面外部时，
+            //   bindTocNavigation 会在目录容器内查找标题，永远找不到而无法跳转。
+            xfEditor.bindTocNavigation(tocContainer, div[0], null);
 
             if (settings.tocDropdown || div.find("." + this.classPrefix + "toc-menu").length > 0)
             {

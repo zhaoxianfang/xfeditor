@@ -1196,6 +1196,8 @@ var editor = xfEditor("editor-container", {
 - TOC 链接直接指向标题真实 ID，并携带 `data-anchor`；点击目录时由 `xfEditor.bindTocNavigation()` 显式定位目标，滚动到预览区可视范围，并同步左侧编辑区到对应章节。
 - 三种目录形态均已覆盖：预览区内 `[TOC]`、`tocDropdown: true` 下拉目录、外部 `tocContainer` 自定义容器。
 - 兼容历史 `href="#显示文本"` 与 `<a name="标题">` 锚点（按规范化文本兜底匹配）。
+- **纯预览与导出页**：`xfEditor.markdownToHTML()` 渲染的页面、`getHTML({wrap:true})` 导出的完整网页（含默认 `minify:true` 与 `wrap:false` 片段模式）均内置目录导航；导出脚本不依赖 `xfEditor` 全局对象，可离线打开直接跳转。
+- **滚动定位策略**：统一调用 `target.scrollIntoView({behavior:"smooth", block:"start"})`，自动滚动页面与所有可滚动祖先，修复「`overflow:auto` 但内容未溢出的容器被误判为滚动容器、点击后页面不动」的缺陷；保留 12px 顶部间距并短暂高亮目标标题。
 
 **安全说明（v2.1.1）**：XSS 过滤不再对 `<pre>/<code>` 做占位豁免；`javascript&colon;` 等实体编码协议、`/onerror` 属性分隔符均被拦截；tooltip iframe 仅允许 http(s) 且带 sandbox。
 
