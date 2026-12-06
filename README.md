@@ -144,6 +144,7 @@ xfEditor 支持 **40+ 种语法和功能**，远超标准 Markdown。以下为�
 | 功能 | 说明 | 配置 |
 |------|------|------|
 | 同步滚动 | 先按 H1~H8 标题章节定位，再按章节内容高度比例双向同步；主控区 TTL 过期、媒体加载自动重建 | `syncScroll: true` |
+| 双栏宽度拖动 | 鼠标/触摸拖动中间竖分割线动态调整编辑区与预览区宽度；双击复位，支持方向键/Home/End 调整 | `splitRatio: 0.5` |
 | 表格行列编辑 | 预览区点击单元格插入/删除行列 | `tableEdit: true` |
 | 图片尺寸编辑 | 拖拽+精确输入图片尺寸 | `imageResize: true` |
 | 代码复制按钮 | 代码块右上角一键复制 | 默认 |
@@ -495,6 +496,7 @@ editor.exportFile("文档", "markdown"); // 导出文件
 | `scrollToLineNum(line, linePercent)` | 滚动编辑区到指定行并按章节规则同步预览 |
 | `destroy()` | 销毁实例，释放所有监听器/定时器/动画帧 |
 | `watch()` / `unwatch()` | 开启/关闭实时预览 |
+| `setSplitRatio(ratio)` / `getSplitRatio()` | 设置/读取双栏宽度比例（`0.2~0.8`，也接受 `50` / `"50%"`） |
 | `previewing()` / `previewed()` | 进入/退出纯预览模式 |
 | `fullscreen()` / `fullscreenExit()` | 进入/退出全屏 |
 | `show()` / `hide()` | 显示/隐藏编辑器 |

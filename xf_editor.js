@@ -1919,6 +1919,7 @@
         banner               : true,           // 启用轮播图语法 [[banner]]
         tooltip              : true,           // 启用悬浮提示语法 [text](tooltip:tip)
         syncScroll           : true,           // 启用编辑区和预览区同步滚动（v2.0.0）
+        splitRatio           : 0.5,            // 双栏模式中编辑区所占宽度比例（0.2~0.8），可通过分隔线拖动调整
         exportFileName       : "",             // 导出文件名（不含扩展名）；留空则按 getExportFileName() 自动推导（v2.0.0）
         exportFileFormat     : "md",           // 未显式指定格式时的默认导出格式（v2.0.0）
         previewOnly          : false,          // 纯预览模式（禁用表格编辑、图片缩放等交互功能）
@@ -2375,6 +2376,7 @@
                 ( (settings.saveHTMLToTextarea) ? "<textarea class=\"" + classNames.textarea.html + "\" name=\"" + id + "-html-code\"></textarea>" : "" ),
                 // ★ 预览区声明为具名 region，便于屏幕阅读器定位
                 "<div class=\"" + classPrefix + "preview\" role=\"region\" aria-label=\"Markdown 预览\"><div class=\"markdown-body " + classPrefix + "preview-container\" lang=\"zh-CN\"></div></div>",
+                "<div class=\"" + classPrefix + "splitter\" role=\"separator\" tabindex=\"0\" aria-label=\"拖动调整编辑区与预览区宽度\" aria-orientation=\"vertical\" aria-valuemin=\"20\" aria-valuemax=\"80\" aria-valuenow=\"50\"></div>",
                 "<div class=\"" + classPrefix + "container-mask\" style=\"display:block;\"></div>",
                 "<div class=\"" + classPrefix + "mask\"></div>"
             ].join("\n");
@@ -2402,6 +2404,10 @@
             this.htmlTextarea     = editor.children("." + classNames.textarea.html);            
             this.preview          = editor.children("." + classPrefix + "preview");
             this.previewContainer = this.preview.children("." + classPrefix + "preview-container");
+            this.splitter         = editor.children("." + classPrefix + "splitter");
+            this._splitRatio      = xfEditor._clampSplitRatio(settings.splitRatio);
+            this._splitDragging   = false;
+            this._splitterBound   = false;
             
             // 如果设置了 editor theme 但没设 previewTheme，自动同步
             if (!settings.previewTheme && settings.theme && settings.theme !== "default") {
@@ -4171,6 +4177,7 @@
             
             editor.data("oldWidth", editor.width()).data("oldHeight", editor.height()); // 缓存编辑器原始宽高
             
+            this._initSplitter();
             this.resize();
             this.registerKeyMaps();
             
@@ -4400,8 +4407,18 @@
             
             if(settings.watch) 
             {
-                codeMirror.width(editor.width() / 2);
-                preview.width((!state.preview) ? editor.width() / 2 : editor.width());
+                if (state.preview)
+                {
+                    // ★ 修复：预览独占模式下窗口缩放不应把预览区压回半宽。
+                    codeMirror.width(editor.width());
+                    preview.width(editor.width());
+                    this._updateSplitter();
+                }
+                else
+                {
+                    var splitPixel = this._applySplitLayout();
+                    this._updateSplitter(splitPixel);
+                }
                 
                 this.previewContainer.css("padding", settings.autoHeight ? "20px 20px 50px 40px" : "20px");
                 
@@ -4429,6 +4446,7 @@
             {
                 codeMirror.width(editor.width());
                 preview.hide();
+                this._updateSplitter();
             }
             
             // 尺寸变化后章节高度失效，全屏/预览/宽度切换后需重新计算。
@@ -4443,7 +4461,187 @@
 
             return this;
         },
-        
+
+        /**
+         * 计算双栏模式下编辑区的实际像素宽度。
+         * 两侧至少保留 20% 宽度，避免拖动后某一侧被完全挤没。
+         *
+         * @returns {Number} 编辑区宽度（像素）
+         */
+        _getSplitPixel : function() {
+            var total = this.editor.width();
+            if (!total || total <= 0) return 0;
+            return Math.round(total * this._splitRatio);
+        },
+
+        /**
+         * 按当前比例同步编辑区与预览区宽度。
+         *
+         * @returns {Number} 编辑区宽度（像素）
+         */
+        _applySplitLayout : function() {
+            if (!this.codeMirror || !this.preview) return 0;
+            var total = this.editor.width();
+            var split = this._getSplitPixel();
+            this.codeMirror.width(split);
+            this.preview.width(Math.max(0, total - split));
+            return split;
+        },
+
+        /**
+         * 同步分隔线的位置、可见性与无障碍属性。
+         *
+         * @param   {Number} [splitPixel=null] 已计算好的编辑区宽度，避免重复计算
+         * @returns {xfEditor}                 返回xfEditor的实例对象
+         */
+        _updateSplitter : function(splitPixel) {
+            if (!this.splitter || !this.splitter.length) return this;
+
+            if (!this.settings.watch || this.state.preview || !this.codeMirror ||
+                this.codeMirror.css("display") === "none") {
+                this.splitter.hide();
+                return this;
+            }
+
+            if (typeof splitPixel !== "number") splitPixel = this._getSplitPixel();
+            var toolbar = this.toolbar || dom();
+            var top = (this.settings.toolbar && !this.settings.readOnly && toolbar.length) ? toolbar.height() + 1 : 0;
+            var percent = Math.round(this._splitRatio * 100);
+
+            this.splitter.show().css({
+                left : splitPixel + "px",
+                top  : top + "px"
+            }).attr({
+                "aria-valuenow"   : percent,
+                "aria-valuetext"  : "编辑区 " + percent + "%，预览区 " + (100 - percent) + "%"
+            });
+
+            return this;
+        },
+
+        /**
+         * 初始化双栏分隔线的鼠标、触摸与键盘交互。
+         * 通过实例命名空间绑定，重复初始化或销毁后不会残留监听器。
+         *
+         * @returns {xfEditor} 返回xfEditor的实例对象
+         */
+        _initSplitter : function() {
+            if (!this.splitter || !this.splitter.length || this._splitterBound) return this;
+
+            var _this  = this;
+            var ns     = ".xf_editor-split_" + this._uid;
+            var body   = dom("body");
+            var doc    = dom(document);
+
+            var startDrag = function() {
+                if (_this._splitDragging) return;
+                _this._splitDragging = true;
+                _this.splitter.addClass(_this.classPrefix + "splitter-active");
+                body.addClass("xf_editor-splitting");
+            };
+
+            var moveDrag = function(clientX) {
+                if (!_this._splitDragging) return;
+                var box = _this.editor[0].getBoundingClientRect();
+                if (!box.width) return;
+                var ratio = (clientX - box.left) / box.width;
+                _this._splitRatio = xfEditor._clampSplitRatio(ratio);
+                _this._applySplitLayout();
+                _this._updateSplitter();
+            };
+
+            var stopDrag = function() {
+                if (!_this._splitDragging) return;
+                _this._splitDragging = false;
+                _this.splitter.removeClass(_this.classPrefix + "splitter-active");
+                body.removeClass("xf_editor-splitting");
+                // 文档级监听保持绑定到实例生命周期结束，避免连续拖拽时
+                // 第一次 mouseup 解绑后第二次拖拽无法收到 mouseup 而卡住。
+                if (_this.state.loaded) {
+                    _this.settings.onresize.call(_this);
+                }
+            };
+
+            this.splitter
+                .on("mousedown" + ns, function(event) {
+                    if (event.button !== undefined && event.button !== 0) return;
+                    if (event.preventDefault) event.preventDefault();
+                    try { _this.splitter[0].focus(); } catch (ex) {}
+                    startDrag();
+                    moveDrag(event.clientX);
+                })
+                .on("touchstart" + ns, function(event) {
+                    var touch = event.touches && event.touches[0];
+                    if (!touch) return;
+                    if (event.preventDefault) event.preventDefault();
+                    startDrag();
+                    moveDrag(touch.clientX);
+                })
+                .on("dblclick" + ns, function(event) {
+                    if (event.preventDefault) event.preventDefault();
+                    _this.setSplitRatio(0.5);
+                })
+                .on("keydown" + ns, function(event) {
+                    var key = event.key || "";
+                    var code = event.keyCode;
+                    var step = event.shiftKey ? 0.1 : 0.02;
+                    var next = null;
+
+                    if (code === 37 || key === "ArrowLeft") {
+                        next = _this._splitRatio - step;
+                    } else if (code === 39 || key === "ArrowRight") {
+                        next = _this._splitRatio + step;
+                    } else if (code === 36 || key === "Home") {
+                        next = 0.2;
+                    } else if (code === 35 || key === "End") {
+                        next = 0.8;
+                    }
+
+                    if (next === null) return;
+                    if (event.preventDefault) event.preventDefault();
+                    _this.setSplitRatio(next);
+                });
+
+            doc.on("mousemove" + ns, function(event) {
+                moveDrag(event.clientX);
+            }).on("mouseup" + ns, stopDrag)
+              .on("touchmove" + ns, function(event) {
+                  var touch = event.touches && event.touches[0];
+                  if (!touch) return;
+                  if (event.preventDefault) event.preventDefault();
+                  moveDrag(touch.clientX);
+              }).on("touchend" + ns, stopDrag)
+              .on("touchcancel" + ns, stopDrag);
+
+            this._splitterBound = true;
+            return this;
+        },
+
+        /**
+         * 设置双栏模式中编辑区所占宽度比例。
+         *
+         * @param   {Number|String} ratio 0~1 的小数或 0~100 的百分比字符串
+         * @returns {xfEditor}           返回xfEditor的实例对象
+         */
+        setSplitRatio : function(ratio) {
+            this._splitRatio = xfEditor._clampSplitRatio(ratio);
+            this._applySplitLayout();
+            this._updateSplitter();
+            if (this.state.loaded) {
+                this.settings.onresize.call(this);
+            }
+            return this;
+        },
+
+        /**
+         * 获取当前双栏模式中编辑区所占宽度比例。
+         *
+         * @returns {Number} 0.2~0.8 之间的比例值
+         */
+        getSplitRatio : function() {
+            return this._splitRatio;
+        },
+
         /**
          * 解析和保存Markdown代码
          * Parse & Saving Markdown source code
@@ -8602,6 +8800,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     width     : editor.width(),
                     height    : (settings.autoHeight && !this.state.fullscreen) ? "auto" : editor.height()
                 });
+
+                this._updateSplitter();
                 
                 if (this.state.loaded)
                 {
@@ -8662,10 +8862,15 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             preview.css({ 
                 background : null,
                 position   : "absolute",
-                width      : editor.width() / 2,
                 height     : (settings.autoHeight && !this.state.fullscreen) ? "auto" : editor.height() - toolbar.height(),
                 top        : (settings.toolbar)    ? toolbar.height() : 0
             });
+
+            if (settings.watch)
+            {
+                this._applySplitLayout();
+            }
+            this._updateSplitter();
 
             if (this.state.loaded)
             {
@@ -9300,12 +9505,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             dom(document).off("click.xf_editor-table");
             dom(document).off("mousemove.xf_editor-img mouseup.xf_editor-img");
             dom(document).off("keydown.xfEditorDraft");
+            dom(document).off(".xf_editor-split_" + this._uid);
             dom(document).off("mousedown.xf_editor-colorpicker");
             dom(document).off("keyup.xf_editor-fs keyup.xf_editor-preview");
 
             // 3. 解绑所有窗口事件（使用命名空间批量清理）
             dom(window).off("load.xf_editor-pageload");
-            dom(window).off("resize.xf_editor-resize");   // 解绑 loadedDisplay 中命名空间化的 resize 监听
+            dom(window).off("resize.xf_editor-resize");   // 兼容旧命名空间
+            dom(window).off("resize.xf_editor-resize_" + this._uid); // ★ 修复：loadedDisplay 实际使用实例后缀命名空间
             dom(window).off(".xf_editor-echarts");  // 匹配所有子命名空间如 resize.xf_editor-echarts.xxx
             dom(window).off("resize.xf_editor-echarts-md");
             dom(window).off("resize.xfEditorDraft");
@@ -9337,7 +9544,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // 兜底：清理可能残留的整页文本选择禁用状态（避免编辑器之外元素无法选中文本）
             try {
                 document.onselectstart = null;
-                dom("body").removeClass(classPrefix + "user-unselect").off("selectstart");
+                dom("body").removeClass(classPrefix + "user-unselect").removeClass("xf_editor-splitting").off("selectstart");
             } catch (ex) {}
             
             // 清理对话框拖拽残留（防止幽灵拖拽）
@@ -9378,6 +9585,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             editor.find("." + classPrefix + "preview-close-btn").remove();
             editor.find("." + classPrefix + "html-textarea").remove();
             editor.find("." + classPrefix + "preview").remove();
+            editor.find("." + classPrefix + "splitter").off().remove();
             editor.find("." + classPrefix + "container-mask").remove();
             editor.find("." + classPrefix + "mask").remove();
             editor.find("." + classPrefix + "toolbar").remove();
@@ -9420,6 +9628,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             this.toolbar         = null;
             this.preview         = null;
             this.previewContainer = null;
+            this.splitter        = null;
+            this._splitterBound  = false;
+            this._splitDragging  = false;
             this.mask            = null;
             this.containerMask   = null;
             this.htmlTextarea    = null;
@@ -18766,6 +18977,20 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         return dialog;
     };
     
+    /**
+     * 将双栏比例限制在安全范围内，保证编辑区与预览区都不会被拖没。
+     * 接受 0~1 的小数或 0~100 的百分比写法，非法值回退为 0.5。
+     *
+     * @param   {Number|String} ratio 原始比例
+     * @returns {Number}              0.2~0.8 之间的比例值
+     */
+    xfEditor._clampSplitRatio = function(ratio) {
+        var value = parseFloat(ratio);
+        if (!isFinite(value)) return 0.5;
+        if (value > 1) value = value / 100;
+        return Math.min(0.8, Math.max(0.2, value));
+    };
+
     /**
      * 鼠标和触摸事件的判断/选择方法
      * MouseEvent or TouchEvent type switch

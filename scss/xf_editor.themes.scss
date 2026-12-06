@@ -32,6 +32,15 @@
         border-right: 1px solid rgba(0,0,0,0.3);
     }
 
+    #{$prefix}splitter::before {
+        background: #334155;
+    }
+
+    #{$prefix}splitter:hover::before,
+    #{$prefix}splitter-active::before {
+        background: #60a5fa;
+    }
+
     // 覆盖 monokai 主题的暖色 → Slate Blue
     .cm-s-monokai {
         &.CodeMirror {

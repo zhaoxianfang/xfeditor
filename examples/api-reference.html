@@ -715,6 +715,7 @@ toolbarIcons: [
         <tr><td>copybook</td><td class="type">Boolean</td><td class="default">false</td><td class="values">true|false</td><td>字帖。横竖字帖 + 拼音格</td></tr>
         <tr><td>previewCodeHighlight</td><td class="type">Boolean</td><td class="default">true</td><td class="values">true|false</td><td>预览区代码高亮</td></tr>
         <tr><td>syncScroll</td><td class="type">Boolean</td><td class="default">true</td><td class="values">true|false</td><td>章节同步滚动（Markdown #~######## 与 H1~H8 配对 + 章节内高度比例）</td></tr>
+        <tr><td>splitRatio</td><td class="type">Number</td><td class="default">0.5</td><td class="values">0.2~0.8</td><td>双栏模式编辑区初始宽度比例；可拖动中间分隔线动态调整</td></tr>
         <tr><td>previewOnly</td><td class="type">Boolean</td><td class="default">false</td><td class="values">true|false</td><td>纯预览模式(禁用交互)</td></tr>
     </table></div>
 
@@ -983,6 +984,8 @@ htmlDecode: <span class="str">"script,iframe|*"</span></pre>
         <tr><td>getPreviewedHTML(options)</td><td class="type">String</td><td>options: Object — 可选，<a href="#method-getpreviewedhtml">详见下方 getPreviewedHTML(options) 详解</a></td><td><strong>v2.1.1 增强。</strong>默认返回预览区原始片段（默认输出格式保持不变）；可指定 <code>wrap</code> / <code>includeStyles</code> / <code>includeScripts</code> / <code>title</code> / <code>theme</code> 导出自包含文档，其中交互事件脚本会被一并内联</td></tr><tr><td>exportFile(filename, format)</td><td class="type">xfEditor</td><td>filename: String（留空自动推导）, format: String</td><td><strong>v2.1.1 重写。</strong>导出文件，支持 <code>pdf</code> / <code>word</code>（.doc）/ <code>markdown</code>（.md）/ <code>html</code> / <code>txt</code>；文件名省略时按 <a href="#method-filename">推导链</a> 自动确定</td></tr><tr><td>getExportFileName()</td><td class="type">String</td><td>无</td><td><strong>v2.1.1 新增。</strong>获取当前导出文件名（不含扩展名），推导优先级：<code>setExportFileName()</code> → <code>settings.exportFileName</code> → <code>settings.title</code> → 正文首个 H1 → 正文首个 H2 → 「未命名文档」</td></tr><tr><td>setExportFileName(name)</td><td class="type">xfEditor</td><td>name: String</td><td><strong>v2.1.1 新增。</strong>设置导出文件名（不含扩展名）；传空字符串可清除并回落到自动推导。返回实例以支持链式调用</td></tr>
         <tr><td>watch()</td><td class="type">xfEditor</td><td>无</td><td>开启实时预览</td></tr>
         <tr><td>unwatch()</td><td class="type">xfEditor</td><td>无</td><td>关闭实时预览</td></tr>
+        <tr><td>setSplitRatio(ratio)</td><td class="type">xfEditor</td><td>ratio: Number|String（0~1 / 0~100 / "50%"）</td><td>设置双栏宽度比例，自动限制在 0.2~0.8；拖动中间分隔线等价调用此方法</td></tr>
+        <tr><td>getSplitRatio()</td><td class="type">Number</td><td>无</td><td>获取当前双栏宽度比例（0.2~0.8）</td></tr>
         <tr><td>previewing()</td><td class="type">xfEditor</td><td>无</td><td>全窗口预览模式（Shift+ESC 退出）</td></tr>
         <tr><td>previewed()</td><td class="type">xfEditor</td><td>无</td><td>退出全窗口预览</td></tr>
         <tr><td>fullscreen()</td><td class="type">xfEditor</td><td>无</td><td>进入全屏（ESC 退出）</td></tr>
@@ -1981,6 +1984,7 @@ xfEditor.registerLang(<span class="str">"ja"</span>, {
     copybook          : <span class="fn">false</span>,      <span class="cmt">// 横竖字帖 + 拼音格字帖，默认 false</span>
     previewCodeHighlight: <span class="fn">true</span>,     <span class="cmt">// 代码高亮，默认 true</span>
     syncScroll        : <span class="fn">true</span>,       <span class="cmt">// 章节同步滚动，默认 true</span>
+    splitRatio        : <span class="num">0.5</span>,            <span class="cmt">// 双栏编辑区宽度比例（0.2~0.8），分隔线可拖动</span>
     previewOnly       : <span class="fn">false</span>,      <span class="cmt">// 纯预览，默认 false</span>
 
     <span class="cmt">/* ===== 上传配置 ===== */</span>

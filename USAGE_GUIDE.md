@@ -100,6 +100,7 @@ xfEditor.markdownToHTML("preview-container", {
 | `delay` | `80` | 解析延迟 (ms)，从 300ms 降至 80ms |
 | `previewCodeHighlight` | `true` | 预览区代码高亮 |
 | `syncScroll` | `true` | 编辑区与预览区章节同步滚动（H1~H8 章节定位 + 章节内高度比例） |
+| `splitRatio` | `0.5` | 双栏模式中编辑区宽度比例（0.2~0.8）；中间分隔线可鼠标/触摸拖动调整 |
 
 ### 扩展语法
 
@@ -976,6 +977,11 @@ editor.previewing();            // 预览模式
 editor.previewed();             // 退出预览
 editor.watch();                 // 开启实时预览
 editor.unwatch();               // 关闭实时预览
+
+// 双栏宽度：拖动中间分隔线等价调用 setSplitRatio()
+editor.setSplitRatio(0.35);     // 编辑区占 35%，预览区占 65%
+editor.getSplitRatio();         // 0.35
+editor.setSplitRatio("50%");    // 恢复等宽；分隔线双击也会复位
 ```
 
 **配置和事件**：

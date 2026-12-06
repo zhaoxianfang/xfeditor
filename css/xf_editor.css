@@ -1739,6 +1739,52 @@
   z-index: 10;
 }
 
+/* 双栏分隔线：覆盖在 CodeMirror 右边界与预览区之间，支持鼠标/触摸拖动 */
+.xf_editor-splitter {
+  position: absolute;
+  top: 35px;
+  bottom: 0;
+  left: 50%;
+  width: 10px;
+  margin-left: -5px;
+  display: none;
+  z-index: 20;
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -o-user-select: none;
+  user-select: none;
+}
+.xf_editor-splitter::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: #c9c9c9;
+  transition: background-color 0.15s ease;
+}
+.xf_editor-splitter:hover::before, .xf_editor-splitter-active::before {
+  background: #2C7EEA;
+}
+.xf_editor-splitter:focus-visible {
+  outline: 2px solid #2C7EEA;
+  outline-offset: -2px;
+}
+
+body.xf_editor-splitting,
+body.xf_editor-splitting * {
+  cursor: col-resize !important;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -o-user-select: none;
+  user-select: none;
+}
+
 .xf_editor .CodeMirror {
   z-index: 10;
   float: left;
@@ -9273,6 +9319,13 @@ a.xf_editor-banner-link::after {
 }
 .xf_editor-theme-dark .CodeMirror {
   border-right: 1px solid rgba(0, 0, 0, 0.3);
+}
+.xf_editor-theme-dark .xf_editor-splitter::before {
+  background: #334155;
+}
+.xf_editor-theme-dark .xf_editor-splitter:hover::before,
+.xf_editor-theme-dark .xf_editor-splitter-active::before {
+  background: #60a5fa;
 }
 .xf_editor-theme-dark .cm-s-monokai.CodeMirror {
   background: #0f172a;
