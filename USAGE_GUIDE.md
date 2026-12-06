@@ -1193,11 +1193,13 @@ var editor = xfEditor("editor-container", {
 ## 🧭 目录（TOC）导航行为（v2.1.1）
 
 - 标题生成稳定且唯一的锚点 ID：中文保留原字符（如 `h1-第一章-概述`），英文转小写，空白与标点收敛为连字符；同名标题自动追加 `-2`、`-3` 后缀。
-- TOC 链接直接指向标题真实 ID，并携带 `data-anchor`；点击目录时由 `xfEditor.bindTocNavigation()` 显式定位目标，滚动到预览区可视范围，并同步左侧编辑区到对应章节。
+- TOC 链接直接指向标题真实 ID，并携带 `data-anchor`；点击目录时由 `xfEditor.bindTocNavigation()` 显式定位目标，滚动到预览区可视范围。
 - 三种目录形态均已覆盖：预览区内 `[TOC]`、`tocDropdown: true` 下拉目录、外部 `tocContainer` 自定义容器。
 - 兼容历史 `href="#显示文本"` 与 `<a name="标题">` 锚点（按规范化文本兜底匹配）。
 - **纯预览与导出页**：`xfEditor.markdownToHTML()` 渲染的页面、`getHTML({wrap:true})` 导出的完整网页（含默认 `minify:true` 与 `wrap:false` 片段模式）均内置目录导航；导出脚本不依赖 `xfEditor` 全局对象，可离线打开直接跳转。
-- **滚动定位策略**：统一调用 `target.scrollIntoView({behavior:"smooth", block:"start"})`，自动滚动页面与所有可滚动祖先，修复「`overflow:auto` 但内容未溢出的容器被误判为滚动容器、点击后页面不动」的缺陷；保留 12px 顶部间距并短暂高亮目标标题。
+- **滚动定位策略（编辑器模式）**：直接计算预览容器的目标 `scrollTop` 并平滑滚动，不使用 `scrollIntoView`，避免连带滚动整个页面；导航期间暂停章节同步，用户下一次滚轮 / 触摸 / 点击时自动恢复双向同步。
+- **滚动定位策略（纯预览 / 导出页）**：调用 `target.scrollIntoView({behavior:"smooth", block:"start"})`，自动滚动页面与所有可滚动祖先；保留 12px 顶部间距并短暂高亮目标标题。
+- **异步渲染二次校准**：含 KaTeX 公式、ECharts 图表等异步内容时，目标标题可能在滚动期间继续下移；滚动停止后自动重新计算落点一次，保证最终定位到目标章节顶部。
 
 **安全说明（v2.1.1）**：XSS 过滤不再对 `<pre>/<code>` 做占位豁免；`javascript&colon;` 等实体编码协议、`/onerror` 属性分隔符均被拦截；tooltip iframe 仅允许 http(s) 且带 sandbox。
 

@@ -15514,16 +15514,42 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             //   调用它的 scrollTo(0) 后页面完全不动（examples/full-preview.html 与 getHTML 导出页）。
             //   scrollIntoView 会自动滚动目标的所有可滚动祖先（含 document.scrollingElement），
             //   因此天然兼容页面滚动、内部滚动区与二者嵌套的场景。
+            // ★ v2.1.1-FIX: 编辑器模式必须精确滚动「预览容器」本身。
+            //   scrollIntoView 会连带滚动所有可滚动祖先（含整个页面），长页面中点击目录
+            //   会造成页面跳动；同时 ChapterSync 若在平滑滚动中途读取 scrollTop，会把预览区
+            //   反向拉回错误位置，表现为「点击目录不跳转 / 定位偏移几千像素」。
+            //   纯预览页与 getHTML 导出页无 previewEl，仍沿用 scrollIntoView 处理页面滚动。
+            var syncEngine = (editor && editor._chapterSync) || null;
+            var scrollHost = (editor && previewEl && typeof previewEl.scrollTo === "function" &&
+                previewEl.scrollHeight > previewEl.clientHeight + 1) ? previewEl : null;
+            if (syncEngine) {
+                // 导航期间暂停章节同步，避免滚动中间态被回写到编辑区再反向拉扯。
+                try { syncEngine.state.suspended = true; syncEngine.setMaster("preview"); } catch (syncSuspendErr) {}
+            }
+
             var didScroll = false;
-            try {
-                if (typeof target.scrollIntoView === "function") {
-                    var oldScrollMargin = target.style.scrollMarginTop;
-                    target.style.scrollMarginTop = "12px";
-                    target.scrollIntoView({ behavior: "smooth", block: "start" });
-                    target.style.scrollMarginTop = oldScrollMargin;
-                    didScroll = true;
-                }
-            } catch (scrollIntoViewErr) {}
+            if (scrollHost) {
+                var hostRect = scrollHost.getBoundingClientRect();
+                var targetRect = target.getBoundingClientRect();
+                var hostDest = Math.max(0, Math.min(
+                    scrollHost.scrollHeight - scrollHost.clientHeight,
+                    scrollHost.scrollTop + targetRect.top - hostRect.top - 12));
+                try { scrollHost.scrollTo({ top: hostDest, behavior: "smooth" }); }
+                catch (hostScrollErr) { scrollHost.scrollTop = hostDest; }
+                didScroll = true;
+            }
+
+            if (!didScroll) {
+                try {
+                    if (typeof target.scrollIntoView === "function") {
+                        var oldScrollMargin = target.style.scrollMarginTop;
+                        target.style.scrollMarginTop = "12px";
+                        target.scrollIntoView({ behavior: "smooth", block: "start" });
+                        target.style.scrollMarginTop = oldScrollMargin;
+                        didScroll = true;
+                    }
+                } catch (scrollIntoViewErr) {}
+            }
 
             if (!didScroll) {
                 // 降级路径：仅滚动「确实溢出」的祖先容器，最后再滚动窗口。
@@ -15556,12 +15582,42 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 catch (windowScrollErr) { window.scrollTo(0, windowTop); }
             }
 
-            // 与章节同步引擎协同：目录导航归属于预览区主控，滚动后同步左侧编辑区。
-            if (editor && editor._chapterSync) {
-                try { editor._chapterSync.setMaster("preview"); } catch (masterErr) {}
-                setTimeout(function() {
-                    try { editor._chapterSync.scheduleFromPreview(); } catch (syncErr) {}
-                }, 80);
+            // ★ v2.1.1-FIX: 预览区含 KaTeX / ECharts 等异步渲染内容时，目标标题会在平滑滚动
+            //   期间继续下移数千像素，首轮按点击瞬间坐标算出的落点会落空。滚动停止后做二次校准。
+            if (scrollHost) {
+                var calibrateTarget = function() {
+                    // 用户已主动交互（章节同步被恢复）则不再干预，避免覆盖用户操作。
+                    if (syncEngine && editor && !syncEngine.state.suspended) return;
+                    if (!target.isConnected || typeof target.getBoundingClientRect !== "function") return;
+                    var hostRectNow = scrollHost.getBoundingClientRect();
+                    var targetRectNow = target.getBoundingClientRect();
+                    var offsetNow = targetRectNow.top - hostRectNow.top - 12;
+                    if (Math.abs(offsetNow) <= 24) return;
+                    var destNow = Math.max(0, Math.min(
+                        scrollHost.scrollHeight - scrollHost.clientHeight,
+                        scrollHost.scrollTop + offsetNow));
+                    try { scrollHost.scrollTop = destNow; } catch (calibrateErr) {}
+                };
+                var calibrateCount = 0;
+                var runCalibration = function() {
+                    if (calibrateCount++ > 1) return;
+                    calibrateTarget();
+                    // 异步图表/公式常在滚动结束后才完成渲染，再补一次校准。
+                    setTimeout(calibrateTarget, 450);
+                };
+                if (typeof scrollHost.addEventListener === "function") {
+                    try { scrollHost.addEventListener("scrollend", runCalibration, { once: true }); } catch (scrollEndErr) {}
+                }
+                setTimeout(function() { if (calibrateCount === 0) runCalibration(); }, 1200);
+            }
+
+            // 与章节同步引擎协同：目录导航期间保持章节同步「暂停」，直到用户下一次主动交互再恢复。
+            // ★ v2.1.1-FIX: 旧实现在滚动后调用 scheduleFromPreview() 同步左侧编辑区，但实际会把
+            //   预览区反向拉离目标数千像素——编辑区程序化滚动触发 syncFromEditor，
+            //   双向同步链路互相覆盖，最终落点完全偏离目录目标。
+            //   暂停状态由 bind() 中的 wheel/touchstart/mousedown 处理器在用户主动交互时解除。
+            if (syncEngine) {
+                try { syncEngine.setMaster("preview"); } catch (masterErr) {}
             }
 
             // 短暂高亮目标章节，给用户明确的落点反馈（内联样式，避免改动主题样式表）。
@@ -18832,6 +18888,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             });
             dom([cmScrollEl, this.preview]).off("wheel" + ns + " touchstart" + ns + " mousedown" + ns)
                 .on("wheel" + ns + " touchstart" + ns + " mousedown" + ns, function(e) {
+                    // ★ v2.1.1-FIX: 目录导航会暂时暂停章节同步以保证预览区精确定位；
+                    //   用户一旦主动滚动/触摸/点击，说明导航已完成，立即恢复双向同步。
+                    if (state.suspended) state.suspended = false;
                     var zone = (e.currentTarget === self.preview) ? "preview" : "editor";
                     self.setMaster(zone);
                     // 用户主动输入必须清除该区的程序化滚动期望，否则首个真实滚动会被误判为同步回弹
