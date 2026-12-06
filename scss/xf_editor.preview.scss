@@ -1875,17 +1875,9 @@ a#{$prefix}banner-link {
     align-items: center;
     width: 100%;
     overflow: auto;
-    padding: 4px 0;
-}
-.xf_editor-copybook-sheet-subtitle {
-    text-align: center;
-    font-size: .8rem;
-    color: #7b614b;
-    letter-spacing: 2px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed #c6ad8e;
-    width: 70%;
+    padding: 20px;
+    background: #fdf8f0;
+    border-radius: 8px;
 }
 .xf_editor-copybook-sheet-grid {
     position: relative;
@@ -1894,10 +1886,27 @@ a#{$prefix}banner-link {
     grid-template-rows: repeat(var(--xf-cb-rows), var(--xf-cb-cell));
     width: max-content;
     background: #fdf8f0;
-    border: 1px solid #d9c6ab;
-    border-radius: 8px;
-    // 双线外框（与示例网页一致）；inset 阴影不会遮挡文字
-    box-shadow: 0 4px 12px rgba(0,0,0,.2), inset 0 0 0 4px #fdf8f0, inset 0 0 0 5px #c9b8a0;
+    // 三层外框严格对照示例网页：粗线 #b89b7b 4px、两条细线 #d9c6ab 1.5px / #b89b7b 1.2px
+    border: 1.2px solid #b89b7b;
+    // 最外层粗边框：距网格 14px（示例画布 inset 6px）
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -14px;
+        border: 4px solid #b89b7b;
+        box-shadow: 0 4px 12px rgba(0,0,0,.2);
+        pointer-events: none;
+        z-index: 0;
+    }
+    // 中间细边框：距网格 6px（示例画布 inset 14px）
+    &::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border: 1.5px solid #d9c6ab;
+        pointer-events: none;
+        z-index: 0;
+    }
 }
 .xf_editor-copybook-sheet-cell {
     position: relative;
