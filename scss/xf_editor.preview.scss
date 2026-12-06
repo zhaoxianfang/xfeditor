@@ -1719,6 +1719,8 @@ a#{$prefix}banner-link {
     color: #3e2a1a;
     line-height: 1;
     z-index: 3;
+    // 汉字是覆盖整格的展示层，必须让出指针事件，否则格内脚注链接无法点击。
+    pointer-events: none;
 }
 .xf_editor-copybook-pinyin-cell {
     display: flex;
@@ -1916,6 +1918,30 @@ a#{$prefix}banner-link {
     .xf_editor-copybook-hanzi-text {
         font-size: calc(var(--xf-cb-cell) * .6);
         color: rgba(185,120,90,.42);
+    }
+    // 横竖字帖脚注固定在格子右上角（紧邻汉字右上角），并确保可点击。
+    .xf_editor-copybook-footnote {
+        position: absolute;
+        top: 1px;
+        right: 2px;
+        z-index: 5;
+        font-size: calc(var(--xf-cb-cell) * .17);
+        line-height: 1;
+        pointer-events: auto;
+        a {
+            display: inline-block;
+            padding: 0 2px;
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+            background: rgba(255,255,255,.88);
+            border-radius: 2px;
+            cursor: pointer;
+            &:hover {
+                color: #1d4ed8;
+                text-decoration: underline;
+            }
+        }
     }
 }
 @media (max-width: 600px) {

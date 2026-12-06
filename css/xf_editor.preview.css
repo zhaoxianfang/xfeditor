@@ -4759,6 +4759,7 @@ a.xf_editor-banner-link::after {
   color: #3e2a1a;
   line-height: 1;
   z-index: 3;
+  pointer-events: none;
 }
 
 .xf_editor-copybook-pinyin-cell {
@@ -4961,6 +4962,29 @@ a.xf_editor-banner-link::after {
 .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text {
   font-size: calc(var(--xf-cb-cell) * 0.6);
   color: rgba(185, 120, 90, 0.42);
+}
+.xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  z-index: 5;
+  font-size: calc(var(--xf-cb-cell) * 0.17);
+  line-height: 1;
+  pointer-events: auto;
+}
+.xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote a {
+  display: inline-block;
+  padding: 0 2px;
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
 }
 
 @media (max-width: 600px) {

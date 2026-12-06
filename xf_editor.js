@@ -3478,6 +3478,12 @@
                 return false;
             });
 
+            // 脚注点击跳转（含字帖格内脚注）：委托绑定在预览容器上，
+            // 预览内容每次重渲染后仍然有效。
+            if (this.previewContainer) {
+                xfEditor.bindFootnoteNavigation(this.previewContainer, this.previewContainer[0]);
+            }
+
             // 画布涂鸦：点击预览区图片重新加载到画布操作版进行编辑
             if (this.previewContainer && !settings.previewOnly) {
                 this.previewContainer.off("click.xf_editor-canvas").on("click.xf_editor-canvas", ".xfeditor-canvas-graffiti-img", function() {
@@ -7639,10 +7645,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
             // --- 字帖（copybook）---
             if (f.copybook) {
-                c.push('.xf_editor-copybook{display:block;margin:1em 0;padding:12px 8px;background:#fef7e9;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow-x:auto;}.xf_editor-copybook-row{display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;}.xf_editor-copybook-row:last-child{margin-bottom:0;}.xf_editor-copybook-cell{position:relative;flex-shrink:0;}.xf_editor-copybook-svg{position:absolute;top:0;bottom:0;left:0;right:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体","华文楷书",serif;color:#3e2a1a;line-height:1;z-index:3;}');
+                c.push('.xf_editor-copybook{display:block;margin:1em 0;padding:12px 8px;background:#fef7e9;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow-x:auto;}.xf_editor-copybook-row{display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;}.xf_editor-copybook-row:last-child{margin-bottom:0;}.xf_editor-copybook-cell{position:relative;flex-shrink:0;}.xf_editor-copybook-svg{position:absolute;top:0;bottom:0;left:0;right:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体","华文楷书",serif;color:#3e2a1a;line-height:1;z-index:3;pointer-events:none;}');
                 c.push('.xf_editor-copybook-pinyin-cell{display:flex;flex-direction:column;align-items:center;width:52px;}.xf_editor-copybook-pinyin-top{position:relative;width:100%;height:28px;background:#fffef8;border:none;}.xf_editor-copybook-pinyin-top .xf_editor-copybook-svg{position:absolute;top:0;left:0;width:100%;height:28px;pointer-events:none;z-index:1;}.xf_editor-copybook-pinyin-text{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#3a7d44;font-family:"KaiTi","楷体",serif;z-index:3;}.xf_editor-copybook-pinyin-bottom{position:relative;width:100%;height:52px;background:#fff;border:1px solid #d4c296;border-top:none;margin-top:2px;}');
                 c.push('.xf_editor-copybook-pinyin-bottom .xf_editor-copybook-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-pinyin-bottom .xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体",serif;color:#3e2a1a;line-height:1;z-index:3;}');
-                c.push('.xf_editor-copybook-footnote{position:absolute;top:-2px;right:0;font-size:55%;line-height:1;z-index:10;}.xf_editor-copybook-footnote a{display:inline-block;text-decoration:none;color:#2563eb;font-weight:700;padding:1px 3px;background:rgba(255,255,255,0.85);border-radius:2px;}.xf_editor-copybook-footnote a:hover{color:#1d4ed8;text-decoration:underline;}');
+                c.push('.xf_editor-copybook-footnote{position:absolute;top:1px;right:2px;font-size:55%;line-height:1;z-index:10;pointer-events:auto;}.xf_editor-copybook-footnote a{display:inline-block;text-decoration:none;color:#2563eb;font-weight:700;padding:1px 3px;background:rgba(255,255,255,0.88);border-radius:2px;cursor:pointer;}.xf_editor-copybook-footnote a:hover{color:#1d4ed8;text-decoration:underline;}');
                 c.push('.xf_editor-copybook-row-justified{justify-content:space-between !important;gap:0 !important;}.xf_editor-copybook-row-justified .xf_editor-copybook-pinyin-cell{flex:1 1 0;min-width:36px;max-width:80px;}.xf_editor-copybook-row-justified .xf_editor-copybook-pinyin-cell:not(:last-child){margin-right:2px;}');
                 // ★ 字帖组级宽度容器（花括号语法 + (!width:NNN)）
                 c.push('.xf_editor-copybook-group{display:inline-flex!important;flex-wrap:nowrap;align-items:stretch;vertical-align:top;overflow:hidden!important;}');
@@ -7662,7 +7668,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 c.push('.xf_editor-copybook-sheet-grid::before{content:"";position:absolute;inset:-14px;border:4px solid #b89b7b;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;z-index:0;}');
                 c.push('.xf_editor-copybook-sheet-grid::after{content:"";position:absolute;inset:-6px;border:1.5px solid #d9c6ab;pointer-events:none;z-index:0;}');
                 c.push('.xf_editor-copybook-sheet-cell{position:relative;width:var(--xf-cb-cell);height:var(--xf-cb-cell);box-sizing:border-box;}');
-                c.push('.xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text{font-size:calc(var(--xf-cb-cell) * .6);color:rgba(185,120,90,.42);}');
+                c.push('.xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text{font-size:calc(var(--xf-cb-cell) * .6);color:rgba(185,120,90,.42);pointer-events:none;}');
+                c.push('.xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote{position:absolute;top:1px;right:2px;z-index:10;font-size:calc(var(--xf-cb-cell) * .17);line-height:1;pointer-events:auto;}.xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote a{display:inline-block;padding:0 2px;color:#2563eb;font-weight:700;text-decoration:none;background:rgba(255,255,255,.88);border-radius:2px;cursor:pointer;}.xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote a:hover{color:#1d4ed8;text-decoration:underline;}');
+                c.push('[data-theme="dark"] .xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote a{color:#93c5fd;background:rgba(15,23,42,.88);}[data-theme="dark"] .xf_editor-copybook-sheet-cell .xf_editor-copybook-footnote a:hover{color:#60a5fa;background:rgba(26,42,74,.95);}');
             }
 
             // ==================================================================
@@ -16035,6 +16043,66 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
+     * 绑定脚注引用的点击跳转，覆盖标准脚注、字帖格内脚注与脚注返回链接。
+     * 采用事件委托，预览内容重渲染后无需重新绑定。
+     *
+     * @param {Object}  container 脚注链接所在容器（XfDom）
+     * @param {Element} [rootEl]  查找脚注目标的根元素，默认使用 container 自身
+     * @returns {Object}          返回原容器，便于链式调用
+     */
+    xfEditor.bindFootnoteNavigation = function(container, rootEl) {
+        if (!container || !container.length || typeof container.off !== "function") return container;
+
+        var selector = ".xf_editor-footnote-ref-wrapper a[href^='#xf_editor-fn-'], " +
+            ".xf_editor-copybook-footnote a[href^='#xf_editor-fn-'], " +
+            ".xf_editor-footnote-backref[href^='#xf_editor-fnref-']";
+
+        container.off("click.xf_editor-md-footnote").on("click.xf_editor-md-footnote", selector, function(event) {
+            var href = String(dom(this).attr("href") || "");
+            if (!href || href.charAt(0) !== "#" || href.length === 1) return;
+
+            if (event.preventDefault) event.preventDefault();
+            if (event.stopPropagation) event.stopPropagation();
+
+            var anchor = href.substring(1);
+            try { anchor = decodeURIComponent(anchor); } catch (decodeErr) {}
+
+            var scope = rootEl || container[0];
+            var target = null;
+            if (scope && typeof scope.querySelector === "function") {
+                try {
+                    if (typeof CSS !== "undefined" && CSS.escape) {
+                        target = scope.querySelector('[id="' + CSS.escape(anchor) + '"]');
+                    }
+                } catch (escapeErr) {}
+                if (!target) {
+                    try { target = scope.querySelector('[id="' + anchor.replace(/"/g, '\\"') + '"]'); }
+                    catch (selectorErr) {}
+                }
+            }
+            if (!target && typeof document !== "undefined") {
+                target = document.getElementById(anchor);
+            }
+            if (!target) return;
+
+            var oldHighlights = (scope || document).querySelectorAll(".xf_editor-footnote-highlight");
+            for (var index = 0; index < oldHighlights.length; index++) {
+                dom(oldHighlights[index]).removeClass("xf_editor-footnote-highlight");
+            }
+
+            dom(target).addClass("xf_editor-footnote-highlight");
+            if (typeof target.scrollIntoView === "function") {
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            setTimeout(function() {
+                dom(target).removeClass("xf_editor-footnote-highlight");
+            }, 2000);
+        });
+
+        return container;
+    };
+
+    /**
      * ★ 绑定 TOC 目录导航的显式跳转处理。
      *
      * 历史实现完全依赖浏览器原生锚点（href="#标题文本"），存在三类失效场景：
@@ -18179,36 +18247,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         div.addClass("xf_editor markdown-body " + this.classPrefix + "html-preview").append(markdownParsed);
         
-        // ★ markdownToHTML 模式下脚注点击跳转处理
-        // 编辑器模式下由 init() 中的事件委托处理，此处为纯预览模式添加
-        div.off("click.xf_editor-md-footnote").on("click.xf_editor-md-footnote",
-            ".xf_editor-footnote-ref-wrapper a[href^='#xf_editor-fn-'], " +
-            ".xf_editor-copybook-footnote a[href^='#xf_editor-fn-'], " +
-            ".xf_editor-footnote-backref[href^='#xf_editor-fnref-']",
-            function(e) {
-                var href = dom(this).attr("href");
-                if (!href || href === "#") return;
-                
-                var targetId = decodeURIComponent(href.substring(1));
-                var targetEl = null;
-                try {
-                    targetEl = div[0].querySelector('[id="' + CSS.escape(targetId) + '"]');
-                } catch(_) {
-                    targetEl = div[0].querySelector('[id="' + targetId.replace(/"/g, '\\"') + '"]');
-                }
-                
-                if (targetEl && div[0].contains(targetEl)) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-                    var target = dom(targetEl);
-                    target.addClass("xf_editor-footnote-highlight");
-                    setTimeout(function() {
-                        target.removeClass("xf_editor-footnote-highlight");
-                    }, 2000);
-                }
-            }
-        );
+        // ★ markdownToHTML 模式下脚注点击跳转处理（与编辑器模式共用同一委托逻辑）
+        xfEditor.bindFootnoteNavigation(div, div[0]);
         
         var tocContainer = (settings.tocContainer !== "") ? dom(settings.tocContainer) : div;
         
