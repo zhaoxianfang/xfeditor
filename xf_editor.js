@@ -3479,9 +3479,11 @@
             });
 
             // 脚注点击跳转（含字帖格内脚注）：委托绑定在预览容器上，
-            // 预览内容每次重渲染后仍然有效。
+            // 预览内容每次重渲染后仍然有效；传入预览容器与实例以精确滚动，避免整页跳动。
             if (this.previewContainer) {
-                xfEditor.bindFootnoteNavigation(this.previewContainer, this.previewContainer[0]);
+                // ★ 滚动容器必须是真正的 .xf_editor-preview（this.preview），
+                //   previewContainer 只是内容外层包裹，自身不滚动；传错会退化成滚动整页并连带左侧编辑区。
+                xfEditor.bindFootnoteNavigation(this.previewContainer, this.previewContainer[0], (this.preview && this.preview[0]) || null, this);
             }
 
             // 画布涂鸦：点击预览区图片重新加载到画布操作版进行编辑
@@ -8061,50 +8063,46 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('}');
             } // end if (f.columns)
             s.push('');
-            // --- 脚注点击跳转（含字帖内脚注） ---
+            // --- 脚注点击跳转（含字帖内脚注）---
             if (f.footnotes) {
             s.push('function initFootnotes(container){');
             s.push('  if(!container)return;');
-            s.push('  // 覆盖所有脚注引用：标准脚注 ref-wrapper、字帖脚注 copybook-footnote');
-            s.push('  var refs=container.querySelectorAll(".xf_editor-footnote-ref-wrapper a[href^=\\x27#\\x27],.xf_editor-copybook-footnote a[href^=\\x27#\\x27]");');
-            s.push('  for(var i=0;i<refs.length;i++){');
-            s.push('    (function(link){');
-            s.push('      addEvt(link,"click",function(e){');
-            s.push('        var href=link.getAttribute("href");');
-            s.push('        if(!href||href.indexOf("#")!==0)return;');
-            s.push('        e.preventDefault();e.stopPropagation();');
-            s.push('        var rawId=href.slice(1);');
-            s.push('        var target=_doc.getElementById(rawId);');
-            s.push('        // 回退：尝试用 CSS.escape');
-            s.push('        if(!target){try{target=_doc.getElementById(CSS.escape(rawId));}catch(ex){}}');
-            s.push('        if(!target){');
-            s.push('          try{var esc=rawId.replace(/[!"#$%&\'()*+,.\\/:;<=>?@[\\]^`{|}~]/g,"\\\\$&");target=_doc.getElementById(esc);}catch(ex){}');
-            s.push('        }');
-            s.push('        if(target){');
-            s.push('          // 清除旧高亮');
-            s.push('          var old=$dom(".xf_editor-footnote-highlight");');
-            s.push('          for(var k=0;k<old.length;k++){rmCls(old[k],"xf_editor-footnote-highlight");}');
-            s.push('          addCls(target,"xf_editor-footnote-highlight");');
-            s.push('          target.scrollIntoView({behavior:"smooth",block:"center"});');
-            s.push('          setTimeout(function(){rmCls(target,"xf_editor-footnote-highlight");},2000);');
-            s.push('        }');
-            s.push('      });');
-            s.push('    })(refs[i]);');
+            s.push('  // 按 href 前缀统一绑定：标准脚注、字帖脚注、返回链接与自定义渲染产物');
+            s.push('  var links=container.querySelectorAll("a[href^=\\x27#xf_editor-fn-\\x27],a[href^=\\x27#xf_editor-fnref-\\x27]");');
+            s.push('  // 仅滚动真实溢出的祖先与窗口，避免 scrollIntoView 连带祖先跳动');
+            s.push('  function scrollToTarget(target){');
+            s.push('    var nodes=[],node=target.parentElement;');
+            s.push('    while(node&&node!==_doc.body&&node!==_doc.documentElement){');
+            s.push('      var st=_win.getComputedStyle?_win.getComputedStyle(node):null;');
+            s.push('      if(st&&/(auto|scroll)/.test(st.overflowY)&&node.scrollHeight>node.clientHeight+1)nodes.push(node);');
+            s.push('      node=node.parentElement;');
+            s.push('    }');
+            s.push('    for(var n=0;n<nodes.length;n++){');
+            s.push('      var box=nodes[n],br=box.getBoundingClientRect(),tr=target.getBoundingClientRect();');
+            s.push('      var dest=Math.max(0,Math.min(box.scrollHeight-box.clientHeight,box.scrollTop+tr.top-br.top-12));');
+            s.push('      try{box.scrollTo({top:dest,behavior:"smooth"});}catch(e){box.scrollTop=dest;}');
+            s.push('    }');
+            s.push('    var se=_doc.scrollingElement||_doc.documentElement;');
+            s.push('    if(se&&se.scrollHeight>(_win.innerHeight||0)+1){');
+            s.push('      var d=Math.max(0,Math.min(se.scrollHeight-(_win.innerHeight||0),(_win.pageYOffset||se.scrollTop||0)+target.getBoundingClientRect().top-12));');
+            s.push('      try{_win.scrollTo({top:d,behavior:"smooth"});}catch(e){_win.scrollTo(0,d);}');
+            s.push('    }');
             s.push('  }');
-            s.push('  // 脚注返回链接（backref）');
-            s.push('  var backRefs=container.querySelectorAll(".xf_editor-footnote-backref[href^=\\x27#\\x27]");');
-            s.push('  for(var j=0;j<backRefs.length;j++){');
+            s.push('  for(var i=0;i<links.length;i++){');
             s.push('    (function(link){');
             s.push('      addEvt(link,"click",function(e){');
-            s.push('        var href=link.getAttribute("href");');
-            s.push('        if(!href||href.indexOf("#")!==0)return;');
+            s.push('        var href=link.getAttribute("href")||"";');
+            s.push('        if(href.indexOf("#")!==0)return;');
             s.push('        e.preventDefault();e.stopPropagation();');
-            s.push('        var rawId=href.slice(1);');
-            s.push('        var target=_doc.getElementById(rawId);');
-            s.push('        if(!target){try{target=_doc.getElementById(CSS.escape(rawId));}catch(ex){}}');
-            s.push('        if(target){target.scrollIntoView({behavior:"smooth",block:"center"});}');
+            s.push('        var target=_doc.getElementById(href.slice(1));');
+            s.push('        if(!target)return;');
+            s.push('        var old=_doc.querySelectorAll(".xf_editor-footnote-highlight");');
+            s.push('        for(var k=0;k<old.length;k++){rmCls(old[k],"xf_editor-footnote-highlight");}');
+            s.push('        addCls(target,"xf_editor-footnote-highlight");');
+            s.push('        scrollToTarget(target);');
+            s.push('        setTimeout(function(){rmCls(target,"xf_editor-footnote-highlight");},2000);');
             s.push('      });');
-            s.push('    })(backRefs[j]);');
+            s.push('    })(links[i]);');
             s.push('  }');
             s.push('}');
             } // end if (f.footnotes)
@@ -16059,19 +16057,138 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
+     * 在指定根元素内按 id 精确查找元素。
+     * 不使用 CSS 选择器 + 转义的方式，避免 id 含特殊字符时被浏览器拒绝解析。
+     *
+     * @param {Element} root      查找范围
+     * @param {String}  elementId 目标 id
+     * @returns {Element|null}    找到的元素
+     */
+    function findElementByIdSafe(root, elementId) {
+        if (!root || !elementId || typeof root.querySelectorAll !== "function") return null;
+        var nodes = root.querySelectorAll("[id]");
+        for (var index = 0; index < nodes.length; index++) {
+            if (nodes[index].id === elementId || nodes[index].getAttribute("id") === elementId) {
+                return nodes[index];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 精确滚动脚注目标到可视区，避免 scrollIntoView 连带滚动所有祖先造成的页面跳动。
+     * 编辑器模式只滚动预览容器；纯预览/导出模式滚动真实溢出的祖先与窗口。
+     *
+     * @param {Element} target     脚注引用或脚注定义元素
+     * @param {Element} scrollHost 编辑器预览滚动容器；纯预览模式传 null
+     * @param {Object}  syncEngine 章节同步引擎，导航期间暂停以避免定位漂移
+     * @returns {Boolean}          是否执行了滚动
+     */
+    function scrollFootnoteTargetIntoView(target, scrollHost, syncEngine) {
+        if (!target || typeof target.getBoundingClientRect !== "function") return false;
+        var didScroll = false;
+
+        // 编辑器模式：只操作预览容器，不触碰页面滚动与左侧编辑区。
+        if (scrollHost && typeof scrollHost.scrollTo === "function" &&
+            scrollHost.scrollHeight > scrollHost.clientHeight + 1) {
+            if (syncEngine) {
+                try { syncEngine.state.suspended = true; syncEngine.setMaster("preview"); } catch (syncSuspendErr) {}
+            }
+
+            // 异步渲染（KaTeX / ECharts / 字帖）会在平滑滚动期间继续撑高内容，
+            // 滚动结束后按最新坐标二次校准，防止落点偏移。
+            var alignToHost = function() {
+                if (!target.isConnected || typeof target.getBoundingClientRect !== "function") return;
+                if (syncEngine && !syncEngine.state.suspended) return;
+                var hostRectNow = scrollHost.getBoundingClientRect();
+                var targetRectNow = target.getBoundingClientRect();
+                var offsetNow = targetRectNow.top - hostRectNow.top - 12;
+                if (Math.abs(offsetNow) <= 24) return;
+                var destNow = Math.max(0, Math.min(
+                    scrollHost.scrollHeight - scrollHost.clientHeight,
+                    scrollHost.scrollTop + offsetNow));
+                try { scrollHost.scrollTop = destNow; } catch (alignErr) {}
+            };
+            var calibrateCount = 0;
+            var runCalibration = function() {
+                if (calibrateCount++ > 1) return;
+                alignToHost();
+                setTimeout(alignToHost, 450);
+            };
+
+            var hostRect = scrollHost.getBoundingClientRect();
+            var targetRect = target.getBoundingClientRect();
+            var hostDest = Math.max(0, Math.min(
+                scrollHost.scrollHeight - scrollHost.clientHeight,
+                scrollHost.scrollTop + targetRect.top - hostRect.top - 12));
+            try { scrollHost.scrollTo({ top: hostDest, behavior: "smooth" }); }
+            catch (hostScrollErr) { scrollHost.scrollTop = hostDest; }
+            didScroll = true;
+
+            if (typeof scrollHost.addEventListener === "function") {
+                try { scrollHost.addEventListener("scrollend", runCalibration, { once: true }); } catch (scrollEndErr) {}
+            }
+            setTimeout(function() { if (calibrateCount === 0) runCalibration(); }, 1200);
+            return didScroll;
+        }
+
+        // 纯预览页 / 导出页：仅滚动真正溢出的祖先容器，再滚动窗口。
+        var scrollableNodes = [];
+        var ancestorNode = target.parentElement;
+        while (ancestorNode && ancestorNode !== document.body && ancestorNode !== document.documentElement) {
+            var ancestorStyle = null;
+            try { ancestorStyle = window.getComputedStyle ? window.getComputedStyle(ancestorNode) : null; } catch (styleErr) {}
+            var canScroll = ancestorStyle &&
+                /(auto|scroll)/.test(ancestorStyle.overflowY) &&
+                ancestorNode.scrollHeight > ancestorNode.clientHeight + 1;
+            if (canScroll) scrollableNodes.push(ancestorNode);
+            ancestorNode = ancestorNode.parentElement;
+        }
+        for (var nodeIndex = 0; nodeIndex < scrollableNodes.length; nodeIndex++) {
+            var scrollNode = scrollableNodes[nodeIndex];
+            var nodeRect = scrollNode.getBoundingClientRect();
+            var innerRect = target.getBoundingClientRect();
+            var nodeDest = Math.max(0, Math.min(
+                scrollNode.scrollHeight - scrollNode.clientHeight,
+                scrollNode.scrollTop + innerRect.top - nodeRect.top - 12));
+            try { scrollNode.scrollTo({ top: nodeDest, behavior: "smooth" }); }
+            catch (nodeScrollErr) { scrollNode.scrollTop = nodeDest; }
+            didScroll = true;
+        }
+
+        if (document.scrollingElement &&
+            document.scrollingElement.scrollHeight > (window.innerHeight || 0) + 1) {
+            var windowDest = Math.max(0, Math.min(
+                document.scrollingElement.scrollHeight - (window.innerHeight || 0),
+                (window.pageYOffset || document.scrollingElement.scrollTop || 0) + target.getBoundingClientRect().top - 12));
+            try { window.scrollTo({ top: windowDest, behavior: "smooth" }); }
+            catch (windowScrollErr) { window.scrollTo(0, windowDest); }
+            didScroll = true;
+        }
+
+        if (!didScroll && typeof target.scrollIntoView === "function") {
+            try { target.scrollIntoView({ behavior: "smooth", block: "start" }); didScroll = true; }
+            catch (fallbackErr) {}
+        }
+        return didScroll;
+    }
+
+    /**
      * 绑定脚注引用的点击跳转，覆盖标准脚注、字帖格内脚注与脚注返回链接。
      * 采用事件委托，预览内容重渲染后无需重新绑定。
      *
-     * @param {Object}  container 脚注链接所在容器（XfDom）
-     * @param {Element} [rootEl]  查找脚注目标的根元素，默认使用 container 自身
-     * @returns {Object}          返回原容器，便于链式调用
+     * @param {Object}  container  脚注链接所在容器（XfDom）
+     * @param {Element} [rootEl]   查找脚注目标的根元素，默认使用 container 自身
+     * @param {Element} [previewEl] 编辑器预览滚动容器；传入后只滚动该容器
+     * @param {Object}  [editor]    编辑器实例；用于暂停章节同步，避免定位漂移
+     * @returns {Object}            返回原容器，便于链式调用
      */
-    xfEditor.bindFootnoteNavigation = function(container, rootEl) {
+    xfEditor.bindFootnoteNavigation = function(container, rootEl, previewEl, editor) {
         if (!container || !container.length || typeof container.off !== "function") return container;
 
-        var selector = ".xf_editor-footnote-ref-wrapper a[href^='#xf_editor-fn-'], " +
-            ".xf_editor-copybook-footnote a[href^='#xf_editor-fn-'], " +
-            ".xf_editor-footnote-backref[href^='#xf_editor-fnref-']";
+        // ★ 按 href 前缀匹配而非固定 class：覆盖标准脚注、字帖脚注、返回链接
+        //   以及自定义渲染产物，任何渲染管线改写 class 都不会让跳转失效。
+        var selector = "a[href^='#xf_editor-fn-'], a[href^='#xf_editor-fnref-']";
 
         container.off("click.xf_editor-md-footnote").on("click.xf_editor-md-footnote", selector, function(event) {
             var href = String(dom(this).attr("href") || "");
@@ -16081,35 +16198,27 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             if (event.stopPropagation) event.stopPropagation();
 
             var anchor = href.substring(1);
-            try { anchor = decodeURIComponent(anchor); } catch (decodeErr) {}
+            try { anchor = decodeURIComponentSafe(anchor); } catch (decodeErr) {}
 
-            var scope = rootEl || container[0];
-            var target = null;
-            if (scope && typeof scope.querySelector === "function") {
-                try {
-                    if (typeof CSS !== "undefined" && CSS.escape) {
-                        target = scope.querySelector('[id="' + CSS.escape(anchor) + '"]');
-                    }
-                } catch (escapeErr) {}
-                if (!target) {
-                    try { target = scope.querySelector('[id="' + anchor.replace(/"/g, '\\"') + '"]'); }
-                    catch (selectorErr) {}
-                }
-            }
-            if (!target && typeof document !== "undefined") {
+            var scope = rootEl || previewEl || container[0];
+            var target = findElementByIdSafe(scope, anchor);
+            if (!target && typeof document !== "undefined" && document.getElementById) {
                 target = document.getElementById(anchor);
             }
             if (!target) return;
 
-            var oldHighlights = (scope || document).querySelectorAll(".xf_editor-footnote-highlight");
+            var scrollHost = previewEl || (editor && editor.preview && editor.preview[0]) || null;
+            if (scrollHost && scrollHost.scrollHeight <= scrollHost.clientHeight + 1) scrollHost = null;
+            var syncEngine = (editor && editor._chapterSync) || null;
+
+            var highlightScope = scope && scope.querySelectorAll ? scope : document;
+            var oldHighlights = highlightScope.querySelectorAll(".xf_editor-footnote-highlight");
             for (var index = 0; index < oldHighlights.length; index++) {
                 dom(oldHighlights[index]).removeClass("xf_editor-footnote-highlight");
             }
 
             dom(target).addClass("xf_editor-footnote-highlight");
-            if (typeof target.scrollIntoView === "function") {
-                target.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
+            scrollFootnoteTargetIntoView(target, scrollHost, syncEngine);
             setTimeout(function() {
                 dom(target).removeClass("xf_editor-footnote-highlight");
             }, 2000);
