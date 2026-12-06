@@ -7646,18 +7646,18 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // --- 字帖（copybook）---
             if (f.copybook) {
                 c.push('.xf_editor-copybook{display:block;margin:1em 0;padding:12px 8px;background:#fef7e9;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow-x:auto;}.xf_editor-copybook-row{display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;}.xf_editor-copybook-row:last-child{margin-bottom:0;}.xf_editor-copybook-cell{position:relative;flex-shrink:0;}.xf_editor-copybook-svg{position:absolute;top:0;bottom:0;left:0;right:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体","华文楷书",serif;color:#3e2a1a;line-height:1;z-index:3;pointer-events:none;}');
-                c.push('.xf_editor-copybook-pinyin-cell{display:flex;flex-direction:column;align-items:center;width:52px;}.xf_editor-copybook-pinyin-top{position:relative;width:100%;height:28px;background:#fffef8;border:none;}.xf_editor-copybook-pinyin-top .xf_editor-copybook-svg{position:absolute;top:0;left:0;width:100%;height:28px;pointer-events:none;z-index:1;}.xf_editor-copybook-pinyin-text{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#3a7d44;font-family:"KaiTi","楷体",serif;z-index:3;}.xf_editor-copybook-pinyin-bottom{position:relative;width:100%;height:52px;background:#fff;border:1px solid #d4c296;border-top:none;margin-top:2px;}');
+                c.push('.xf_editor-copybook-pinyin-cell{display:flex;flex-direction:column;align-items:center;width:39px;}.xf_editor-copybook-pinyin-top{position:relative;width:100%;height:21px;background:#fffef8;border:none;}.xf_editor-copybook-pinyin-top .xf_editor-copybook-svg{position:absolute;top:0;left:0;width:100%;height:21px;pointer-events:none;z-index:1;}.xf_editor-copybook-pinyin-text{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#3a7d44;font-family:"KaiTi","楷体",serif;z-index:3;}.xf_editor-copybook-pinyin-bottom{position:relative;width:100%;height:39px;background:#fff;border:1px solid #d4c296;border-top:none;margin-top:2px;}');
                 c.push('.xf_editor-copybook-pinyin-bottom .xf_editor-copybook-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-pinyin-bottom .xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体",serif;color:#3e2a1a;line-height:1;z-index:3;}');
                 c.push('.xf_editor-copybook-footnote{position:absolute;top:1px;right:2px;font-size:55%;line-height:1;z-index:10;pointer-events:auto;}.xf_editor-copybook-footnote a{display:inline-block;text-decoration:none;color:#2563eb;font-weight:700;padding:1px 3px;background:rgba(255,255,255,0.88);border-radius:2px;cursor:pointer;}.xf_editor-copybook-footnote a:hover{color:#1d4ed8;text-decoration:underline;}');
-                c.push('.xf_editor-copybook-row-justified{justify-content:space-between !important;gap:0 !important;}.xf_editor-copybook-row-justified .xf_editor-copybook-pinyin-cell{flex:1 1 0;min-width:36px;max-width:80px;}.xf_editor-copybook-row-justified .xf_editor-copybook-pinyin-cell:not(:last-child){margin-right:2px;}');
+                c.push('.xf_editor-copybook-row-justified{justify-content:space-between !important;gap:0 !important;}.xf_editor-copybook-row-justified .xf_editor-copybook-pinyin-cell{flex:1 1 0;min-width:27px;max-width:60px;}.xf_editor-copybook-row-justified .xf_editor-copybook-pinyin-cell:not(:last-child){margin-right:2px;}');
                 // ★ 字帖组级宽度容器（花括号语法 + (!width:NNN)）
                 c.push('.xf_editor-copybook-group{display:inline-flex!important;flex-wrap:nowrap;align-items:stretch;vertical-align:top;overflow:hidden!important;}');
-                // group-pinyin 使用 center+gap 代替 space-evenly，cell 固定 52px 保证正方形
+                // group-pinyin 使用 center+gap 代替 space-evenly，cell 固定 39px 保证正方形
                 c.push('.xf_editor-copybook-group-pinyin{display:inline-flex!important;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:2px;overflow:hidden!important;}');
-                c.push('.xf_editor-copybook-group-pinyin>.xf_editor-copybook-pinyin-cell{flex:0 0 auto!important;min-width:0!important;width:52px!important;max-width:52px!important;overflow:hidden!important;}');
+                c.push('.xf_editor-copybook-group-pinyin>.xf_editor-copybook-pinyin-cell{flex:0 0 auto!important;min-width:0!important;width:39px!important;max-width:39px!important;overflow:hidden!important;}');
                 // 行级宽容器 — 组可收缩以适应屏幕宽度，非组单元格均分剩余空间
                 c.push('.xf_editor-copybook-row-wide{display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px 8px!important;}');
-                c.push('.xf_editor-copybook-row-wide>.xf_editor-copybook-cell{flex:1 1 0;min-width:0;max-width:68px;}');
+                c.push('.xf_editor-copybook-row-wide>.xf_editor-copybook-cell{flex:1 1 0;min-width:0;max-width:51px;}');
                 // ★ 组元素可收缩响应式布局，max-width 确保不超出容器
                 c.push('.xf_editor-copybook-row-wide>.xf_editor-copybook-group{flex:0 1 auto!important;min-width:0;max-width:100%;}');
                 // 通用横竖字帖：卷轴纸张 + 米字格网格（参照示例网页视觉）
@@ -13184,6 +13184,19 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         var placeholders = [];
         var placeholderId = 0;
+        // ★ 脚注引用 ID 生成：同一脚注被多次引用时必须生成唯一 id，
+        //   否则返回链接只能跳到第一次引用；首次仍保留 xf_editor-fnref-N 以兼容已有链接。
+        if (!options) options = {};
+        if (!options._footnoteRefCounts) options._footnoteRefCounts = {};
+        if (typeof options._nextFootnoteRefId !== "function") {
+            options._nextFootnoteRefId = function(footnoteIndex) {
+                var refCount = (options._footnoteRefCounts[footnoteIndex] || 0) + 1;
+                options._footnoteRefCounts[footnoteIndex] = refCount;
+                return refCount === 1
+                    ? "xf_editor-fnref-" + footnoteIndex
+                    : "xf_editor-fnref-" + footnoteIndex + "-" + refCount;
+            };
+        }
         // ★ 每次渲染生成随机 nonce，使占位符 id 不可预测。
         //   历史实现 id 固定为 xf_editor-ph-1/2/3...，用户正文中手写同样的注释
         //   会被 restorePlaceholders 误当作占位符还原，造成内容重复/错乱。
@@ -13629,7 +13642,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         var cleanName = name.trim().replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]/g, '');
                         if (!cleanName || !_sharedFootnoteMap[cleanName]) return match;
                         var fn = _sharedFootnoteMap[cleanName];
-                        return '<sup class="xf_editor-footnote-ref-wrapper"><a href="#xf_editor-fn-' + fn.index + '" id="xf_editor-fnref-' + fn.index + '">[' + fn.index + ']</a></sup>';
+                        var refId = options._nextFootnoteRefId(fn.index);
+                        return '<sup class="xf_editor-footnote-ref-wrapper"><a href="#xf_editor-fn-' + fn.index + '" id="' + refId + '">[' + fn.index + ']</a></sup>';
                     });
                 }
             } catch(e) {
@@ -14173,7 +14187,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         groupCellHtml += '<div class="xf_editor-copybook-cell xf_editor-copybook-pinyin-cell">';
                         // 上方拼音区（四线三格）
                         groupCellHtml += '<div class="xf_editor-copybook-pinyin-top">';
-                        groupCellHtml += '<svg viewBox="0 0 100 54" preserveAspectRatio="none" width="100%" height="28" class="xf_editor-copybook-svg">';
+                        groupCellHtml += '<svg viewBox="0 0 100 54" preserveAspectRatio="none" width="100%" height="21" class="xf_editor-copybook-svg">';
                         groupCellHtml += '<line x1="2" y1="4" x2="98" y2="4" stroke="#2f7d4a" stroke-width="2" opacity="0.95"/>';
                         groupCellHtml += '<line x1="2" y1="20" x2="98" y2="20" stroke="#2f7d4a" stroke-width="1.6" opacity="0.9"/>';
                         groupCellHtml += '<line x1="2" y1="36" x2="98" y2="36" stroke="#2f7d4a" stroke-width="1.6" opacity="0.9"/>';
@@ -14183,7 +14197,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         groupCellHtml += '</div>';
                         // 下方汉字区（含汉字书写辅助线）
                         groupCellHtml += '<div class="xf_editor-copybook-pinyin-bottom">';
-                        groupCellHtml += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="52" class="xf_editor-copybook-svg">';
+                        groupCellHtml += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="39" class="xf_editor-copybook-svg">';
                         groupCellHtml += '<line x1="1" y1="1" x2="99" y2="99" stroke="#b8823a" stroke-width="0.7" stroke-dasharray="4 3" opacity="0.6"/>';
                         groupCellHtml += '<line x1="99" y1="1" x2="1" y2="99" stroke="#b8823a" stroke-width="0.7" stroke-dasharray="4 3" opacity="0.6"/>';
                         groupCellHtml += '<line x1="50" y1="0" x2="50" y2="100" stroke="#c69654" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.6"/>';
@@ -14193,7 +14207,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         groupCellHtml += '<span class="xf_editor-copybook-hanzi-text">' + xfEditor.escapeHtml(ch) + '</span>';
                         if (fn) {
                             var fnId = parseInt(fn, 10) || 0;
-                            if (fnId > 0) groupCellHtml += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' + fnId + '" id="xf_editor-fnref-' + fnId + '">[' + fnId + ']</a></sup>';
+                            if (fnId > 0) {
+                                var fnRefId = options._nextFootnoteRefId(fnId);
+                                groupCellHtml += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' + fnId + '" id="' + fnRefId + '">[' + fnId + ']</a></sup>';
+                            }
                         }
                         groupCellHtml += '</div>';
                         groupCellHtml += '</div>';
@@ -14530,6 +14547,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var idealCell = Math.min(cellByWidth, cellByHeight);
             idealCell = Math.max(minCellSize, Math.min(idealCell, maxCellSize));
             var cellSize = Math.max(minCellSize, Math.min(Math.floor(idealCell), maxCellSize));
+            // 统一缩小到原尺寸的 3/4；行列使用同一个 cellSize，保证每格始终为正方形。
+            cellSize = Math.max(12, Math.round(cellSize * 0.75));
 
             var finalWrapWidth = (layoutMode === "horizontal") ? finalColumns : finalRows;
             var gridLines = parseCopybookSheetLines(text, finalWrapWidth);
@@ -14652,8 +14671,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         if (gridUnit.fn) {
                             var footnoteIndex = _copybookFootnoteMap[gridUnit.fn];
                             if (footnoteIndex > 0) {
+                                var sheetRefId = options._nextFootnoteRefId(footnoteIndex);
                                 html += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' +
-                                    footnoteIndex + '" id="xf_editor-fnref-' + footnoteIndex + '">[' +
+                                    footnoteIndex + '" id="' + sheetRefId + '">[' +
                                     footnoteIndex + ']</a></sup>';
                             }
                         }
@@ -15103,7 +15123,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 
                 footnoteHtml += '<li class="xf_editor-footnote-item" id="xf_editor-fn-' + fn.index + '" value="' + fn.index + '">';
                 footnoteHtml += '<span class="xf_editor-footnote-content">' + fnContent + '</span>';
-                footnoteHtml += ' <a href="#xf_editor-fnref-' + fn.index + '" class="xf_editor-footnote-backref" title="返回引用位置">&#8617;</a>';
+                // 每个引用生成独立返回链接，重复引用时不再全部跳到第一次引用。
+                var backrefCount = (options._footnoteRefCounts && options._footnoteRefCounts[fn.index]) || 1;
+                for (var bri = 1; bri <= backrefCount; bri++) {
+                    var backrefId = bri === 1
+                        ? "xf_editor-fnref-" + fn.index
+                        : "xf_editor-fnref-" + fn.index + "-" + bri;
+                    footnoteHtml += ' <a href="#' + backrefId + '" class="xf_editor-footnote-backref" title="返回引用位置">&#8617;</a>';
+                }
                 footnoteHtml += '</li>';
             }
             footnoteHtml += '</ol></div>';
@@ -18111,6 +18138,11 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var mdProtected = xfEditor.protectTeXSyntax(markdown);
             mdProtected = xfEditor.preprocessLinkTarget(mdProtected);
             mdProtected = xfEditor.protectLinksBeforeSetext(mdProtected);
+            // 每次渲染重置脚注引用计数，避免编辑器多次输入后 id 无限递增。
+            if (rendererOpts) {
+                rendererOpts._footnoteRefCounts = {};
+                rendererOpts._footnotesProcessed = false;
+            }
             var mdPreprocess = xfEditor.preprocessMarkdownBlocks(mdProtected, rendererOpts);
             mdPreprocess.markdown = xfEditor.normalizePlaceholderIndent(mdPreprocess.markdown);
             var html = (xfEditor.marked || marked)(mdPreprocess.markdown, markedOpts);

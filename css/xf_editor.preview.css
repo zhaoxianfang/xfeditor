@@ -4766,13 +4766,13 @@ a.xf_editor-banner-link::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 52px;
+  width: 39px;
 }
 
 .xf_editor-copybook-pinyin-top {
   position: relative;
   width: 100%;
-  height: 28px;
+  height: 21px;
   background: #fffef8;
   border: none;
 }
@@ -4781,7 +4781,7 @@ a.xf_editor-banner-link::after {
   top: 0;
   left: 0;
   width: 100%;
-  height: 28px;
+  height: 21px;
   pointer-events: none;
   z-index: 1;
 }
@@ -4806,7 +4806,7 @@ a.xf_editor-banner-link::after {
 .xf_editor-copybook-pinyin-bottom {
   position: relative;
   width: 100%;
-  height: 52px;
+  height: 39px;
   background: #fff;
   border: 1px solid #d4c296;
   border-top: none;
@@ -4881,8 +4881,8 @@ a.xf_editor-banner-link::after {
 .xf_editor-copybook-group-pinyin > .xf_editor-copybook-pinyin-cell {
   flex: 0 0 auto !important;
   min-width: 0 !important;
-  width: 52px !important;
-  max-width: 52px !important;
+  width: 39px !important;
+  max-width: 39px !important;
   overflow: hidden !important;
 }
 
@@ -4895,7 +4895,7 @@ a.xf_editor-banner-link::after {
 .xf_editor-copybook-row-wide > .xf_editor-copybook-cell {
   flex: 1 1 0;
   min-width: 0;
-  max-width: 68px;
+  max-width: 51px;
 }
 .xf_editor-copybook-row-wide > .xf_editor-copybook-group {
   flex: 0 1 auto !important;
@@ -4989,10 +4989,10 @@ a.xf_editor-banner-link::after {
 
 @media (max-width: 600px) {
   .xf_editor-copybook-pinyin-cell {
-    width: 42px;
+    width: 31.5px;
   }
   .xf_editor-copybook-pinyin-bottom {
-    height: 42px;
+    height: 31.5px;
   }
   .xf_editor-copybook-hanzi-text {
     font-size: 1.3rem;
@@ -5001,13 +5001,13 @@ a.xf_editor-banner-link::after {
     font-size: 1.05rem;
   }
   .xf_editor-copybook-pinyin-top {
-    height: 24px;
+    height: 18px;
   }
   .xf_editor-copybook-pinyin-top .xf_editor-copybook-svg {
-    height: 24px;
+    height: 18px;
   }
   .xf_editor-copybook-group-pinyin > .xf_editor-copybook-pinyin-cell {
-    max-width: 52px !important;
+    max-width: 39px !important;
   }
 }
 /* ========== 预览区表格动态编辑（增删行列 / 单元格编辑） ========== */
