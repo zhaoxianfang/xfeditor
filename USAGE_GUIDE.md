@@ -120,7 +120,7 @@ xfEditor.markdownToHTML("preview-container", {
 | `columns` | `true` | 多列排版 |
 | `grid` | `true` | 栅格化布局 |
 | `tooltip` | `true` | 悬浮提示 |
-| `copybook` | `true` | 字帖 |
+| `copybook` | `true` | 字帖（横竖字帖 + 拼音格） |
 | `pageBlock` | `true` | 纸张页面 |
 | `video` | `true` | 视频列表 [[video]] |
 | `file` | `true` | 文件列表 [[file]] |
@@ -646,7 +646,43 @@ function hello() {
 
 ### 10. 字帖 (`copybook: true`)
 
-字帖系统仅支持**拼音格**一种格型（上方四线三格 + 下方汉字格）。分组使用花括号 `{汉字|拼音}`，拼通用 `|` 分隔；宽度参数与脚注均受支持。
+字帖系统提供**横竖字帖**与**拼音格**两种语法，均支持 `[^name]` 脚注嵌入。
+
+**横竖字帖 — 米字格 + 横竖双模式** 🆕：
+
+```markdown
+[[copybook layout="horizontal" row="auto" column="auto"]]
+【居中】兰亭集序
+永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。
+是日也，天朗气清，惠风和畅。仰观宇宙之大，俯察品类之盛。
+【居右】王羲之 · 永和九年三月三日
+[[/copybook]]
+```
+
+参数说明（均可省略，支持 `key="value"` 或 `key=value`）：
+
+| 参数 | 取值 | 说明 |
+| --- | --- | --- |
+| `layout` | `horizontal` / `vertical` | 横排 / 竖排，默认 `horizontal` |
+| `row` | `auto` / 正整数 | 行数，`auto` 为自动，最多 40 |
+| `column` | `auto` / 正整数 | 列数，`auto` 为自动，最多 40 |
+
+正文行前缀：`【居中】` 横排水平居中/竖排垂直居中；`【居右】` 横排水平居右/竖排底部；`【缩进N】` 首行缩进 N 格。标点独占一格，格子始终为正方形。
+
+**列优先降级**：同时指定 `row` 与 `column` 时，如果 `row × column` 小于正文总字数，行数自动降级为 `auto`，列数不变。
+
+横竖字帖脚注示例：
+
+```markdown
+[[copybook layout="horizontal" row="3" column="8"]]
+【居中】春晓[^chunxiao]
+春眠不觉[^jue]晓，处处闻[^wen]啼鸟。
+[[/copybook]]
+
+[^chunxiao]: 春晓：春天的早晨
+[^jue]: 觉：醒来
+[^wen]: 闻：听到
+```
 
 **拼音格 — 花括号语法 + 宽度参数**：
 推荐用于古诗文等场景，配合 `(!width:NNN)` 设置每行等宽两端对齐：

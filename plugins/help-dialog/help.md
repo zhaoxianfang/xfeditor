@@ -147,7 +147,9 @@
 
 #### 📝 字帖 Copybook
 
-- `[[copybookPinyin]]{你好|nǐ hǎo}[[/copybookPinyin]]` — 拼音格
+- `[[copybook layout="horizontal" row="auto" column="auto"]]…[[/copybook]]` — 横竖字帖（米字格，行/列布局，`layout` 支持 `horizontal`/`vertical`）
+- 正文行前缀：`【居中】`、`【居右】`、`【缩进N】`；`[^name]` 脚注可嵌入格内
+- `[[copybookPinyin]]{你好|nǐ hǎo}[[/copybookPinyin]]` — 拼音格（同样支持脚注）
 
 #### 💬 悬浮提示 Tooltip
 

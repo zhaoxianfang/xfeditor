@@ -73,7 +73,7 @@
                 <li><strong>视频/附件</strong>：<code>[[video]]</code> 和 <code>[[file]]</code> 标签</li>
                 <li><strong>图片尺寸</strong>：<code>![alt](url)&lt;W,H&gt;</code> 语法 + 拖拽调整（精准追踪同图多次出现）</li>
                 <li><strong>草稿暂存</strong>：浏览器端自动保存，防止误刷新丢失内容</li>
-                <li><strong>字帖</strong>：拼音格字帖，SVG 辅助线</li>
+                <li><strong>字帖</strong>：横竖字帖（米字格 · 行列布局）、拼音格字帖，SVG 辅助线</li>
                 <li><strong>🔗 链接 target 语法</strong> <span class="badge badge-new">NEW</span>：<code>[文本](url){target=_blank}</code> 支持新窗口/当前窗口跳转，工具栏链接对话框支持 target 选择</li>
                 <li><strong>🖌️ 画布涂鸦 Canvas Graffiti</strong> <span class="badge badge-new">NEW</span>：工具栏「涂鸦」按钮打开画布面板，手绘画作/标注/签名；画笔/橡皮/文字工具互斥切换（文字提交后可拖动）、颜色与快捷色板、粗细、橡皮大小、撤销/恢复、缩放（放大/缩小/重置 + 百分比）、对齐与名称；点击已生成图片可重新编辑；弹窗最大宽度 95% 适配小屏</li>
                 <li><strong>🎠 Banner 轮播图</strong> <span class="badge badge-new">NEW</span>：工具栏「插入 Banner」按钮，使用 <code>[[banner width height]] ... [[/banner]]</code> 语法插入自动轮播图；支持自动播放 / 悬停暂停 / 箭头 / 圆点 / 触摸滑动，图片始终铺满容器（<code>object-fit:cover</code>），且与画布涂鸦图片一样不触发拖拽编辑</li>
@@ -1276,8 +1276,17 @@ report.xlsx | 2024年度数据报表
 
 ## 二十二、字帖 Copybook <span class="badge badge-new">NEW</span>
 
-字帖系统仅支持**拼音格**一种格型（上方四线三格 + 下方汉字格）。
-支持 `{文字|拼音}` 花括号语法、`(!width:NNN)` 宽度参数和脚注嵌入。
+字帖系统提供**横竖字帖**与**拼音格**两种语法，均支持 `[^name]` 脚注嵌入。
+
+### 22.0 横竖字帖 — 米字格 + 横竖双模式 <span class="badge badge-new">NEW</span>
+
+[[copybook layout="horizontal" row="auto" column="auto"]]
+【居中】兰亭集序
+永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。群贤毕至，少长咸集。此地有崇山峻岭，茂林修竹，又有清流激湍，映带左右。
+【居右】王羲之 · 永和九年三月三日
+[[/copybook]]
+
+开标签参数：`layout`（`horizontal` 横排 / `vertical` 竖排，默认横排）、`row`（行数，`auto` 或数字）、`column`（列数，`auto` 或数字）。正文行前缀 `【居中】`/`【居右】`/`【缩进N】`，标点独占一格。同时指定行列且格子数不足时行数降级为 `auto`（列优先）。
 
 ### 22.1 拼音格 — 花括号语法 + 宽度参数 <span class="badge badge-new">NEW</span>
 
@@ -1563,7 +1572,7 @@ xfEditor 持续迭代，致力于为开发者和内容创作者提供最优秀�
                 tooltip             : true,             // 启用 [text](tooltip:type:content) 悬浮提示，默认 true
                 atLink              : true,             // 启用 @link 语法，默认 true
                 emailLink           : true,             // 启用邮件地址自动链接，默认 true
-                copybook            : true,             // 启用拼音格字帖，默认 false
+                copybook            : true,             // 启用横竖字帖 + 拼音格字帖，默认 false
                 video               : true,             // 启用 [[video]] 视频列表语法，默认 true
                 file                : true,             // 启用 [[file]] 文件列表语法，默认 true
                 previewCodeHighlight: true,             // 启用预览区代码高亮，默认 true

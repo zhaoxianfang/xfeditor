@@ -1731,7 +1731,7 @@
             "|",
             { "chart" : ["echarts-tree", "echarts-bar", "echarts-line", "echarts-pie", "echarts-radar", "echarts-funnel"] },
             "|",
-            { "copybook" : ["copybook-pinyin"] },
+            { "copybook" : ["copybook-layout", "copybook-pinyin"] },
             "|",
             "tabs", "columns", "tooltip", "formula", "canvas", "|",
             "color", "bg-color", "|",
@@ -2000,6 +2000,7 @@
             "bg-color"       : "fa-paint-brush",
             "formula"         : "fa-superscript",
             "copybook"       : "xf_editor-icon-copybook",
+            "copybook-layout": "xf_editor-icon-copybook",
             "copybook-pinyin": "xf_editor-icon-pinyin",
             "page-a3"        : "fa-file-o",
             "page-a4"        : "fa-file-text-o",
@@ -2083,6 +2084,7 @@
                 "bg-color"       : "背景颜色",
                 formula          : "插入公式",
                 copybook         : "字帖",
+                "copybook-layout": "横竖字帖（行列布局）",
                 "copybook-pinyin": "拼音格",
                 "page-a3"        : "插入A3页面",
                 "page-a4"        : "插入A4页面",
@@ -6051,8 +6053,8 @@
             // KaTeX 科学公式：$$ 块级公式 或 $...$ 行内公式
             r.katex = /\$\$/.test(md) || /\$[^$\n\r]+\$/.test(md);
 
-            // 字帖：仅保留拼音格语法 [[copybookPinyin]]...[[/copybookPinyin]]
-            r.copybook = /\[\[\/?copybookPinyin\]\]/i.test(md);
+            // 字帖：拼音格 [[copybookPinyin]] 与通用字帖 [[copybook ...]] 两种语法
+            r.copybook = /\[\[\/?copybookPinyin\]\]/i.test(md) || /\[\[copybook(?:\s[^\]]*)?\]\]/i.test(md);
 
             // 流程图：```flow
             r.flowchart = /```flow\b/.test(md);
@@ -7431,6 +7433,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             c.push('[data-theme="dark"] .xf_editor-tooltip-popup.xf_editor-tooltip-text,[data-theme="dark"] .xf_editor-tooltip-text-content{background:#1e293b;}');
             // ★ Copybook
             c.push('[data-theme="dark"] .xf_editor-copybook{background:#1a2332;}[data-theme="dark"] .xf_editor-copybook-hanzi-text{color:#cbd5e1;}[data-theme="dark"] .xf_editor-copybook-pinyin-text{color:#7dd3fc;}[data-theme="dark"] .xf_editor-copybook-pinyin-bottom{background:#0f172a;border-color:#4a5568;}[data-theme="dark"] .xf_editor-copybook-pinyin-top{background:#1e293b;}[data-theme="dark"] .xf_editor-copybook-footnote a{color:#93c5fd;}[data-theme="dark"] .xf_editor-copybook-footnote a:hover{color:#60a5fa;}');
+            // 通用横竖字帖暗色适配
+            c.push('[data-theme="dark"] .xf_editor-copybook-sheet{background:linear-gradient(145deg,#1e293b 0%,#0f172a 100%);border-left-color:#475569;border-right-color:#475569;}[data-theme="dark"] .xf_editor-copybook-sheet-subtitle{color:#94a3b8;border-bottom-color:#334155;}[data-theme="dark"] .xf_editor-copybook-sheet-grid{background:#0f172a;border-color:#334155;}[data-theme="dark"] .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text{color:rgba(148,163,184,.55);}');
             // ★ File/Attachment
             c.push('[data-theme="dark"] .xf_editor-file-list{background:#1e293b;border-color:#2d3a52;}[data-theme="dark"] .xf_editor-attachment-link{color:#60a5fa;background:#1e293b;border-color:#2d3a52;}[data-theme="dark"] .xf_editor-attachment-link:hover{color:#fff;background:#60a5fa;border-color:#60a5fa;}');
             // ★ Page break + Task list
@@ -7453,6 +7457,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 c.push('.xf_editor-copybook-row-wide>.xf_editor-copybook-cell{flex:1 1 0;min-width:0;max-width:68px;}');
                 // ★ 组元素可收缩响应式布局，max-width 确保不超出容器
                 c.push('.xf_editor-copybook-row-wide>.xf_editor-copybook-group{flex:0 1 auto!important;min-width:0;max-width:100%;}');
+                // 通用横竖字帖：卷轴纸张 + 米字格网格（参照示例网页视觉）
+                c.push('.xf_editor-copybook-sheet{margin:1em 0;padding:16px 20px;background:linear-gradient(145deg,#fff6e7 0%,#efdfc7 100%);border-left:8px solid #b89b7b;border-right:8px solid #b89b7b;border-radius:4px 4px 24px 24px;box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 1px 4px rgba(255,255,240,.8);overflow-x:auto;}');
+                c.push('.xf_editor-copybook-sheet-scroll{display:flex;flex-direction:column;align-items:center;width:100%;overflow:auto;padding:4px 0;}');
+                c.push('.xf_editor-copybook-sheet-subtitle{text-align:center;font-size:.8rem;color:#7b614b;letter-spacing:2px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px dashed #c6ad8e;width:70%;}');
+                c.push('.xf_editor-copybook-sheet-grid{display:grid;grid-template-columns:repeat(var(--xf-cb-columns),var(--xf-cb-cell));grid-template-rows:repeat(var(--xf-cb-rows),var(--xf-cb-cell));width:max-content;background:#fdf8f0;border:1px solid #d9c6ab;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2);}');
+                c.push('.xf_editor-copybook-sheet-cell{position:relative;width:var(--xf-cb-cell);height:var(--xf-cb-cell);box-sizing:border-box;}');
+                c.push('.xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text{font-size:calc(var(--xf-cb-cell) * .6);color:rgba(185,120,90,.42);}');
             }
 
             // ==================================================================
@@ -12184,6 +12195,21 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         },
 
         /**
+         * 插入通用横竖字帖语法（layout / row / column 布局参数）
+         */
+        "copybook-layout" : function() {
+            var cm = this.cm;
+            var cursor = cm.getCursor();
+            cm.replaceSelection("\n[[copybook layout=\"horizontal\" row=\"auto\" column=\"auto\"]]\n" +
+                "【居中】兰亭集序\n" +
+                "永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。群贤毕至，少长咸集。此地有崇山峻岭，茂林修竹，又有清流激湍，映带左右。\n" +
+                "是日也，天朗气清，惠风和畅。仰观宇宙之大，俯察品类之盛，所以游目骋怀，足以极视听之娱，信可乐也。\n" +
+                "【居右】王羲之 · 永和九年三月三日\n" +
+                "[[/copybook]]\n");
+            cm.setCursor(cursor.line + 2, 0);
+        },
+
+        /**
          * 插入A3页面语法
          */
         "page-a3" : function() {
@@ -12445,6 +12471,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         imageSizeNew    : /!\[([^\]]*)\]\(([^)]+)\)<(\d+),\s*(\d+)>/g,
         copybookPinyin : /\[\[copybookPinyin\]\]/g,
         copybookPinyinEnd : /\[\[\/copybookPinyin\]\]/g,
+        // 通用字帖：开标签可带 layout/row/column 参数；\s 门禁避免误匹配 copybookPinyin
+        copybook       : /\[\[copybook(?:\s[^\]]*)?\]\]/g,
+        copybookEnd    : /\[\[\/copybook\]\]/g,
         tooltipLink   : /\[([^\]]+)\]\(tooltip:([^)]+)\)/gi,
         tooltipImg    : /\{tooltip:([^}]+)\}/gi,
         pageOpen      : /\[\[page:(A\d+|AN|LETTER|LEGAL)(?:\s[^\]]*)?\]\]/gi,
@@ -13350,7 +13379,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 // 字帖内部有独立的 parseCharsWithFN 解析 [^name]，需要保留原始语法
                 var _copybookRanges = [];
                 var _copybookTypes = [
-                    { open: 'copybookPinyin', close: 'copybookPinyinEnd' }
+                    { open: 'copybookPinyin', close: 'copybookPinyinEnd' },
+                    { open: 'copybook',       close: 'copybookEnd' }
                 ];
                 for (var _cbt = 0; _cbt < _copybookTypes.length; _cbt++) {
                     var _cbOpen = xfEditor.regexs[_copybookTypes[_cbt].open];
@@ -13981,6 +14011,470 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
         }
 
+        // ======================================================================
+        // 通用横竖字帖：[[copybook layout="..." row="..." column="..."]]
+        // 参照独立字帖网页实现米字格、标点占格、居中/居右/缩进、横竖双模式、
+        // 行列自动/指定布局与「列优先」降级。采用 HTML/CSS/SVG 静态渲染，
+        // 保证 getHTML() 导出自包含，且脚注可嵌入格子右上角并点击跳转。
+        // ======================================================================
+
+        /** 标点集合：标点独占一格（与示例网页 PUNCTUATION_SET 对齐） */
+        var COPYBOOK_PUNCTUATION_SET = {
+            '，': 1, '。': 1, '、': 1, '；': 1, '：': 1, '？': 1, '！': 1, '…': 1, '—': 1,
+            '「': 1, '」': 1, '『': 1, '』': 1, '（': 1, '）': 1, '《': 1, '》': 1, '〈': 1, '〉': 1,
+            '“': 1, '”': 1, '‘': 1, '’': 1, '【': 1, '】': 1, '〔': 1, '〕': 1, '·': 1
+        };
+
+        /** 米字格 SVG：仅使用 filterHTMLTags 白名单内的 svg/line/rect 标签与属性 */
+        var COPYBOOK_SHEET_GRID_SVG = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" class="xf_editor-copybook-svg">' +
+            '<rect x="1" y="1" width="98" height="98" fill="none" stroke="#c9b8a0" stroke-width="0.8"/>' +
+            '<line x1="1" y1="50" x2="99" y2="50" stroke="#d6c0a8" stroke-width="0.6" stroke-dasharray="5 5"/>' +
+            '<line x1="50" y1="1" x2="50" y2="99" stroke="#d6c0a8" stroke-width="0.6" stroke-dasharray="5 5"/>' +
+            '<line x1="1" y1="1" x2="99" y2="99" stroke="#d6c0a8" stroke-width="0.6" stroke-dasharray="5 5"/>' +
+            '<line x1="99" y1="1" x2="1" y2="99" stroke="#d6c0a8" stroke-width="0.6" stroke-dasharray="5 5"/>' +
+            '<rect x="0" y="0" width="3" height="3" fill="#c9b8a0"/>' +
+            '<rect x="97" y="0" width="3" height="3" fill="#c9b8a0"/>' +
+            '<rect x="0" y="97" width="3" height="3" fill="#c9b8a0"/>' +
+            '<rect x="97" y="97" width="3" height="3" fill="#c9b8a0"/>' +
+            '</svg>';
+
+        /**
+         * 解析通用字帖开标签参数
+         * 支持 layout="horizontal|vertical"、row="auto|N"、column="auto|N"，
+         * 同时兼容无引号写法 row=6；缺省 layout 为 horizontal，行列缺省 auto。
+         *
+         * @param {string} attrsText 开标签内属性文本
+         * @returns {{layout:string,row:?number,column:?number,rowAuto:boolean,columnAuto:boolean}}
+         */
+        function parseCopybookSheetAttrs(attrsText) {
+            var result = { layout: "horizontal", row: null, column: null, rowAuto: true, columnAuto: true };
+            if (!attrsText) return result;
+            var attrRegex = /(layout|row|column)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/gi;
+            var attrMatch;
+            while ((attrMatch = attrRegex.exec(attrsText)) !== null) {
+                var attrName = attrMatch[1].toLowerCase();
+                var attrValue = (attrMatch[2] !== undefined ? attrMatch[2] :
+                    (attrMatch[3] !== undefined ? attrMatch[3] : (attrMatch[4] || ""))).trim();
+                if (attrName === "layout") {
+                    result.layout = (attrValue.toLowerCase() === "vertical") ? "vertical" : "horizontal";
+                } else if (attrName === "row") {
+                    result.rowAuto = !/^\d+$/.test(attrValue) || parseInt(attrValue, 10) < 1;
+                    result.row = result.rowAuto ? null : parseInt(attrValue, 10);
+                } else if (attrName === "column") {
+                    result.columnAuto = !/^\d+$/.test(attrValue) || parseInt(attrValue, 10) < 1;
+                    result.column = result.columnAuto ? null : parseInt(attrValue, 10);
+                }
+            }
+            return result;
+        }
+
+        /**
+         * 按宽度将字帖文本拆成物理行（参照示例网页 parseTextToLinesWithWrap）
+         * 支持 【居中】/【居右】/【缩进N】 行前缀、标点占格、脚注跟随汉字。
+         *
+         * @param {string} text      字帖正文
+         * @param {number} wrapWidth 每行/每列容量
+         * @returns {Array} 行对象数组，每项含 cells / align / indent / rawLength
+         */
+        function parseCopybookSheetLines(text, wrapWidth) {
+            var lines = [];
+            // 去掉开/闭标签换行带来的首尾空行，避免占用首行或竖排最右列
+            var paragraphs = String(text || "").trim().split(/\r?\n/);
+            var safeWidth = Math.max(1, parseInt(wrapWidth, 10) || 1);
+
+            for (var paragraphIndex = 0; paragraphIndex < paragraphs.length; paragraphIndex++) {
+                var paragraph = paragraphs[paragraphIndex];
+                if (paragraph.trim() === "") {
+                    lines.push({ cells: [], align: "left", indent: 0 });
+                    continue;
+                }
+
+                var align = "left";
+                var indentOverride = null;
+                var content = paragraph;
+                var prefixChanged = true;
+                while (prefixChanged) {
+                    prefixChanged = false;
+                    if (content.indexOf("【居中】") === 0) {
+                        align = "center";
+                        content = content.substring(4);
+                        prefixChanged = true;
+                    } else if (content.indexOf("【居右】") === 0) {
+                        align = "right";
+                        content = content.substring(4);
+                        prefixChanged = true;
+                    } else {
+                        var indentMatch = /^【缩进(\d+)】/.exec(content);
+                        if (indentMatch) {
+                            indentOverride = parseInt(indentMatch[1], 10);
+                            content = content.substring(indentMatch[0].length);
+                            prefixChanged = true;
+                        }
+                    }
+                }
+
+                var units = [];
+                var charPosition = 0;
+                while (charPosition < content.length) {
+                    if (content.substring(charPosition, charPosition + 2) === "[^") {
+                        var footnoteClose = content.indexOf("]", charPosition + 2);
+                        if (footnoteClose > charPosition) {
+                            var footnoteName = content.substring(charPosition + 2, footnoteClose);
+                            if (units.length > 0) units[units.length - 1].fn = footnoteName;
+                            charPosition = footnoteClose + 1;
+                            continue;
+                        }
+                    }
+                    var currentChar = content.charAt(charPosition);
+                    if (COPYBOOK_PUNCTUATION_SET[currentChar]) {
+                        units.push({ type: "punct", text: currentChar, fn: null });
+                    } else {
+                        units.push({ type: "char", text: currentChar, fn: null });
+                    }
+                    charPosition++;
+                }
+
+                var indentCount = indentOverride !== null ? indentOverride : 0;
+                if (indentCount > 0 && align === "left") {
+                    for (var indentIndex = 0; indentIndex < indentCount; indentIndex++) {
+                        units.unshift({ type: "empty", text: "", fn: null });
+                    }
+                }
+
+                if (units.length === 0) {
+                    lines.push({ cells: [], align: align, indent: indentCount });
+                    continue;
+                }
+
+                var physicalLineCount = Math.ceil(units.length / safeWidth);
+                for (var physicalLineIndex = 0; physicalLineIndex < physicalLineCount; physicalLineIndex++) {
+                    var unitStart = physicalLineIndex * safeWidth;
+                    var unitEnd = Math.min(unitStart + safeWidth, units.length);
+                    var lineUnits = units.slice(unitStart, unitEnd);
+                    var paddedUnits = lineUnits.slice();
+                    if (align === "right") {
+                        var leftPadding = safeWidth - lineUnits.length;
+                        for (var padIndex = 0; padIndex < leftPadding; padIndex++) {
+                            paddedUnits.unshift({ type: "empty", text: "", fn: null });
+                        }
+                    }
+                    lines.push({
+                        cells: paddedUnits,
+                        align: align,
+                        indent: indentCount,
+                        rawLength: lineUnits.length
+                    });
+                }
+            }
+
+            if (lines.length === 0) lines.push({ cells: [], align: "left", indent: 0 });
+            return lines;
+        }
+
+        /**
+         * 计算最终行列（参照示例网页 calculateLayout 四分支 + 二分查找）
+         * 落实「列优先」降级：同时指定行列且 row*column < 总字数时，row 降级为 auto。
+         *
+         * @param {string} text  字帖正文
+         * @param {Object} attrs 解析后的布局参数
+         * @returns {Object} 行、列、格子边长、行对象与自动标记
+         */
+        function calculateCopybookSheetLayout(text, attrs) {
+            var layoutMode = attrs.layout;
+            var requestedRows = attrs.row;
+            var requestedColumns = attrs.column;
+            var roughLines = parseCopybookSheetLines(text, 9999);
+            var roughColumnCount = 0;
+            var totalContentChars = 0;
+            for (var roughIndex = 0; roughIndex < roughLines.length; roughIndex++) {
+                var roughCells = roughLines[roughIndex].cells;
+                roughColumnCount = Math.max(roughColumnCount, roughCells.length);
+                for (var roughCellIndex = 0; roughCellIndex < roughCells.length; roughCellIndex++) {
+                    var roughCell = roughCells[roughCellIndex];
+                    if (roughCell.type === "char" || roughCell.type === "punct") totalContentChars++;
+                }
+            }
+
+            // 列优先降级：格子总数不足容纳正文时，行数自动降级为 auto，列数不变
+            if (requestedRows !== null && requestedColumns !== null &&
+                requestedRows * requestedColumns < totalContentChars) {
+                requestedRows = null;
+            }
+
+            var clampCount = function(value) {
+                return Math.max(1, Math.min(parseInt(value, 10) || 1, 40));
+            };
+            var finalRows;
+            var finalColumns;
+
+            if (requestedRows !== null && requestedColumns !== null) {
+                finalRows = clampCount(requestedRows);
+                finalColumns = clampCount(requestedColumns);
+            } else if (requestedRows !== null) {
+                finalRows = clampCount(requestedRows);
+                if (layoutMode === "horizontal") {
+                    var lowWidth = 1;
+                    var highWidth = Math.max(roughColumnCount, 1);
+                    while (lowWidth < highWidth) {
+                        var middleWidth = Math.floor((lowWidth + highWidth) / 2);
+                        if (parseCopybookSheetLines(text, middleWidth).length <= finalRows) {
+                            highWidth = middleWidth;
+                        } else {
+                            lowWidth = middleWidth + 1;
+                        }
+                    }
+                    finalColumns = Math.max(lowWidth, 1);
+                } else {
+                    finalColumns = Math.max(parseCopybookSheetLines(text, finalRows).length, 1);
+                }
+            } else if (requestedColumns !== null) {
+                finalColumns = clampCount(requestedColumns);
+                if (layoutMode === "horizontal") {
+                    finalRows = Math.max(parseCopybookSheetLines(text, finalColumns).length, 1);
+                } else {
+                    var lowHeight = 1;
+                    var highHeight = Math.max(roughColumnCount, 1);
+                    while (lowHeight < highHeight) {
+                        var middleHeight = Math.floor((lowHeight + highHeight) / 2);
+                        if (parseCopybookSheetLines(text, middleHeight).length <= finalColumns) {
+                            highHeight = middleHeight;
+                        } else {
+                            lowHeight = middleHeight + 1;
+                        }
+                    }
+                    finalRows = Math.max(lowHeight, 1);
+                }
+            } else {
+                if (layoutMode === "horizontal") {
+                    finalColumns = Math.min(roughColumnCount, 20);
+                    finalRows = Math.max(parseCopybookSheetLines(text, finalColumns).length, 1);
+                } else {
+                    finalRows = Math.min(roughColumnCount, 20);
+                    finalColumns = Math.max(parseCopybookSheetLines(text, finalRows).length, 1);
+                }
+            }
+
+            finalRows = clampCount(finalRows);
+            finalColumns = clampCount(finalColumns);
+
+            var primaryWrapWidth = (layoutMode === "horizontal") ? finalColumns : finalRows;
+            var contentLines = parseCopybookSheetLines(text, primaryWrapWidth);
+            // 去除尾部空行，避免多余空白格子
+            while (contentLines.length > 0) {
+                var tailLine = contentLines[contentLines.length - 1];
+                var hasContent = false;
+                for (var tailIndex = 0; tailIndex < tailLine.cells.length; tailIndex++) {
+                    if (tailLine.cells[tailIndex].type !== "empty") { hasContent = true; break; }
+                }
+                if (hasContent) break;
+                contentLines.pop();
+            }
+            if (contentLines.length === 0) contentLines.push({ cells: [], align: "left", indent: 0 });
+
+            if (layoutMode === "horizontal") {
+                if (requestedRows === null || contentLines.length > finalRows) {
+                    finalRows = Math.max(contentLines.length, 1);
+                }
+                var actualMaxColumns = 0;
+                for (var lineIndexA = 0; lineIndexA < contentLines.length; lineIndexA++) {
+                    actualMaxColumns = Math.max(actualMaxColumns, contentLines[lineIndexA].cells.length);
+                }
+                if (requestedColumns === null || actualMaxColumns > finalColumns) {
+                    finalColumns = Math.max(actualMaxColumns, 1);
+                }
+            } else {
+                if (requestedColumns === null || contentLines.length > finalColumns) {
+                    finalColumns = Math.max(contentLines.length, 1);
+                }
+                var actualMaxRows = 0;
+                for (var lineIndexB = 0; lineIndexB < contentLines.length; lineIndexB++) {
+                    actualMaxRows = Math.max(actualMaxRows, contentLines[lineIndexB].cells.length);
+                }
+                if (requestedRows === null || actualMaxRows > finalRows) {
+                    finalRows = Math.max(actualMaxRows, 1);
+                }
+            }
+
+            finalRows = clampCount(finalRows);
+            finalColumns = clampCount(finalColumns);
+
+            // 正方形格子边长：受最大画布尺寸约束，与示例网页一致
+            var padding = 20;
+            var minCellSize = 16;
+            var maxCellSize = 120;
+            var maxCanvasWidth = 1400;
+            var maxCanvasHeight = 800;
+            var cellByWidth = (maxCanvasWidth - 2 * padding) / finalColumns;
+            var cellByHeight = (maxCanvasHeight - 2 * padding) / finalRows;
+            var idealCell = Math.min(cellByWidth, cellByHeight);
+            idealCell = Math.max(minCellSize, Math.min(idealCell, maxCellSize));
+            var cellSize = Math.max(minCellSize, Math.min(Math.floor(idealCell), maxCellSize));
+
+            var finalWrapWidth = (layoutMode === "horizontal") ? finalColumns : finalRows;
+            var gridLines = parseCopybookSheetLines(text, finalWrapWidth);
+
+            return {
+                rows: finalRows,
+                columns: finalColumns,
+                cellSize: cellSize,
+                lines: gridLines,
+                layout: layoutMode,
+                rowAuto: requestedRows === null,
+                columnAuto: requestedColumns === null,
+                totalChars: totalContentChars
+            };
+        }
+
+        /**
+         * 渲染通用字帖 HTML（米字格 + 横竖双模式 + 脚注）
+         *
+         * @param {Object} attrs   布局参数
+         * @param {string} content 字帖正文
+         * @returns {string} HTML 片段
+         */
+        function renderCopybookSheet(attrs, content) {
+            var sheetLayout = calculateCopybookSheetLayout(content, attrs);
+            var rowCount = sheetLayout.rows;
+            var columnCount = sheetLayout.columns;
+            var gridCells = [];
+            for (var rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+                gridCells[rowIndex] = [];
+                for (var columnIndex = 0; columnIndex < columnCount; columnIndex++) {
+                    gridCells[rowIndex][columnIndex] = null;
+                }
+            }
+
+            var contentLines = sheetLayout.lines;
+            if (sheetLayout.layout === "horizontal") {
+                for (var lineIndex = 0; lineIndex < contentLines.length && lineIndex < rowCount; lineIndex++) {
+                    var currentLine = contentLines[lineIndex];
+                    var lineCells = currentLine.cells;
+                    if (currentLine.align === "center") {
+                        var firstNonEmpty = -1;
+                        var lastNonEmpty = -1;
+                        for (var scanIndex = 0; scanIndex < lineCells.length; scanIndex++) {
+                            if (lineCells[scanIndex] && lineCells[scanIndex].type !== "empty") {
+                                if (firstNonEmpty === -1) firstNonEmpty = scanIndex;
+                                lastNonEmpty = scanIndex;
+                            }
+                        }
+                        if (firstNonEmpty === -1) continue;
+                        var contentWidth = lastNonEmpty - firstNonEmpty + 1;
+                        var startColumn = Math.floor((columnCount - contentWidth) / 2);
+                        for (var centerIndex = 0; centerIndex < contentWidth; centerIndex++) {
+                            var centeredCell = lineCells[firstNonEmpty + centerIndex];
+                            if (!centeredCell || centeredCell.type === "empty") continue;
+                            var targetColumn = startColumn + centerIndex;
+                            if (targetColumn >= 0 && targetColumn < columnCount) {
+                                gridCells[lineIndex][targetColumn] = centeredCell;
+                            }
+                        }
+                    } else {
+                        for (var cellIndex = 0; cellIndex < columnCount && cellIndex < lineCells.length; cellIndex++) {
+                            var normalCell = lineCells[cellIndex];
+                            if (normalCell && normalCell.type !== "empty") {
+                                gridCells[lineIndex][cellIndex] = normalCell;
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (var verticalLineIndex = 0; verticalLineIndex < contentLines.length && verticalLineIndex < columnCount; verticalLineIndex++) {
+                    var verticalLine = contentLines[verticalLineIndex];
+                    var verticalCells = verticalLine.cells;
+                    var verticalColumn = columnCount - 1 - verticalLineIndex;
+                    if (verticalColumn < 0 || verticalColumn >= columnCount) continue;
+                    if (verticalLine.align === "center") {
+                        var firstVertical = -1;
+                        var lastVertical = -1;
+                        for (var verticalScan = 0; verticalScan < verticalCells.length; verticalScan++) {
+                            if (verticalCells[verticalScan] && verticalCells[verticalScan].type !== "empty") {
+                                if (firstVertical === -1) firstVertical = verticalScan;
+                                lastVertical = verticalScan;
+                            }
+                        }
+                        if (firstVertical === -1) continue;
+                        var contentHeight = lastVertical - firstVertical + 1;
+                        var startRow = Math.floor((rowCount - contentHeight) / 2);
+                        for (var centerRowIndex = 0; centerRowIndex < contentHeight; centerRowIndex++) {
+                            var centeredVerticalCell = verticalCells[firstVertical + centerRowIndex];
+                            if (!centeredVerticalCell || centeredVerticalCell.type === "empty") continue;
+                            var targetRow = startRow + centerRowIndex;
+                            if (targetRow >= 0 && targetRow < rowCount) {
+                                gridCells[targetRow][verticalColumn] = centeredVerticalCell;
+                            }
+                        }
+                    } else {
+                        for (var verticalRowIndex = 0; verticalRowIndex < rowCount && verticalRowIndex < verticalCells.length; verticalRowIndex++) {
+                            var normalVerticalCell = verticalCells[verticalRowIndex];
+                            if (normalVerticalCell && normalVerticalCell.type !== "empty") {
+                                gridCells[verticalRowIndex][verticalColumn] = normalVerticalCell;
+                            }
+                        }
+                    }
+                }
+            }
+
+            var html = '<div class="xf_editor-copybook xf_editor-copybook-sheet" data-layout="' +
+                sheetLayout.layout + '" data-rows="' + rowCount + '" data-columns="' + columnCount + '">';
+            html += '<div class="xf_editor-copybook-sheet-scroll">';
+            var modeLabel = sheetLayout.layout === "horizontal" ? "横排" : "竖排";
+            var rowLabel = sheetLayout.rowAuto ? "自动" : String(rowCount);
+            var columnLabel = sheetLayout.columnAuto ? "自动" : String(columnCount);
+            html += '<div class="xf_editor-copybook-sheet-subtitle">' +
+                xfEditor.escapeHtml(rowLabel + " 行 × " + columnLabel + " 列 · " + modeLabel) + '</div>';
+            html += '<div class="xf_editor-copybook-sheet-grid" style="--xf-cb-columns:' + columnCount +
+                ';--xf-cb-rows:' + rowCount + ';--xf-cb-cell:' + sheetLayout.cellSize + 'px;">';
+
+            for (var gridRowIndex = 0; gridRowIndex < rowCount; gridRowIndex++) {
+                for (var gridColumnIndex = 0; gridColumnIndex < columnCount; gridColumnIndex++) {
+                    var gridUnit = gridCells[gridRowIndex][gridColumnIndex];
+                    html += '<div class="xf_editor-copybook-sheet-cell">' + COPYBOOK_SHEET_GRID_SVG;
+                    if (gridUnit) {
+                        html += '<span class="xf_editor-copybook-hanzi-text">' +
+                            xfEditor.escapeHtml(gridUnit.text) + '</span>';
+                        if (gridUnit.fn) {
+                            var footnoteIndex = _copybookFootnoteMap[gridUnit.fn];
+                            if (footnoteIndex > 0) {
+                                html += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' +
+                                    footnoteIndex + '" id="xf_editor-fnref-' + footnoteIndex + '">[' +
+                                    footnoteIndex + ']</a></sup>';
+                            }
+                        }
+                    }
+                    html += '</div>';
+                }
+            }
+            html += '</div></div></div>';
+            return html;
+        }
+
+        /**
+         * 处理通用字帖块（开标签含参数，使用 fullMatch 提取）
+         *
+         * @param {Array} blocks findBalancedBlocks 返回的块列表
+         */
+        function processCopybookSheetBlocks(blocks) {
+            if (!blocks || !blocks.length) return;
+            for (var sheetBlockIndex = blocks.length - 1; sheetBlockIndex >= 0; sheetBlockIndex--) {
+                var sheetBlock = blocks[sheetBlockIndex];
+                if (!sheetBlock || !sheetBlock.content) continue;
+                try {
+                    var openTagMatch = sheetBlock.fullMatch ?
+                        sheetBlock.fullMatch.match(/^\[\[copybook([^\]]*)\]\]/) : null;
+                    var sheetAttrs = parseCopybookSheetAttrs(openTagMatch ? openTagMatch[1] : "");
+                    var sheetHtml = renderCopybookSheet(sheetAttrs, sheetBlock.content);
+                    var sheetPlaceholder = addPlaceholder(sheetHtml);
+                    markdown = markdown.substring(0, sheetBlock.start) + sheetPlaceholder +
+                        markdown.substring(sheetBlock.end);
+                } catch (error) {
+                    if (typeof console !== "undefined" && console.warn) {
+                        console.warn("[xfEditor] Copybook sheet processing error:", error);
+                    }
+                }
+            }
+        }
+
         // ★ v2.0.0-FIX: 使用共享脚注映射（已在 tabs 之前从原始 markdown 构建）
         // 确保字帖脚注 ID 与全局脚注系统使用相同的编号
         var _copybookFootnoteMap = {};
@@ -13998,6 +14492,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         if (options.copybook !== false) {
             try {
                 processCopybookBlocks(findBalancedBlocks(markdown, xfEditor.regexs.copybookPinyin, xfEditor.regexs.copybookPinyinEnd));
+                processCopybookSheetBlocks(findBalancedBlocks(markdown, xfEditor.regexs.copybook, xfEditor.regexs.copybookEnd));
             } catch(e) {
                 if (typeof console !== "undefined" && console.warn) {
                     console.warn("[xfEditor] Copybook blocks processing error:", e);
