@@ -24,6 +24,8 @@
 - **✏️ 字帖与弹窗修正**：田字格/米字格/四线三格边框 `rect` 改用正确的 `x/y` 属性；`html-selector` 悬浮框与导出脚本不再丢失最大化/关闭按钮。
 - **⚡ 渲染性能优化**：扩展块扫描增加 `[[` 门禁与正则缓存；XSS 危险标签正则预编译复用；章节标题配对由 O(E×P) 降为索引表查找，显著降低大文档编辑与滚动卡顿。
 - **🔧 接口补齐**：`xfEditor.dateFormat(format, date)` 支持可选日期参数，与文档签名一致；上传结果解析异常不再中断上传队列。
+- **🧩 代码弹窗修复**：「代码块」与「预格式文本」插件不再引用遗留的 `exports.$CodeMirror`（该别名从未定义），统一改用 `xfEditor.CodeMirror`；CodeMirror 未就绪时降级为原生 textarea，弹窗始终可输入并插入代码。
+- **🛡 接口健壮性**：`getHTML()` / `getPreviewedHTML()` 在 `marked` 尚未加载或加载失败时，不再抛出 `Cannot read properties of null` 难以定位的异常，而是输出明确提示并安全返回。
 
 
 ## 在线体验

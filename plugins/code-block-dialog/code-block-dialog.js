@@ -183,10 +183,29 @@
 			var textarea = dialog.find("textarea");
 			var cmObj    = dialog.find(".CodeMirror");
 
-			if (dialog.find(".CodeMirror").length < 1) 
+			if (dialog.find(".CodeMirror").length < 1)
 			{
-				cmEditor = exports.$CodeMirror.fromTextArea(textarea[0], cmConfig);
-				cmObj    = dialog.find(".CodeMirror");
+				// ★ v2.1.1-FIX: 旧代码引用从未定义的 exports.$CodeMirror（jQuery 时代遗留），
+				//   导致「代码块」弹窗打开即抛 TypeError，代码编辑器无法使用。
+				//   统一改用 xfEditor.CodeMirror；未就绪时降级为原生 textarea，保证弹窗始终可用。
+				var CodeMirrorCtor = exports.CodeMirror || (typeof CodeMirror !== "undefined" ? CodeMirror : null);
+				if (CodeMirrorCtor && typeof CodeMirrorCtor.fromTextArea === "function")
+				{
+					cmEditor = CodeMirrorCtor.fromTextArea(textarea[0], cmConfig);
+					cmObj    = dialog.find(".CodeMirror");
+				}
+				else
+				{
+					textarea.val(cm.getSelection());
+					cmObj = textarea;
+					cmEditor = {
+						setValue  : function(value) { textarea.val(value); },
+						getValue  : function() { return textarea.val(); },
+						setOption : function() {},
+						focus     : function() { textarea.focus(); },
+						on        : function() {}
+					};
+				}
 
 				cmObj.css({
 					"float"   : "none", 

@@ -6538,6 +6538,17 @@
          * @returns {String} 完整的 HTML 代码字符串（片段或文档，取决于 wrap；to_browser=true 时同时触发下载）
          */
         getHTML : function(options) {
+            // ★ v2.1.1-FIX: marked 未就绪时（异步加载中 / 加载失败 / 页面未引入），
+            //   旧实现会在回退渲染处抛出 "Cannot read properties of null (reading 'Renderer')"，
+            //   调用方难以定位。与 markdownToHTML 保持一致：输出明确提示并安全返回空串。
+            if (!xfEditor.marked) {
+                if (typeof console !== "undefined" && console.error) {
+                    console.error("[xfEditor] getHTML 需要 marked，请先引入：" +
+                        "<script src=\"" + ((this.settings && this.settings.path) || "lib/") + "marked.min.js\"><\/script>");
+                }
+                return "";
+            }
+
             // ★ 支持 getHTML(true/false) 布尔值简写
             if (typeof options === 'boolean') {
                 options = { minify: options };
@@ -8237,14 +8248,23 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 }
             }
             if (!rawHTML && markdownText) {
-                var rendererOptions = this._buildRendererOptions(settings, {toc: false, tocm: false});
-                var markedOptions = {
-                    renderer: xfEditor.markedRenderer([], rendererOptions),
-                    gfm: settings.gfm, tables: true, breaks: true,
-                    pedantic: false, sanitize: false,
-                    smartLists: true, smartypants: true
-                };
-                rawHTML = xfEditor._renderMarkdownPipeline(markdownText, markedOptions, rendererOptions, settings);
+                // ★ v2.1.1-FIX: marked 未就绪时避免抛出难以定位的
+                //   "Cannot read properties of null (reading 'Renderer')"。
+                if (!xfEditor.marked) {
+                    if (typeof console !== "undefined" && console.error) {
+                        console.error("[xfEditor] getPreviewedHTML 需要 marked，请先引入：" +
+                            "<script src=\"" + ((settings && settings.path) || "lib/") + "marked.min.js\"><\/script>");
+                    }
+                } else {
+                    var rendererOptions = this._buildRendererOptions(settings, {toc: false, tocm: false});
+                    var markedOptions = {
+                        renderer: xfEditor.markedRenderer([], rendererOptions),
+                        gfm: settings.gfm, tables: true, breaks: true,
+                        pedantic: false, sanitize: false,
+                        smartLists: true, smartypants: true
+                    };
+                    rawHTML = xfEditor._renderMarkdownPipeline(markdownText, markedOptions, rendererOptions, settings);
+                }
             }
 
             rawHTML = rawHTML || "";
