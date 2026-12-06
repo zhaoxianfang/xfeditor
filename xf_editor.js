@@ -12414,7 +12414,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var cursor = cm.getCursor();
             cm.replaceSelection("\n[[copybook layout=\"horizontal\" row=\"auto\" column=\"auto\"]]\n" +
                 "【居中】兰亭集序\n" +
-                "永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。群贤毕至，少长咸集。此地有崇山峻岭，茂林修竹，又有清流激湍，映带左右。\n" +
+                "【缩进2】永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。群贤毕至，少长咸集。此地有崇山峻岭，茂林修竹，又有清流激湍，映带左右。\n" +
                 "是日也，天朗气清，惠风和畅。仰观宇宙之大，俯察品类之盛，所以游目骋怀，足以极视听之娱，信可乐也。\n" +
                 "【居右】王羲之 · 永和九年三月三日\n" +
                 "[[/copybook]]\n");

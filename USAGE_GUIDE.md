@@ -658,7 +658,7 @@ function hello() {
 ```markdown
 [[copybook layout="horizontal" row="auto" column="auto"]]
 【居中】兰亭集序
-永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。
+【缩进2】永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭，修禊事也。
 是日也，天朗气清，惠风和畅。仰观宇宙之大，俯察品类之盛。
 【居右】王羲之 · 永和九年三月三日
 [[/copybook]]
