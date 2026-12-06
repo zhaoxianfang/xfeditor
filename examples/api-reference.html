@@ -1844,7 +1844,7 @@ xfEditor.registerLang(<span class="str">"ja"</span>, {
         <tr><td><code>!字号 文本!</code></td><td>自定义字号（8-200px）</td></tr>
         <tr><td><code>[^脚注名]</code> + <code>[^脚注名]: 内容</code></td><td>脚注引用与定义</td></tr>
         <tr><td><code>![alt](url)&lt;W,H&gt;</code></td><td>固定图片尺寸</td></tr>
-        <tr><td><code>[链接](url){target=_blank}</code></td><td><span class="tag tag-new">NEW</span> 链接 target</td></tr>
+        <tr><td><code>[链接](url){target=_blank}</code></td><td><span class="tag tag-new">NEW</span> 链接 target（默认 `_blank`；页内 `#锚点` 自动使用 `_self`；查询参数 `&` 与括号 URL 均正确编码）</td></tr>
         <tr><td><code>[========]</code></td><td>分页符</td></tr>
         <tr><td><code>@username</code></td><td>@用户链接</td></tr>
         <tr><td><code>[[video]]URL[[/video]]</code></td><td>视频嵌入</td></tr>

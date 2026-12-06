@@ -12678,6 +12678,18 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return "<!--" + id + "-->";
         });
         
+        // 2.2) ★ v2.1.1-FIX: 编码 Markdown 链接 URL 中的平衡括号。
+        //      marked v0.3.3 在第一个 ')' 处截断 URL，[x](https://a.com/p_(1)/c)
+        //      会渲染成 href="https://a.com/p_(1" 且正文多出 "/c)"，链接地址错误。
+        //      仅处理 http(s) 且括号成对出现的普通链接，不影响 tooltip:/target= 扩展语法。
+        markdown = markdown.replace(
+            /\[([^\]\n]*)\]\((https?:\/\/[^\s() ]*(?:\([^()\s]*\)[^\s() ]*)*)\)/g,
+            function(match, linkText, url) {
+                if (url.indexOf("(") < 0) return match;
+                return "[" + linkText + "](" + url.replace(/\(/g, "%28").replace(/\)/g, "%29") + ")";
+            }
+        );
+
         // 2.5) 处理 tooltip 尺寸语法 [text](tooltip:...)<width,height>
         //      marked.js 标准不解析 ) 之后的 <> 作为 title，需提前转为 "title" 格式
         //      示例：[查看](tooltip:iframe:pre#id)<420,280> → [查看](tooltip:iframe:pre#id "<420,280>")
@@ -14769,22 +14781,33 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         markedRenderer.link = function (href, title, text) {
 
-            // 安全检查：防止 javascript: 和 data: 等危险协议注入
-            if (href && /^\s*(javascript|data|vbscript):/i.test(href.trim())) {
+            // ★ v2.1.1-FIX: 先做「一次性」实体解码，再做协议检查与属性转义。
+            //   marked 会把 URL 中的 & 编码为 &amp;；旧实现不解码 & 就直接 escapeHtml，
+            //   于是变成 &amp;amp;，浏览器最终得到 "?a=1&amp;b=2"，查询参数名被污染，
+            //   表现为「超链接地址错误 / 带参数的链接无法跳转」。
+            //   用唯一占位符保护 &，避免 "&amp;lt;" 被二次解码成 "<" 形成 XSS。
+            var decodeLinkEntities = function(value) {
+                if (value == null) return "";
+                return String(value)
+                    .replace(/&amp;/gi, "\u0001XFAMP\u0001")
+                    .replace(/&#0*38;/gi, "\u0001XFAMP\u0001")
+                    .replace(/&#x0*26;/gi, "\u0001XFAMP\u0001")
+                    .replace(/&quot;/gi, '"')
+                    .replace(/&#0*39;/gi, "'")
+                    .replace(/&apos;/gi, "'")
+                    .replace(/&lt;/gi, "<")
+                    .replace(/&gt;/gi, ">")
+                    .replace(/\u0001XFAMP\u0001/g, "&");
+            };
+            if (href)  href  = decodeLinkEntities(href);
+            if (title) title = decodeLinkEntities(title);
+
+            // 安全检查：防止 javascript: 和 data: 等危险协议注入（必须在实体解码之后判断）
+            if (href && /^\s*(?:javascript|data|vbscript|jar|mocha|livescript)\s*:/i.test(href.trim())) {
                 return xfEditor.escapeHtml(text || href);
             }
             
-            // marked.js 会将引号编码为 &quot;/&#39;，尖括号编码为 &lt; &gt;
-            // 补充解码 &#39;（单引号）——否则 tooltip:image:'url' 单引号形式
-            //   会残留 &#39; 前缀导致图片 URL 被当作相对路径（破图）
-            if (href) {
-                href = href.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-            }
-            if (title) {
-                title = title.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-            }
-            
-            // 转义 href 用于 HTML 属性
+            // 转义 href 用于 HTML 属性（此时 & 会被正确编码回 &amp;，浏览器解析后仍是原始 &）
             var safeHref = xfEditor.escapeHtml(href || "");
 
             // 语法格式：[触发文本](tooltip:类型:内容)<宽度,高度>
@@ -14889,7 +14912,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             atLinkReg.lastIndex = 0;
 
             // 解析 title 指令：target=_blank|_self|_parent|_top、download[:文件名]
-            var linkTarget     = "_blank";
+            // ★ v2.1.1-FIX: 页内锚点必须在当前窗口跳转。默认 _blank 会打开新标签页，
+            //   在 iframe / 预览面板 / 部分浏览器中会被拦截，表现为「点击超链接无法跳转」。
+            var linkTarget     = (href && href.charAt(0) === "#") ? "_self" : "_blank";
             var linkRel        = "noopener noreferrer";
             var linkTitle      = title || "";
             var linkDownload   = "";
