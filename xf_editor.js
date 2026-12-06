@@ -17800,6 +17800,33 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         return out.join("\n");
     };
 
+    /**
+     * 归一化块占位符的代码块缩进。
+     *
+     * 根因：字帖 / tabs / columns 等块级语法被替换为 <!--xf_editor-ph-...--> 占位符后，
+     * 若原开标签带 4 空格或 Tab 缩进，marked 会把占位符所在行判为缩进代码块，
+     * 占位符被转义成文本而无法还原 —— 表现为「字帖语法写了但完全不渲染」。
+     *
+     * 处理：将带代码块缩进（Tab 或 >=4 空格）的块占位符提升到行首，使其进入 marked 的
+     * HTML 注释分支。列表/引用前缀（"- " / "> "）不是纯空白，天然保留，不影响嵌套结构。
+     * 仅处理 xf_editor-ph 占位符，不触碰代码块占位符 xf_editor-cb / xf_editor-ltp。
+     *
+     * @param {string} markdown 预处理后的 Markdown 文本
+     * @returns {string} 缩进归一化后的 Markdown 文本
+     */
+    xfEditor.normalizePlaceholderIndent = function(markdown) {
+        if (typeof markdown !== "string" || !markdown) return markdown;
+        return markdown.replace(
+            /(^|\n)([ \t]*)(<!--xf_editor-ph-[^>]+-->)/g,
+            function(match, lineBreak, indent, placeholder) {
+                if (indent.indexOf("\t") >= 0 || indent.length >= 4) {
+                    return lineBreak + placeholder;
+                }
+                return match;
+            }
+        );
+    };
+
     xfEditor._renderMarkdownPipeline = function(markdown, markedOpts, rendererOpts, settings) {
         // 添加 try/catch 防止 marked 解析失败导致整个渲染流程中断
         try {
@@ -17807,6 +17834,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             mdProtected = xfEditor.preprocessLinkTarget(mdProtected);
             mdProtected = xfEditor.protectLinksBeforeSetext(mdProtected);
             var mdPreprocess = xfEditor.preprocessMarkdownBlocks(mdProtected, rendererOpts);
+            mdPreprocess.markdown = xfEditor.normalizePlaceholderIndent(mdPreprocess.markdown);
             var html = (xfEditor.marked || marked)(mdPreprocess.markdown, markedOpts);
             html = xfEditor.restorePlaceholders(html, mdPreprocess.placeholders);
             html = xfEditor.restoreTeXSyntax(html);
