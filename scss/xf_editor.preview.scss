@@ -5,18 +5,18 @@
 
 @import "xf_editor.logo";
 
-// ★ v1.17.39: github-markdown 依赖的图标字体（内嵌 base64），单独在顶层 import 一次，
+// ★ github-markdown 依赖的图标字体（内嵌 base64），单独在顶层 import 一次，
 // 避免 github-markdown 被重复 import 时 @font-face（含 base64）重复输出导致体积翻倍
 @import "github-markdown.fonts";
 
-// ★ v1.17.32: 图标字体嵌套在 .xf_editor 下，保证不泄漏到宿主页面影响容器外的元素
+// ★ 图标字体嵌套在 .xf_editor 下，保证不泄漏到宿主页面影响容器外的元素
 .xf_editor {
     @import "font-awesome";
     // 编辑器模式 DOM：外层 .xf_editor > 内层 .markdown-body（后代选择器匹配）
     @import "github-markdown";
 }
 
-// ★ v1.17.39 【重要修复】：纯预览模式（xfEditor.markdownToHTML）生成的容器
+// ★ 纯预览模式（xfEditor.markdownToHTML）生成的容器
 //   **自身** 同时带 .xf_editor 与 .markdown-body 两个类：
 //       <div id="xxx" class="xf_editor markdown-body xf_editor-html-preview">
 //   而上面 `.xf_editor .markdown-body` 是**后代选择器**，要求存在带 .xf_editor 的
@@ -35,7 +35,7 @@
 }
 
 
-// ★ v1.17.32: 使用 .markdown-body 组合选择器匹配实际 DOM，
+// ★ 使用 .markdown-body 组合选择器匹配实际 DOM，
 // 提升特指度至与 github-markdown 同级 (0,0,2,1)，靠后胜出
 .markdown-body#{$prefix}preview-container, .markdown-body#{$prefix}html-preview {
     text-align: left;
@@ -54,7 +54,7 @@
         height: auto;
         box-sizing: border-box;
     }
-    // ★ v1.17.40: 增强型表格样式 — 参照 table_demo 示例（深色金属表头 + 隔行换色 + 悬停强调条）
+    // ★ 增强型表格样式 — 参照 table_demo 示例（深色金属表头 + 隔行换色 + 悬停强调条）
     // 注：github-markdown 基础样式对 th/td 的 padding 与 border 使用了 !important，
     //     故此处对应属性也必须 !important 才能覆盖（否则会被基础样式回退成旧灰框）。
     table {
@@ -147,7 +147,7 @@
         th[align="right"], td[align="right"] { text-align: right; }
     }
 
-    // ★ v1.17.33: 表格外包装 — 当表格内容超出时允许水平滚动
+    // ★ 表格外包装 — 当表格内容超出时允许水平滚动
     .xf_editor-table-scroll {
         display: block;
         max-width: 100%;
@@ -236,7 +236,7 @@
         margin: 28px 0;
     }
 
-    // ★ v1.17.35: 标题层次优化 — 更清晰的视觉层级
+    // ★ 标题层次优化 — 更清晰的视觉层级
     h1, h2, h3, h4, h5, h6 {
         margin-top: 1.2em;
         margin-bottom: 0.6em;
@@ -257,7 +257,7 @@
     h5 { font-size: 1em; }
     h6 { font-size: 0.9em; color: #6a737d; }
 
-    // ★ v1.17.35: 列表缩进对齐统一
+    // ★ 列表缩进对齐统一
     ul, ol {
         padding-left: 2em;
         
@@ -273,7 +273,7 @@
         }
     }
 
-    // ★ v1.17.35: 段落间距优化
+    // ★ 段落间距优化
     p {
         margin-top: 0;
         margin-bottom: 12px;
@@ -519,7 +519,7 @@
         }
     }
     
-    // ★ v1.17.40: 表头增强（与上方 table 样式中的 thead 保持一致 — 深色金属渐变 + 浅色文字）
+    // ★ 表头增强（与上方 table 样式中的 thead 保持一致 — 深色金属渐变 + 浅色文字）
     table thead tr {
         background: linear-gradient(180deg, #1d4159 0%, #12303f 100%);
         border-bottom: 2px solid #0b2230;
@@ -627,7 +627,7 @@
         margin: 0 auto;
         text-align: center;
         
-        // ★ v1.17.27: SVG 不能设 max-width:100%，否则无法溢出容器产生滚动条
+        // ★ SVG 不能设 max-width:100%，否则无法溢出容器产生滚动条
         svg {
             margin: 0 auto;
             max-width: none !important;
@@ -640,7 +640,7 @@
         }
     }
 
-    // ★ v1.18: 亮色主题下的流程图配色
+    // ★ 亮色主题下的流程图配色
     //   注意：flowchart.js 输出「扁平 SVG」，fc-type-* 直接打在形状元素上，
     //   文本元素为 fc-type-*t。旧版这里用 `rect, path { stroke:#555 !important }`
     //   会把所有节点描边统一成灰色，覆盖掉按类型区分的配色（暗色主题同样被波及），
@@ -719,12 +719,12 @@
 }
 
 // Pretty printing styles — Dark theme
-// ★ v1.17.32: 作用域化 — prettify 样式仅作用于 .xf_editor 内
+// ★ 作用域化 — prettify 样式仅作用于 .xf_editor 内
 .xf_editor {
     @import "prettify";
 }
 
-// ★ v1.17.32+: Prettify 行号容器 — 使用 !important 防御 github-markdown 和浏览器默认样式覆盖
+// ★ +: Prettify 行号容器 — 使用 !important 防御 github-markdown 和浏览器默认样式覆盖
 .markdown-body#{$prefix}preview-container, .markdown-body#{$prefix}html-preview {
     ol.linenums { 
         color: #484f58 !important; 
@@ -917,7 +917,7 @@ hr.xf_editor-page-break {
     word-wrap: break-word;
     overflow-wrap: break-word;
 
-    // ★ v1.17.35: 页面内标题间距优化
+    // ★ 页面内标题间距优化
     h1, h2, h3, h4, h5, h6 {
         margin-top: 1em;
         margin-bottom: 0.5em;
@@ -938,7 +938,7 @@ hr.xf_editor-page-break {
         max-width: 100%;
     }
 
-    // ★ v1.17.35: page-content 内嵌 TOC 样式
+    // ★ page-content 内嵌 TOC 样式
     .markdown-toc {
         margin: 16px 0;
     }
@@ -1175,7 +1175,7 @@ hr.xf_editor-page-break {
         background: #fff;
     }
     
-    // ★ v1.17.0: Tooltip 最大化/关闭按钮
+    // ★ Tooltip 最大化/关闭按钮
     #{$prefix}tooltip-max-btn,
     #{$prefix}tooltip-close-btn {
         position: absolute;
@@ -1641,17 +1641,17 @@ a#{$prefix}banner-link {
     &:first-child { padding-left: 0; }
     &:last-child { padding-right: 0; }
 
-    // ★ v1.17.33: col 内嵌的各组件间距优化
+    // ★ col 内嵌的各组件间距优化
     > :first-child { margin-top: 0 !important; }
     > :last-child { margin-bottom: 0 !important; }
 
-    // ★ v1.17.33: col 内的表格和 pre 块适应列宽
+    // ★ col 内的表格和 pre 块适应列宽
     table, pre, .xf_editor-echarts, .xf_editor-tabs, .xf_editor-columns {
         max-width: 100%;
         box-sizing: border-box;
     }
 
-    // ★ v1.17.33: 相邻 col 之间的分隔线
+    // ★ 相邻 col 之间的分隔线
     + #{$prefix}col {
         border-left: 1px solid rgba(0,0,0,0.06);
     }
@@ -1820,7 +1820,7 @@ a#{$prefix}banner-link {
     vertical-align: top;
     overflow: hidden !important;
 }
-// ★ v1.17.27: group-pinyin 使用 center + gap 代替 space-evenly，避免组内过宽时字间距过大；
+// ★ group-pinyin 使用 center + gap 代替 space-evenly，避免组内过宽时字间距过大；
 //   单元格恢复固定 52px 宽度以保证汉字格为正方形
 .xf_editor-copybook-group-pinyin {
     display: inline-flex !important;
@@ -1874,7 +1874,7 @@ a#{$prefix}banner-link {
             height: 24px;
         }
     }
-    // ★ v1.17.26: 移动端拼音组限制每格宽度
+    // ★ 移动端拼音组限制每格宽度
     .xf_editor-copybook-group-pinyin > .xf_editor-copybook-pinyin-cell {
         max-width: 52px !important;
     }
@@ -2113,7 +2113,7 @@ a#{$prefix}banner-link {
             display: flex;
             align-items: flex-start;
             
-            // ★ v1.17.32: 显式删除 ::marker 默认列表编号
+            // ★ 显式删除 ::marker 默认列表编号
             &::marker {
                 content: none;
             }
@@ -2296,7 +2296,7 @@ a#{$prefix}banner-link {
 }
 
 // ==================================================================
-// ★ v1.17.39 补齐：Attachment / File list（[[file]] 附件列表）亮色基础样式
+// ★ Attachment / File list（[[file]] 附件列表）亮色基础样式
 // ------------------------------------------------------------------
 // 此前 file-list 与 attachment-link 只在 xf_editor.preview.themes.scss 的
 // 暗色分支中定义过，亮色模式下没有任何基础样式，[[file]] 渲染出的附件列表
@@ -2338,7 +2338,7 @@ a#{$prefix}banner-link {
 }
 
 // ==================================================================
-// ★ v1.17.39 补齐：脚注跳转高亮（.xf_editor-footnote-highlight）亮色样式
+// ★ 脚注跳转高亮（.xf_editor-footnote-highlight）亮色样式
 // ------------------------------------------------------------------
 // 点击正文中的脚注引用时，xf_editor.js 会给目标脚注项加上
 // .xf_editor-footnote-highlight 类，实现「定位高亮 + 脉冲动画」的视觉反馈。
@@ -2373,10 +2373,10 @@ a#{$prefix}banner-link {
     }
 }
 
-// ★ v1.17.30+: 暗色主题在文件末尾引入，保证主题样式覆盖所有 base 和 github-markdown 样式
+// ★ +: 暗色主题在文件末尾引入，保证主题样式覆盖所有 base 和 github-markdown 样式
 @import "xf_editor.preview.themes";
 
-// ★ v1.17.39+: 宿主样式隔离层 —— 必须放在**最后**（暗色主题之后），
+// ★ +: 宿主样式隔离层 —— 必须放在**最后**（暗色主题之后），
 // 使其以「最高特指度 + 最后加载」成为最终裁决者，彻底阻断宿主页面
 // （如文档系统的 `* { margin:0 }`、`.article img { border-radius }`、
 // `.article h1 { font-weight:600 }`、`i { font-style:normal }` 等）

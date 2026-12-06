@@ -1650,7 +1650,7 @@
      */
     xfEditor.escapeHtml = function(str) {
         if (str == null || typeof str !== "string") return "";
-        // ★ v2.1.0-FIX: 同时转义 smartypants 产生的弯引号。
+        // ★ 同时转义 smartypants 产生的弯引号。
         //   marked 的 smartypants 会把 ASCII " 转成弯引号 " "；若这里不转义，
         //   后续 fixSmartypantsHTML() 把弯引号转回 ASCII " 时会在 HTML 属性中造成注入
         //   （实测 # x" id="injected 可在 <a name="..."> 注入任意属性）。
@@ -1891,8 +1891,11 @@
 
         toc                  : true,           // 启用目录生成
         tocm                 : false,          // 使用 [TOCM] 自动创建目录下拉菜单
-        tocTitle             : "",         tocDropdown          : false,          // 自动创建目录下拉菜单
-        tocContainer         : "",         tocStartLevel        : 1,          htmlDecode           : false,          // 开启 HTML 标签识别解析，XSS 安全过滤始终生效
+        tocTitle             : "",              // 目录标题
+        tocDropdown          : false,           // 自动创建目录下拉菜单
+        tocContainer         : "",              // 自定义目录容器选择器（留空表示使用内嵌目录）
+        tocStartLevel        : 1,               // 目录起始标题层级
+        htmlDecode           : false,           // 开启 HTML 标签识别解析，XSS 安全过滤始终生效
         pageBreak            : true,           // 启用分页符解析 [========]
         atLink               : true,           // 启用 @link 语法
         emailLink            : true,           // 启用邮件地址自动链接
@@ -2191,7 +2194,7 @@
     xfEditor.dialogZindex = 99999;
     
     /**
-     * ★ v2.0.0: 统一日志辅助方法，避免 console.warn/error 守卫重复
+     * ★ 统一日志辅助方法，避免 console.warn/error 守卫重复
      * @private
      */
     xfEditor._warn = function() {
@@ -2370,7 +2373,7 @@
             var appendElements = [
                 (!settings.readOnly) ? "<a href=\"javascript:;\" class=\"fa fa-close " + classPrefix + "preview-close-btn\"></a>" : "",
                 ( (settings.saveHTMLToTextarea) ? "<textarea class=\"" + classNames.textarea.html + "\" name=\"" + id + "-html-code\"></textarea>" : "" ),
-                // ★ v2.1.0 a11y: 预览区声明为具名 region，便于屏幕阅读器定位
+                // ★ 预览区声明为具名 region，便于屏幕阅读器定位
                 "<div class=\"" + classPrefix + "preview\" role=\"region\" aria-label=\"Markdown 预览\"><div class=\"markdown-body " + classPrefix + "preview-container\" lang=\"zh-CN\"></div></div>",
                 "<div class=\"" + classPrefix + "container-mask\" style=\"display:block;\"></div>",
                 "<div class=\"" + classPrefix + "mask\"></div>"
@@ -2690,7 +2693,7 @@
             var xfFoldAllBase64 = function(fromLine, toLine) {
                 if (!self.cm) return;
                 var cm = self.cm;
-                // ★ v2.1.0 性能: 支持只扫描变更行范围；无参数时才全量扫描（初始化）
+                // ★ 支持只扫描变更行范围；无参数时才全量扫描（初始化）
                 var first = (typeof fromLine === "number") ? Math.max(0, fromLine) : 0;
                 var last = (typeof toLine === "number") ? Math.min(cm.lastLine(), toLine) : cm.lastLine();
                 for (var i = first; i <= last; i++) {
@@ -2762,7 +2765,7 @@
             
             if (settings.autoHeight)
             {
-                // ★ v2.1.0 性能: 原 viewportMargin=Infinity 会渲染全文档 DOM，
+                // ★ 原 viewportMargin=Infinity 会渲染全文档 DOM，
                 //   万行文档首屏与内存开销极大。改为有限视口 + 容器高度自适应，保留虚拟化。
                 this.codeMirror.css("height", "auto");
                 this.cm.setOption("viewportMargin", 100);
@@ -3261,7 +3264,7 @@
                     }
                     else 
                     {
-                        // ★ v2.1.0 a11y: role=button + aria-label，屏幕阅读器可识别为按钮
+                        // ★ role=button + aria-label，屏幕阅读器可识别为按钮
                         menuItem += "<a href=\"javascript:;\" role=\"button\" tabindex=\"0\" aria-label=\"" + title + "\" title=\"" + title + "\" unselectable=\"on\">";
                         menuItem += "<i class=\"fa " + iconClass + "\" name=\""+name+"\" unselectable=\"on\">"+((isHeader) ? name.toUpperCase() : ( (iconClass === "") ? iconTexts : "") ) + "</i>";
                         menuItem += "</a>";
@@ -3862,7 +3865,7 @@
             if (!cm) return this;
             
             cm.on("change", function(_cm, changeObj) {
-                // ★ v2.1.0 性能: 记录变更行范围，供 base64 折叠增量扫描
+                // ★ 记录变更行范围，供 base64 折叠增量扫描
                 if (changeObj && changeObj.from && changeObj.to) {
                     _this._xfChangeFrom = Math.min(
                         typeof _this._xfChangeFrom === "number" ? _this._xfChangeFrom : changeObj.from.line,
@@ -4254,7 +4257,7 @@
                 // 先按当前宿主主题对齐一次
                 try { applyHostTheme(); } catch (e) {}
                 // 再监听后续主题切换
-                // ★ v2.1.0 fix: observer 存实例属性，重建前先断开；
+                // ★ observer 存实例属性，重建前先断开；
                 //   不再层层包装 destroy（recreate 会造成包装链累积泄漏）。
                 if (typeof MutationObserver !== 'undefined') {
                     if (self._xfHostThemeMo) {
@@ -4540,7 +4543,7 @@
                     
                     xfEditor.markdownToCRenderer(markdownToC, tocContainer, settings.tocDropdown, settings.tocStartLevel);
 
-                    // ★ v2.1.1: 每次预览重渲染都会替换目录节点，需重新绑定显式跳转委托。
+                    // ★ 每次预览重渲染都会替换目录节点，需重新绑定显式跳转委托。
                     xfEditor.bindTocNavigation(tocContainer, (this.preview && this.preview[0]) || null, this);
 
                     if (settings.tocDropdown || tocContainer.find("." + this.classPrefix + "toc-menu").length > 0)
@@ -5250,7 +5253,7 @@
             for (var k = 0; k < colCount; k++) emptyCells.push(" ");
             var emptyRow = "|" + emptyCells.join("|") + "|";
 
-            // ★ v2.1.0-FIX: 表头位置(hb=0)插入新行时，新行成为新表头，
+            // ★ 表头位置(hb=0)插入新行时，新行成为新表头，
             //   必须在其后补一条分隔行，并把原表头降级为数据行；否则分隔行
             //   被推到数据区，表格降级为段落。
             if (hb === 0) {
@@ -5769,7 +5772,7 @@
 
         exportFile : function(filename, format) {
             format = String(format || "md").toLowerCase();
-            // ★ v2.0.0-FIX: 未提供文件名时自动推导（见 getExportFileName），
+            // ★ 未提供文件名时自动推导（见 getExportFileName），
             //   并统一执行 safeFileName 清洗，避免非法字符导致下载失败。
             filename = String(filename == null ? "" : filename).trim();
             filename = filename || this.getExportFileName();
@@ -5795,7 +5798,7 @@
                     // ★ 加固：延迟回收 Object URL，避免部分浏览器在 click 异步处理前就 revoke 导致下载被截断
                     setTimeout(function() { try { URL.revokeObjectURL(url); } catch (ex) {} }, 1000);
                 } catch (e) {
-                    // ★ v2.0.0-FIX: 旧浏览器降级方案 — 使用 data URI 下载
+                    // ★ 旧浏览器降级方案 — 使用 data URI 下载
                     var fallbackUrl = "data:" + mime + ";charset=utf-8," + encodeURIComponent(content);
                     var fa = document.createElement("a");
                     fa.href = fallbackUrl;
@@ -6007,7 +6010,7 @@
             // ★ 健壮性：try/finally 保证异常时也能恢复标志，杜绝删除事件被永久抑制
             this._xfSuppressDeleteEvents = true;
             try {
-                // ★ v2.1.0 fix: null/undefined 才回退默认内容，空串必须能清空文档
+                // ★ null/undefined 才回退默认内容，空串必须能清空文档
                 this.cm.setValue(md == null ? this.settings.markdown : String(md));
             } catch (e) {
                 // 容错：异常时 finally 仍会恢复标志
@@ -6047,8 +6050,8 @@
 
             var r = {};
 
-            // ECharts 图表：```echarts
-            r.echarts = /```echarts\b/.test(md);
+            // ECharts 图表：行首围栏 ```echarts（正文内联书写的示例文本不算）
+            r.echarts = /(?:^|\n)[ \t]{0,3}```echarts\b/m.test(md);
 
             // KaTeX 科学公式：$$ 块级公式 或 $...$ 行内公式
             r.katex = /\$\$/.test(md) || /\$[^$\n\r]+\$/.test(md);
@@ -6056,11 +6059,11 @@
             // 字帖：拼音格 [[copybookPinyin]] 与通用字帖 [[copybook ...]] 两种语法
             r.copybook = /\[\[\/?copybookPinyin\]\]/i.test(md) || /\[\[copybook(?:\s[^\]]*)?\]\]/i.test(md);
 
-            // 流程图：```flow
-            r.flowchart = /```flow\b/.test(md);
+            // 流程图：行首围栏 ```flow
+            r.flowchart = /(?:^|\n)[ \t]{0,3}```flow(?:chart)?\b/i.test(md);
 
-            // 时序图：```sequence
-            r.sequenceDiagram = /```sequence\b/.test(md);
+            // 时序图：行首围栏 ```sequence
+            r.sequenceDiagram = /(?:^|\n)[ \t]{0,3}```sequence\b/m.test(md);
 
             // 任务列表：- [ ] 或 - [x]
             r.taskList = /^\s*[-*+]\s+\[[ x]\]/m.test(md);
@@ -6092,10 +6095,9 @@
             // 拼音标注：{汉字|pinyin}
             r.pinyin = /\{[^}]+\|[^}]+\}/.test(md);
 
-            // 上下标：~下标~ 或 ^上标^（排除被 * 包裹的情形，避免误判）
-            // ★ 不使用 ES2018 负向后顾 (?<!\*)：旧浏览器（如较老 Safari/IE）解析该正则会抛出
-            //   SyntaxError，进而阻断整个 xf_editor.js 的加载。改用 (?:^|[^\\*]) 等价写法。
-            r.supsub = /(?:^|[^*])[~\^][^~\^\n\r]+[~\^](?!\*)/.test(md);
+            // 上下标：^上标^、^^下标^^、<<下标>^<上标>> 三种语法
+            // 与 regexs 中 superscript/subscript/supsub 保持一致，避免旧写法 ~...~ 误判
+            r.supsub = /\^[\^]?[^\^\n\r]+\^[\^]?/.test(md) || /<<[^>\n]+>\^<[^>\n]+>>/.test(md);
 
             // 文字对齐：-> / <- / 行首控制标记
             r.textAlign = /^[ \t]*(->|<-)/m.test(md);
@@ -6357,7 +6359,7 @@
             dom("body").append(mask);
 
             var lang = _this.settings.lang;
-            // ★ v2.1.0 a11y: 对话框语义 + 可访问名
+            // ★ 对话框语义 + 可访问名
             var dialogHtml = '<div id="' + dialogId + '" role="dialog" aria-modal="true" aria-labelledby="' + dialogId + '-title" class="xf_editor-dialog xf_editor-draft-dialog" style="display:block;opacity:0;transform:scale(0.9) translate(-50%, -50%);transition:all 300ms cubic-bezier(0.34, 1.56, 0.64, 1);">' +
                 '<div class="xf_editor-dialog-header">' +
                 '<strong id="' + dialogId + '-title" class="xf_editor-dialog-title">' + (lang.toolbar.restoreDraft || "恢复草稿") + ' <span style="font-size:12px;font-weight:normal;opacity:0.8;">(' + draftCount + ')</span></strong>' +
@@ -6433,10 +6435,7 @@
             });
 
             dialog.find(".xf_editor-draft-clear").on("click", function() {
-                // 添加确认提示
-                if (draftCount > 0 && !confirm("确定要清除所有 " + draftCount + " 个草稿吗？此操作不可恢复。")) {
-                    return;
-                }
+                // 点击「清除所有」直接清除，不再进行二次确认
                 _this.clearDraft();
                 closeDialog(true);
             });
@@ -6539,7 +6538,7 @@
          * @returns {String} 完整的 HTML 代码字符串（片段或文档，取决于 wrap；to_browser=true 时同时触发下载）
          */
         getHTML : function(options) {
-            // ★ v2.1.1-FIX: marked 未就绪时（异步加载中 / 加载失败 / 页面未引入），
+            // ★ marked 未就绪时（异步加载中 / 加载失败 / 页面未引入），
             //   旧实现会在回退渲染处抛出 "Cannot read properties of null (reading 'Renderer')"，
             //   调用方难以定位。与 markdownToHTML 保持一致：输出明确提示并安全返回空串。
             if (!xfEditor.marked) {
@@ -6576,7 +6575,7 @@
                 toBrowser        : ''
             }, options);
 
-            // ★ v2.1.0-FIX: 规范化外部资源数组，并对 URL 做协议白名单。
+            // ★ 规范化外部资源数组，并对 URL 做协议白名单。
             //   仅放行 http/https/协议相对//与根相对/路径；javascript:/data:/vbscript: 等
             //   危险协议一律丢弃，避免 getHTML({wrap:true}) 导出的文档被注入可执行脚本。
             var sanitizeAssetUrls = function(value) {
@@ -6588,7 +6587,7 @@
                     if (typeof url !== 'string') { continue; }
                     var trimmed = url.trim();
                     if (!trimmed) { continue; }
-                    // ★ v2.1.0-FIX: 浏览器解析 URL 时会剥离控制字符，
+                    // ★ 浏览器解析 URL 时会剥离控制字符，
                     //   "da\tta:" 会被还原为 "data:"。必须先删除所有控制字符再判定 scheme。
                     var normalized = trimmed.replace(/[\u0000-\u0020\u007f]+/g, "").toLowerCase();
                     if (/^(javascript|vbscript|data|blob|file|mocha|livescript):/.test(normalized)) { continue; }
@@ -6598,7 +6597,7 @@
             };
             opts.externalStyles = sanitizeAssetUrls(opts.externalStyles);
             opts.externalScripts = sanitizeAssetUrls(opts.externalScripts);
-            // ★ v2.1.0-FIX: 排除数组，避免 customMeta=['a'] 遍历出 "0" 索引 meta
+            // ★ 排除数组，避免 customMeta=['a'] 遍历出 "0" 索引 meta
             if (typeof opts.customMeta !== 'object' || opts.customMeta === null || Array.isArray(opts.customMeta)) {
                 opts.customMeta = {};
             }
@@ -6617,7 +6616,7 @@
                 var markdownText = this.getMarkdown();
                 if (markdownText) {
                     var settings = this.settings;
-                    // ★ v2.1.1-FIX: 保存 marked 收集到的标题数据。旧实现传入字面量 []，
+                    // ★ 保存 marked 收集到的标题数据。旧实现传入字面量 []，
                     //   渲染后 TOC 数据即丢失，导出的页面只有 "[TOC]" 空占位文本。
                     var tocEntries = [];
                     var rendererOptions = this._buildRendererOptions(settings, {toc: opts.toc, tocm: false});
@@ -6628,7 +6627,7 @@
                         smartLists: true, smartypants: true
                     };
                     rawHTML = xfEditor._renderMarkdownPipeline(markdownText, markedOptions, rendererOptions, settings);
-                    // ★ v2.1.1-FIX: 回退渲染同样要把占位符替换为真实可导航目录。
+                    // ★ 回退渲染同样要把占位符替换为真实可导航目录。
                     if (opts.toc && tocEntries.length) {
                         var tocWrap = xfEditor.dom('<div><div class="markdown-toc xf_editor-markdown-toc"></div></div>');
                         xfEditor.markdownToCRenderer(tocEntries, tocWrap, false, settings.tocStartLevel || 1);
@@ -6815,7 +6814,7 @@
                     .replace(/'(?:\\.|[^'\\])*'/g, stash)
                     .replace(/\/(?![*\/])(?:\\.|[^\n\/\\])+\/[gimuy]*/g, stash);
                 // 2) 移除注释（字符串/正则已保护；// 前排除冒号，避免误伤 http:// 协议）
-                //    ★ v2.1.0-FIX: 块注释替换为单个空格而非空串。
+                //    ★ 块注释替换为单个空格而非空串。
                 //    若 `a()/*comment*/b()` 删除注释后变成 `a()b()`，会合并为非法 token；
                 //    保留一个空格可安全分隔两侧 token，同时不影响压缩效果。
                 js = js.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -6842,7 +6841,7 @@
                     parts.push(m);
                     return '\x00HTML' + (parts.length - 1) + '\x00';
                 };
-                // ★ v2.1.0-FIX: 先保护 pre/textarea/script/style 整块，再保护所有带引号的
+                // ★ 先保护 pre/textarea/script/style 整块，再保护所有带引号的
                 //   属性值。历史实现对全文做 \s+ → ' '，会把 title="hello  world" 压缩成
                 //   title="hello world"（破坏内容语义）或把换行压进属性导致解析异常。
                 h = h.replace(/<(pre|textarea|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, stash);
@@ -6919,7 +6918,7 @@
 
                 var mk;
                 for (mk in opts.customMeta) {
-                    // ★ v2.1.0-FIX: 用 Object.prototype.hasOwnProperty.call，兼容
+                    // ★ 用 Object.prototype.hasOwnProperty.call，兼容
                     //   Object.create(null) 等无原型对象，避免 hasOwnProperty is not a function
                     if (Object.prototype.hasOwnProperty.call(opts.customMeta, mk)) {
                         html += sp + '<meta name="' + escapeHtml(mk) + '" content="' + escapeHtml(opts.customMeta[mk]) + '">' + nl;
@@ -7189,7 +7188,7 @@
             }
             // --- fileList 文件列表 ---
             if (f.fileList) {
-                // ★ v2.0.0：补齐亮色基础外观（背景/内边距/边框/圆角/过渡），
+                // ★ 补齐亮色基础外观（背景/内边距/边框/圆角/过渡），
                 //   并同时覆盖 .xf_editor-attachment-link 类名选择器。
                 //   改动须与 scss/xf_editor.preview.scss 中的亮色定义保持一致，
                 //   否则「编辑器预览」与「导出 HTML」的附件列表外观会不一致。
@@ -7346,7 +7345,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             c.push('[data-theme="dark"] .xf_editor-html-preview table{border:1px solid #2d3a52!important;border-radius:8px;overflow:hidden;background:#0f172a;font-variant-numeric:tabular-nums;box-shadow:0 6px 18px -6px rgba(0,0,0,.5),0 2px 6px -2px rgba(0,0,0,.4);}[data-theme="dark"] .xf_editor-html-preview table thead tr{background:linear-gradient(180deg,#243b55 0%,#16243a 100%)!important;border-bottom:2px solid #3b4f6d!important;}[data-theme="dark"] .xf_editor-html-preview table thead th{color:#e2e8f0;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;text-align:left;white-space:nowrap;padding:.85rem 1.1rem!important;border:0!important;border-right:1px solid rgba(255,255,255,.06)!important;border-bottom:2px solid #3b4f6d!important;text-shadow:0 1px 1px rgba(0,0,0,.4);}[data-theme="dark"] .xf_editor-html-preview table thead th:last-child{border-right:none!important;}[data-theme="dark"] .xf_editor-html-preview table tbody td{padding:.78rem 1.1rem!important;color:#cbd5e1;font-size:13.5px;background-color:#0f172a;border:0!important;border-right:1px solid #1e2d42!important;border-bottom:1px solid #1e2d42!important;vertical-align:middle;}[data-theme="dark"] .xf_editor-html-preview table tbody td:last-child{border-right:none!important;}[data-theme="dark"] .xf_editor-html-preview table tbody td:first-child{font-weight:600;color:#e2e8f0;}[data-theme="dark"] .xf_editor-html-preview table tbody tr:nth-child(even) td{background-color:#131d2d;}[data-theme="dark"] .xf_editor-html-preview table tbody tr:nth-child(odd) td{background-color:#0f172a;}[data-theme="dark"] .xf_editor-html-preview table tbody tr:hover td{background-color:#1a2a4a!important;color:#f1f5f9!important;border-bottom-color:#3b4f6d!important;}[data-theme="dark"] .xf_editor-html-preview table tbody tr:hover td:first-child{box-shadow:inset 4px 0 0 #60a5fa!important;}[data-theme="dark"] .xf_editor-html-preview table tbody tr:last-child td{border-bottom:none!important;}');
             // ★ Prettify 代码高亮色
             c.push('[data-theme="dark"] .xf_editor-html-preview .str,[data-theme="dark"] .xf_editor-html-preview .atv{color:#a5d6ff}[data-theme="dark"] .xf_editor-html-preview .kwd,[data-theme="dark"] .xf_editor-html-preview .tag{color:#93c5fd}[data-theme="dark"] .xf_editor-html-preview .com{color:#64748b}[data-theme="dark"] .xf_editor-html-preview .typ{color:#7dd3fc}[data-theme="dark"] .xf_editor-html-preview .lit{color:#c4b5fd}[data-theme="dark"] .xf_editor-html-preview .pun,[data-theme="dark"] .xf_editor-html-preview .opn,[data-theme="dark"] .xf_editor-html-preview .clo{color:#94a3b8}[data-theme="dark"] .xf_editor-html-preview .atn{color:#7dd3fc}[data-theme="dark"] .xf_editor-html-preview .dec,[data-theme="dark"] .xf_editor-html-preview .var{color:#67e8f9}[data-theme="dark"] .xf_editor-html-preview .fun{color:#fde68a}');
-            // ★ Footnote（★ v2.0.0: 嵌套修复 + 完整覆盖 — 脚注暗色全面适配）
+            // ★ Footnote（★ 嵌套修复 + 完整覆盖 — 脚注暗色全面适配）
             c.push('[data-theme="dark"] .xf_editor-footnotes-section{border-top-color:#2d3a52;}[data-theme="dark"] .xf_editor-footnotes-section .xf_editor-footnote-title{color:#f1f5f9;border-bottom-color:#2d3a52;}');
             c.push('[data-theme="dark"] .xf_editor-footnotes-section .xf_editor-footnote-list{color:#cbd5e1;background:transparent;}');
             c.push('[data-theme="dark"] .xf_editor-footnotes-section .xf_editor-footnote-list .xf_editor-footnote-item{color:#cbd5e1;background:#1e293b;border-color:#2d3a52;}');
@@ -7467,7 +7466,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
 
             // ==================================================================
-            // ★ v2.0.0 补齐：Page Block（纸张页面）亮色基础样式
+            // ★ Page Block（纸张页面）亮色基础样式
             // ------------------------------------------------------------------
             // 此前 _getCoreStyles 只输出了 `[data-theme=dark] .xf_editor-page-block`
             // 的暗色补充样式，却**缺少亮色基础定义**（导出为独立 HTML 时没有
@@ -7497,7 +7496,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
 
             // ==================================================================
-            // ★ v2.0.0 新增：导出版「宿主样式隔离层」
+            // ★ 导出版「宿主样式隔离层」
             // ------------------------------------------------------------------
             // getHTML() 产出的独立 HTML 常被嵌入第三方页面（文档系统/CMS/后台），
             // 宿主的 `* {margin:0;padding:0}`、`i{font-style:normal}`、
@@ -7514,7 +7513,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             c.push('.markdown-body.xf_editor-preview-container blockquote,.markdown-body.xf_editor-html-preview blockquote{font-style:normal;}');
             c.push('.markdown-body.xf_editor-preview-container table th,.markdown-body.xf_editor-html-preview table th,.markdown-body.xf_editor-preview-container table td,.markdown-body.xf_editor-html-preview table td{background-color:transparent;}');
 
-            // ★ v2.0.1 补齐：宿主最常污染的其余点（标题字号分级 / 段落间距 / 列表符号 / 表格折叠 / 链接 / 代码字体）
+            // ★ 宿主最常污染的其余点（标题字号分级 / 段落间距 / 列表符号 / 表格折叠 / 链接 / 代码字体）
             //   典型污染：h1~h6{font-size:inherit}、ul{list-style:none;padding:0}、
             //   p{margin:0}、table{border-collapse:separate}、a{all:unset}、code{font-family:inherit}
             var _isoPre  = '.markdown-body.xf_editor-preview-container ';
@@ -7573,7 +7572,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('function getAttr(el,k){return el.getAttribute(k);}');
             s.push('function rmAttr(el,k){el.removeAttribute(k);}');
             s.push('');
-            // --- TOC 目录导航（★ v2.1.1-FIX：独立导出页不依赖 xfEditor 全局对象）---
+            // --- TOC 目录导航（★ 独立导出页不依赖 xfEditor 全局对象）---
             //   原生锚点在 iframe / 自定义滚动容器 / data-anchor 与 href 编码不一致时定位不准，
             //   这里与编辑器内 bindTocNavigation 保持同样的解析与 scrollIntoView 策略。
             if (f.toc) {
@@ -7787,7 +7786,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('      var targetPre=self._preRef||self.parentElement;');
             s.push('      var code=targetPre._originalCode;');
             s.push('      if(!code||!code.trim()){');
-            s.push('        // ★ v2.0.0 fallback: innerHTML 提取保留原始格式');
+            s.push('        // ★ innerHTML 提取保留原始格式');
             s.push('        var cp=targetPre.cloneNode(true);');
             s.push('        var cbs=cp.querySelectorAll(".xf_editor-code-copy-btn");');
             s.push('        for(var cj=0;cj<cbs.length;cj++){cbs[cj].parentNode.removeChild(cbs[cj]);}');
@@ -7951,7 +7950,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('      if(tooltipType==="html"){');
             s.push('        tooltipContent=base64Decode(getAttr(trigger,"data-tooltip-html")||"");');
             s.push('        if(!tooltipContent)return;');
-            s.push('        // ★ v2.0.0 XSS 防护：使用 textContent 而非 innerHTML 注入安全文本内容');
+            s.push('        // ★ 防护：使用 textContent 而非 innerHTML 注入安全文本内容');
             s.push('        // 如果确实需要 HTML，则通过 filterHTMLTags 过滤危险标签');
             s.push('        var tmpDiv=document.createElement("div");tmpDiv.innerHTML=tooltipContent;');
             s.push('        tooltipContent=tmpDiv.textContent||tmpDiv.innerText||"";');
@@ -8102,7 +8101,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('          var tgt=_doc.querySelector(tooltipContent);');
             s.push('          if(tgt){');
             s.push('            var clone=tgt.cloneNode(true);');
-            s.push('            // ★ v2.0.0 XSS 防护：移除所有内联事件处理器 (on*) 属性');
+            s.push('            // ★ 防护：移除所有内联事件处理器 (on*) 属性');
             s.push('            (function stripEvents(el){');
             s.push('              var attrs=el.attributes;');
             s.push('              for(var a=attrs.length-1;a>=0;a--){');
@@ -8112,7 +8111,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('            })(clone);');
             s.push('            clone.style.cssText="display:block;visibility:visible;opacity:1;position:relative;max-width:100%;max-height:300px;overflow:auto;";');
             s.push('            clone.removeAttribute("hidden");clone.removeAttribute("aria-hidden");');
-            // ★ v2.1.1: 仅替换内容容器，保留已绑定事件的最大化/关闭按钮。
+            // ★ 仅替换内容容器，保留已绑定事件的最大化/关闭按钮。
             s.push('            var contentEl=popup.querySelector(".xf_editor-tooltip-html-content");');
             s.push('            if(contentEl){contentEl.innerHTML=clone.outerHTML;}else{popup.insertAdjacentHTML("afterbegin",\'<div class="xf_editor-tooltip-html-content">\'+clone.outerHTML+"</div>");}');
             s.push('          }else{');
@@ -8198,7 +8197,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
          * 获取预览区渲染后的 HTML
          * Get previewed HTML
          *
-         * ★ v2.1.0 增强：新增可选自包含能力，使返回值也能携带「各种语法所需的交互与事件处理逻辑」。
+         * ★ 增强：新增可选自包含能力，使返回值也能携带「各种语法所需的交互与事件处理逻辑」。
          *   - 默认：返回预览区原始片段 HTML（不含样式/脚本）；
          *   - includeStyles  : true → 追加内联样式，保证脱离编辑器 CSS 后外观一致；
          *   - includeScripts : true → 追加内联初始化脚本，使 Tabs / Tooltip / 代码复制 /
@@ -8231,7 +8230,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 customMeta     : {}
             }, options || {});
 
-            // ★ v2.1.0-FIX: 类型防御。customMeta 非对象或数组时归零，避免 for-in 遍历异常。
+            // ★ 类型防御。customMeta 非对象或数组时归零，避免 for-in 遍历异常。
             if (typeof opts.customMeta !== 'object' || opts.customMeta === null || Array.isArray(opts.customMeta)) {
                 opts.customMeta = {};
             }
@@ -8252,7 +8251,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 }
             }
             if (!rawHTML && markdownText) {
-                // ★ v2.1.1-FIX: marked 未就绪时避免抛出难以定位的
+                // ★ marked 未就绪时避免抛出难以定位的
                 //   "Cannot read properties of null (reading 'Renderer')"。
                 if (!xfEditor.marked) {
                     if (typeof console !== "undefined" && console.error) {
@@ -8779,7 +8778,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         },
         
         /**
-         * ★ v2.0.0: 内联链接对话框，不依赖插件异步加载
+         * ★ 内联链接对话框，不依赖插件异步加载
          * Inline link dialog - supports [text](url){target=_blank} syntax
          */
         linkDialog : function() {
@@ -8887,7 +8886,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         },
         
         /**
-         * ★ v2.0.0: 内联引用链接对话框
+         * ★ 内联引用链接对话框
          * Inline reference link dialog
          */
         referenceLinkDialog : function() {
@@ -9390,7 +9389,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 editor.removeClass(classPrefix + "theme-" + settings.theme);
             }
 
-            // 7b. ★ v2.1.0: 解绑拖拽高亮监听（命名空间），避免重复初始化累积
+            // 7b. ★ 解绑拖拽高亮监听（命名空间），避免重复初始化累积
             if (this.editor) {
                 this.editor.off(".xf_editor-drag");
             }
@@ -10472,7 +10471,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var url = String(value || "").trim();
                 if (!url) return "";
                 if (/[\u0000-\u001f\u007f\\]/.test(url)) return "";
-                // ★ v2.1.1: 协议相对地址（//host）会继承当前页面协议并指向任意主机，
+                // ★ 协议相对地址（//host）会继承当前页面协议并指向任意主机，
                 //   与"仅同源相对路径"的约定冲突，直接拒绝。
                 if (/^\/\//.test(url)) return "";
                 if (/^(javascript|vbscript|jar|mocha|livescript|data:text\/html|data:image\/svg)/i.test(url)) return "";
@@ -10679,7 +10678,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         return;
                     }
                     doUpload(file, upType, url, fieldName, function(err, json) {
-                        // ★ v2.1.1: 解析异常不能中断串行上传队列，降级为失败并继续处理后续文件。
+                        // ★ 解析异常不能中断串行上传队列，降级为失败并继续处理后续文件。
                         var parsed;
                         try {
                             parsed = (self._parseUploadResult && self._parseUploadResult(json)) ||
@@ -12542,7 +12541,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
     xfEditor.restoreTeXSyntax = function(html) {
         if (!html) return html;
-        // ★ v2.0.0-FIX: 先还原 ^，再还原 \，确保 \^ 等组合字符正确还原
+        // ★ 先还原 ^，再还原 \，确保 \^ 等组合字符正确还原
         return html.split(TEX_CARET_PLACEHOLDER).join("^")
                    .split(TEX_BSLASH_PLACEHOLDER).join("\\");
     };
@@ -12654,7 +12653,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
-     * ★ v2.0.0: 预处理链接 target 语法
+     * ★ 预处理链接 target 语法
      * 将 [text](url){target=_blank} 转换为 [text](url "target=_blank")
      * 使 marked.js 能够将 target 信息传入 link renderer 的 title 参数
      * 
@@ -12696,7 +12695,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return "<!--" + id + "-->";
         });
         
-        // 2.2) ★ v2.1.1-FIX: 编码 Markdown 链接 URL 中的平衡括号。
+        // 2.2) ★ 编码 Markdown 链接 URL 中的平衡括号。
         //      marked v0.3.3 在第一个 ')' 处截断 URL，[x](https://a.com/p_(1)/c)
         //      会渲染成 href="https://a.com/p_(1" 且正文多出 "/c)"，链接地址错误。
         //      仅处理 http(s) 且括号成对出现的普通链接，不影响 tooltip:/target= 扩展语法。
@@ -12742,7 +12741,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
-     * ★ v2.0.0: 表格嵌套语法增强 —— 接管表格渲染
+     * ★ 表格嵌套语法增强 —— 接管表格渲染
      *
      * 背景：marked v0.3.3 在解析 GFM 表格时，会按竖线 `|` 简单切分单元格，
      * 完全不考虑竖线是否处于「受保护的区域」内：
@@ -12883,7 +12882,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var thead = "<thead><tr>";
             for (var h = 0; h < headerCells.length; h++) {
                 var ha = aligns[h] ? ' style="text-align:' + aligns[h] + '"' : "";
-                // ★ v2.1.0 a11y: 表头声明 scope，便于屏幕阅读器关联数据单元格
+                // ★ 表头声明 scope，便于屏幕阅读器关联数据单元格
                 thead += "<th scope=\"col\"" + ha + ">" + renderCell(headerCells[h], cellOpts) + "</th>";
             }
             thead += "</tr></thead>";
@@ -12964,7 +12963,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         var placeholders = [];
         var placeholderId = 0;
-        // ★ v2.1.0-FIX: 每次渲染生成随机 nonce，使占位符 id 不可预测。
+        // ★ 每次渲染生成随机 nonce，使占位符 id 不可预测。
         //   历史实现 id 固定为 xf_editor-ph-1/2/3...，用户正文中手写同样的注释
         //   会被 restorePlaceholders 误当作占位符还原，造成内容重复/错乱。
         var placeholderNonce = "r" + Math.random().toString(36).slice(2, 10);
@@ -13094,14 +13093,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
          * @param {RegExp} closeRegex 闭标签正则（如 /\[\[\/tabs\]\]/g）
          * @returns {Array<{start:number, end:number, content:string}>}
          */
-        // ★ v2.1.1: 编译后的正则缓存。渲染时同类块分析会被反复调用，
+        // ★ 编译后的正则缓存。渲染时同类块分析会被反复调用，
         //   复用 RegExp 对象可避免每次 new RegExp 的开销；lastIndex 在下方循环前统一重置。
         var balancedRegexCache = {};
 
         function findBalancedBlocks(text, openRegex, closeRegex) {
             var blocks = [];
 
-            // ★ v2.1.1: 所有受支持的扩展块均以 [[ 开头。普通 Markdown 无 [[ 时
+            // ★ 所有受支持的扩展块均以 [[ 开头。普通 Markdown 无 [[ 时
             //   直接返回，避免 11 类块分析器对同一全文反复做全量正则扫描。
             if (!text || typeof text !== "string") {
                 if (typeof console !== "undefined" && console.warn) {
@@ -13311,7 +13310,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 }
                 
                 // Step 2: 计算每个定义的内容范围
-                // ★ v2.0.0-FIX: 增强脚注内容边界检测
+                // ★ 增强脚注内容边界检测
                 // 1. 使用正则替代 indexOf('\n\n')，兼容 \r\n 行尾和零宽字符
                 // 2. 增加块级标记安全边界检查，防止 [[/col]]、[[col:N]]、#### 等语法泄漏到脚注内容中
                 for (var _sdi = 0; _sdi < _sharedDefMatches.length; _sdi++) {
@@ -13336,7 +13335,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     if (_scontentEnd > markdown.length) _scontentEnd = markdown.length;
                     if (_scontentEnd < _scontentStart) _scontentEnd = _scontentStart;
                     
-                    // ★ v2.0.0-FIX: 安全边界 — 防止脚注内容溢出到块级语法标记
+                    // ★ 安全边界 — 防止脚注内容溢出到块级语法标记
                     // 如果脚注内容中包含 [[/col]]、[[/row]]、[[/tabs]]、[[/tab]]、
                     // ####、###、##、#、---、``` 等块级标记，说明边界检测异常，
                     // 从第一个异常标记处截断内容
@@ -13465,7 +13464,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         }
                         break;
                     case 'tabsClose':
-                        // ★ v2.1.0-FIX: 防止孤立闭合标签使 tabsDepth 变为负数——
+                        // ★ 防止孤立闭合标签使 tabsDepth 变为负数——
                         //   负深度会让后续所有 [[tabs]] 的 tabsDepth 永远无法回到 0，
                         //   导致整个文档剩余的 tabs 块全部无法闭合、丢失渲染。
                         if (tabContextDepth === 0 && tabsDepth > 0) {
@@ -13744,7 +13743,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var rowMarkedOptions = createMarkedOptions(options, true);
 
                 try {
-                    // ★ v2.0.0-FIX: 增强版 col 提取器
+                    // ★ 增强版 col 提取器
                     // - 修复 [[col]] 无数字列在嵌套场景中不能正确提取的 bug
                     // - 修复分号/脚注等特殊内容导致 [[/col]] 边界识别失败的问题
                     // - 增强嵌套 col 深度追踪可靠性
@@ -13772,7 +13771,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                                 cm = colCloseRe2.exec(rowContent);
                                 if (!cm) break;
                                 
-                                // ★ v2.0.0-FIX: 可靠地检查闭标签前的嵌套开标签
+                                // ★ 可靠地检查闭标签前的嵌套开标签
                                 colOpenRe2.lastIndex = sp;
                                 var nm;
                                 while ((nm = colOpenRe2.exec(rowContent)) !== null && nm.index < cm.index) {
@@ -13781,7 +13780,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                                 }
                                 depth--;
                                 if (depth > 0) {
-                                    // ★ v2.0.0-FIX: 同步 colCloseRe2 搜索起点
+                                    // ★ 同步 colCloseRe2 搜索起点
                                     sp = cm.index + cm[0].length;
                                     colCloseRe2.lastIndex = sp;
                                 }
@@ -13816,7 +13815,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         continue;
                     }
                     
-                    // ★ v2.0.0-FIX: 使用预提取的 colNum 计算宽度，避免重复正则匹配
+                    // ★ 使用预提取的 colNum 计算宽度，避免重复正则匹配
                     var autoCount = 0;
                     var totalDefined = 0;
                     var colWidths = [];
@@ -13868,13 +13867,12 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
         /**
          * 渲染拼音格字帖 HTML（上方四线三格 + 下方汉字格）
-         * @param {string} type    字帖类型：仅支持 pinyin
          * @param {string} content 字帖内容（花括号分组，可带宽度参数）
          * @returns {string} 渲染后的 HTML
          */
-        function renderCopybookGrid(type, content) {
+        function renderCopybookGrid(content) {
             var lines = content.trim().split('\n');
-            var html = '<div class="xf_editor-copybook xf_editor-copybook-' + type + '">';
+            var html = '<div class="xf_editor-copybook xf_editor-copybook-pinyin">';
 
             // 解析字符和脚注 — 使用全局脚注映射 _copybookFootnoteMap
             // 生成与全局脚注系统一致的 ID：xf_editor-fnref-{N} 和 xf_editor-fn-{N}
@@ -14000,7 +13998,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var block = blocks[bi];
                 if (!block || !block.content) continue;
                 try {
-                    var html = renderCopybookGrid('pinyin', block.content);
+                    var html = renderCopybookGrid(block.content);
                     var placeholder = addPlaceholder(html);
                     markdown = markdown.substring(0, block.start) + placeholder + markdown.substring(block.end);
                 } catch (e) {
@@ -14475,7 +14473,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
         }
 
-        // ★ v2.0.0-FIX: 使用共享脚注映射（已在 tabs 之前从原始 markdown 构建）
+        // ★ 使用共享脚注映射（已在 tabs 之前从原始 markdown 构建）
         // 确保字帖脚注 ID 与全局脚注系统使用相同的编号
         var _copybookFootnoteMap = {};
         if (options._sharedFootnoteMap) {
@@ -14577,7 +14575,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         }
 
         // 处理视频列表语法：[[video]]...[[/video]]
-        // ★ v2.0.0-FIX: 使用 findBalancedBlocks 替代简单正则，支持嵌套和与其他块级语法的交叉嵌套
+        // ★ 使用 findBalancedBlocks 替代简单正则，支持嵌套和与其他块级语法的交叉嵌套
         if (options.video !== false) {
             var videoBlocks = findBalancedBlocks(markdown, /\[\[video\]\]/g, /\[\[\/video\]\]/g);
             for (var vi = videoBlocks.length - 1; vi >= 0; vi--) {
@@ -14621,7 +14619,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         }
 
         // 处理文件列表语法：[[file]]...[[/file]]
-        // ★ v2.0.0-FIX: 使用 findBalancedBlocks 替代简单正则，支持嵌套和与其他块级语法的交叉嵌套
+        // ★ 使用 findBalancedBlocks 替代简单正则，支持嵌套和与其他块级语法的交叉嵌套
         if (options.file !== false) {
             var fileBlocks = findBalancedBlocks(markdown, /\[\[file\]\]/g, /\[\[\/file\]\]/g);
             for (var fi = fileBlocks.length - 1; fi >= 0; fi--) {
@@ -14644,7 +14642,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         if (!url || url.length > 2000) continue;
                         
                         var name = parts[1] ? parts[1].trim() : url.split("/").pop();
-                        // ★ v2.1.0-FIX: data-ext 来自用户可控 URL，必须转义，否则
+                        // ★ data-ext 来自用户可控 URL，必须转义，否则
                         //   a." onpointerover="alert(1) 这类输入可注入任意属性形成 XSS。
                         var ext = url.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
                         fresultHtml += '<a href="' + url.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") + '" download class="xf_editor-attachment-link" data-ext="' + xfEditor.escapeHtml(ext) + '">' + name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") + '</a>';
@@ -14901,7 +14899,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
-     * ★ v2.0.0-FIX: 多轮替换解决嵌套占位符问题
+     * ★ 多轮替换解决嵌套占位符问题
      * 当占位符的 HTML 内容中包含其他占位符引用时（如 tabs 嵌套在 grid col 内），
      * 单次遍历无法恢复所有占位符。改用多轮循环直到无变化或达到安全上限(10轮)。
      * 使用 forEach 闭包隔离作用域，避免 uglify 变量名碰撞。
@@ -14974,7 +14972,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var marked          = xfEditor.marked;
         var markedRenderer  = new marked.Renderer();
         markdownToC         = markdownToC || [];
-        // ★ v2.1.1: 标题锚点去重表。每次渲染创建独立闭包，同名标题自动追加 -2/-3 后缀，
+        // ★ 标题锚点去重表。每次渲染创建独立闭包，同名标题自动追加 -2/-3 后缀，
         //   避免历史实现中多个中文标题全部退化成 "h1--" 导致锚点跳转错位。
         var usedHeadingIds  = {};
             
@@ -15178,7 +15176,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         markedRenderer.link = function (href, title, text) {
 
-            // ★ v2.1.1-FIX: 先做「一次性」实体解码，再做协议检查与属性转义。
+            // ★ 先做「一次性」实体解码，再做协议检查与属性转义。
             //   marked 会把 URL 中的 & 编码为 &amp;；旧实现不解码 & 就直接 escapeHtml，
             //   于是变成 &amp;amp;，浏览器最终得到 "?a=1&amp;b=2"，查询参数名被污染，
             //   表现为「超链接地址错误 / 带参数的链接无法跳转」。
@@ -15186,14 +15184,30 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var decodeLinkEntities = function(value) {
                 if (value == null) return "";
                 return String(value)
+                    // 用占位符保护 & 变体，避免 "&amp;lt;" 被二次解码成 "<" 形成 XSS。
+                    // 注意顺序：先保护复合实体 &amp;#...;（marked mangle 的 mailto），
+                    // 再保护普通 &，最后统一解码其余数字实体。
+                    .replace(/&amp;(#(?:0*[0-9]{1,7}|[xX]0*[0-9a-fA-F]{1,6});)/g, "\u0001XFENT\u0001$1\u0001XFENT\u0001")
                     .replace(/&amp;/gi, "\u0001XFAMP\u0001")
-                    .replace(/&#0*38;/gi, "\u0001XFAMP\u0001")
-                    .replace(/&#x0*26;/gi, "\u0001XFAMP\u0001")
                     .replace(/&quot;/gi, '"')
-                    .replace(/&#0*39;/gi, "'")
                     .replace(/&apos;/gi, "'")
                     .replace(/&lt;/gi, "<")
                     .replace(/&gt;/gi, ">")
+                    // 解码单重数字实体（marked mangle 对 email 的 &#109;&#x61;... 形式）。
+                    // 解码后的结果会立即进入下方的协议安全检查，故不会引入 XSS。
+                    .replace(/&#(0*[0-9]{1,7}|[xX]0*[0-9a-fA-F]{1,6});/g, function(match, digits) {
+                        var isHex = /^[xX]/.test(digits);
+                        var code = parseInt(isHex ? digits.slice(1) : digits, isHex ? 16 : 10);
+                        try { return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : match; }
+                        catch (e) { return match; }
+                    })
+                    // 还原被占位保护的 mangle 实体（再次解码一层）
+                    .replace(/\u0001XFENT\u0001(#(?:0*[0-9]{1,7}|[xX]0*[0-9a-fA-F]{1,6});)\u0001XFENT\u0001/g, function(match, entity) {
+                        var isHex = /^#x/i.test(entity);
+                        var code = parseInt(isHex ? entity.slice(2) : entity.slice(1), isHex ? 16 : 10);
+                        try { return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : match; }
+                        catch (e) { return match; }
+                    })
                     .replace(/\u0001XFAMP\u0001/g, "&");
             };
             if (href)  href  = decodeLinkEntities(href);
@@ -15289,12 +15303,12 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             if (href && videoExts.test(href)) {
                 var videoOut = '<video src="' + safeHref + '" controls preload="metadata" class="xf_editor-video-player"';
                 if (title) videoOut += ' title="' + xfEditor.escapeHtml(title) + '"';
-                // ★ v2.1.0-FIX: 与 image 视频分支一致，text 必须转义后再放入 <video>
+                // ★ 与 image 视频分支一致，text 必须转义后再放入 <video>
                 videoOut += '>' + xfEditor.escapeHtml(text || "") + '</video>';
                 return videoOut;
             }
             
-            // ★ v2.1.0-FIX: 普通 Markdown 链接一律表示网页跳转，禁止隐式添加 download 属性。
+            // ★ 普通 Markdown 链接一律表示网页跳转，禁止隐式添加 download 属性。
             //   历史实现把「非图片扩展名」的链接都当成附件下载，导致
             //   [核心概念](http://demo.com/docs/7/369) 渲染成点击即下载的 <a download>。
             //   真正的附件下载请使用 [[file]]url|名称[[/file]] 块语法，
@@ -15309,7 +15323,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             atLinkReg.lastIndex = 0;
 
             // 解析 title 指令：target=_blank|_self|_parent|_top、download[:文件名]
-            // ★ v2.1.1-FIX: 页内锚点必须在当前窗口跳转。默认 _blank 会打开新标签页，
+            // ★ 页内锚点必须在当前窗口跳转。默认 _blank 会打开新标签页，
             //   在 iframe / 预览面板 / 部分浏览器中会被拦截，表现为「点击超链接无法跳转」。
             var linkTarget     = (href && href.charAt(0) === "#") ? "_self" : "_blank";
             var linkRel        = "noopener noreferrer";
@@ -15362,7 +15376,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         };
         
         markedRenderer.image = function(href, title, text) {
-            // ★ v2.1.0-FIX: 与 link 渲染器保持一致，先拦截危险协议。
+            // ★ 与 link 渲染器保持一致，先拦截危险协议。
             //   历史实现缺少协议校验，![x](javascript:alert(1)) 会输出可执行的 <img src="javascript:...">。
             //   注意：data:image/(png|jpe?g|gif|webp|bmp|x-ms-bmp|avif);base64 是涂鸦/离线图片的核心能力，必须放行；
             //   但 data:image/svg+xml、data:text/html 可承载脚本，必须拦截。
@@ -15475,7 +15489,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             
             var escapedText    = tocText.replace(/[^\u4e00-\u9fa5\w\s]+/g, "").replace(/\s+/g, "-").replace(/^-+|-+$/g, "");
 
-            // ★ v2.1.1: 生成稳定、可读且唯一的锚点 ID。
+            // ★ 生成稳定、可读且唯一的锚点 ID。
             //   旧实现用 /[^\w]+/ 收敛，会把中文全部替换成连字符（"第一章 概述" → "h1--"），
             //   导致同层多个标题 id 完全相同；现保留 CJK 字符，仅把空白与标点折叠为连字符。
             var slug = String(tocText)
@@ -15501,7 +15515,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             };
             markdownToC.push(toc);
 
-            // ★ v2.1.0-FIX: 标题文本来自用户输入，写入 id/name 属性前必须转义，
+            // ★ 标题文本来自用户输入，写入 id/name 属性前必须转义，
             //   否则 # x" id="injected 这类输入可注入任意属性（配合 on* 事件属性形成 XSS）。
             var safePrefix = xfEditor.escapeHtml(rawPrefix);
             var safeId     = xfEditor.escapeHtml(anchorId);
@@ -15510,7 +15524,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             
             headingHTML    += "<a name=\"" + safeToc + "\" class=\"reference-link\"></a>";
             headingHTML    += "<span class=\"header-link octicon octicon-link\"></span>";
-            // ★ v2.1.0-FIX: 标题含链接时，linkText 是拆解前的原始文本（可能含 <a href="...@foo">）。
+            // ★ 标题含链接时，linkText 是拆解前的原始文本（可能含 <a href="...@foo">）。
             //   直接整个传给 atLink 会让 /@([\w-]+)/ 匹配 URL 中的 @foo，把新 <a> 插进 href 属性内部，
             //   破坏 HTML 结构。修复：含链接时跳过 atLink（链接文本已由 marked 的 link renderer 处理），
             //   仅对纯文本标题调用 atLink。
@@ -15773,7 +15787,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 html += "</ul></li>";
             }
 
-            // ★ v2.1.1: TOC 链接直接指向标题真实 id（而非显示文本），并携带 data-anchor
+            // ★ TOC 链接直接指向标题真实 id（而非显示文本），并携带 data-anchor
             //   供显式导航处理器精确匹配；显示文本必须转义，防止标题中的 HTML 被注入。
             var anchor     = toc[i].id || toc[i].slug || text;
             var safeText   = xfEditor.escapeHtml(String(text));
@@ -15782,7 +15796,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     "\" data-anchor=\"" + safeAnchor + "\" level=\"" + level + "\">" + safeText + "</a><ul>";
             lastLevel = level;
         }
-        // ★ v2.1.1: 补齐最后一个目录项未闭合的 li/ul，避免依赖浏览器容错。
+        // ★ 补齐最后一个目录项未闭合的 li/ul，避免依赖浏览器容错。
         if (lastLevel > 0) {
             html += (new Array(lastLevel - startLevel + 2)).join("</ul></li>");
         }
@@ -15811,7 +15825,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
-     * ★ v2.1.1: 绑定 TOC 目录导航的显式跳转处理。
+     * ★ 绑定 TOC 目录导航的显式跳转处理。
      *
      * 历史实现完全依赖浏览器原生锚点（href="#标题文本"），存在三类失效场景：
      *   1. 自定义 tocContainer 位于编辑器外部时，原生跳转滚动的是页面而非预览区；
@@ -15885,13 +15899,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
             if (!target) return;
 
-            // ★ v2.1.1-FIX: 统一使用浏览器原生 scrollIntoView 完成定位。
+            // ★ 统一使用浏览器原生 scrollIntoView 完成定位。
             //   历史实现只查找「overflow:auto/scroll 的第一个祖先」，会把
             //   「overflow:auto 但 scrollHeight === clientHeight」的展示容器误判为滚动容器，
             //   调用它的 scrollTo(0) 后页面完全不动（examples/full-preview.html 与 getHTML 导出页）。
             //   scrollIntoView 会自动滚动目标的所有可滚动祖先（含 document.scrollingElement），
             //   因此天然兼容页面滚动、内部滚动区与二者嵌套的场景。
-            // ★ v2.1.1-FIX: 编辑器模式必须精确滚动「预览容器」本身。
+            // ★ 编辑器模式必须精确滚动「预览容器」本身。
             //   scrollIntoView 会连带滚动所有可滚动祖先（含整个页面），长页面中点击目录
             //   会造成页面跳动；同时 ChapterSync 若在平滑滚动中途读取 scrollTop，会把预览区
             //   反向拉回错误位置，表现为「点击目录不跳转 / 定位偏移几千像素」。
@@ -15959,7 +15973,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 catch (windowScrollErr) { window.scrollTo(0, windowTop); }
             }
 
-            // ★ v2.1.1-FIX: 预览区含 KaTeX / ECharts 等异步渲染内容时，目标标题会在平滑滚动
+            // ★ 预览区含 KaTeX / ECharts 等异步渲染内容时，目标标题会在平滑滚动
             //   期间继续下移数千像素，首轮按点击瞬间坐标算出的落点会落空。滚动停止后做二次校准。
             if (scrollHost) {
                 var calibrateTarget = function() {
@@ -15989,7 +16003,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
 
             // 与章节同步引擎协同：目录导航期间保持章节同步「暂停」，直到用户下一次主动交互再恢复。
-            // ★ v2.1.1-FIX: 旧实现在滚动后调用 scheduleFromPreview() 同步左侧编辑区，但实际会把
+            // ★ 旧实现在滚动后调用 scheduleFromPreview() 同步左侧编辑区，但实际会把
             //   预览区反向拉离目标数千像素——编辑区程序化滚动触发 syncFromEditor，
             //   双向同步链路互相覆盖，最终落点完全偏离目录目标。
             //   暂停状态由 bind() 中的 wheel/touchstart/mousedown 处理器在用户主动交互时解除。
@@ -16042,14 +16056,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var self  = dom(this);
             var toc    = self.children(".markdown-toc");
             var icon   = "<i class=\"fa fa-angle-down\"></i>";
-            // ★ v2.1.1: 移除 javascript: 伪协议，与全站 XSS 约定保持一致。
+            // ★ 移除 javascript: 伪协议，与全站 XSS 约定保持一致。
             var btn    = "<a href=\"#\" class=\"toc-menu-btn\">" + icon + xfEditor.escapeHtml(tocTitle) + "</a>";
             var menu   = toc.children("ul");            
             var list   = menu.find("li");
             
             toc.append(btn);
 
-            // ★ v2.1.1: 菜单按钮不应改变地址栏锚点，也不应把标题文本原样注入 HTML。
+            // ★ 菜单按钮不应改变地址栏锚点，也不应把标题文本原样注入 HTML。
             toc.find(".toc-menu-btn").off("click.xf_editor-toc-btn").on("click.xf_editor-toc-btn", function(e) {
                 if (e && e.preventDefault) e.preventDefault();
             });
@@ -16151,25 +16165,25 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             },
             allowedSchemes: ['http', 'https', 'mailto', 'tel', 'ftp'],
             dangerousAttributes: ['onerror', 'onload', 'onclick', 'onmouseover', 'onmouseout', 'onfocus', 'onblur', 'onchange', 'onsubmit', 'onkeydown', 'onkeyup', 'onkeypress', 'ondblclick', 'onmousedown', 'onmouseup', 'onmousemove', 'onmouseenter', 'onmouseleave', 'ontouchstart', 'ontouchend', 'ontouchmove', 'onscroll', 'onresize', 'onselect', 'onreset', 'onformchange', 'onforminput', 'ondrag', 'ondragend', 'ondragenter', 'ondragleave', 'ondragover', 'ondragstart', 'ondrop', 'onabort', 'oncanplay', 'oncanplaythrough', 'oncontextmenu', 'oncuechange', 'ondurationchange', 'onemptied', 'onended', 'oninput', 'oninvalid', 'onpause', 'onplay', 'onplaying', 'onprogress', 'onratechange', 'onreadystatechange', 'onseeked', 'onseeking', 'onstalled', 'onsuspend', 'ontimeupdate', 'onvolumechange', 'onwaiting', 'onwheel', 'oncopy', 'oncut', 'onpaste', 'onanimationend', 'onanimationiteration', 'onanimationstart', 'ontransitionend', 'srcdoc', 'formaction',
-            // ★ v2.1.0 加固：新增 XSS 向量属性 —— formaction 可劫持表单提交目标；
+            // ★ 加固：新增 XSS 向量属性 —— formaction 可劫持表单提交目标；
             // srcset/poster/background/xlink:href 可承载 javascript:/data:text-html 载荷绕过既有过滤。
             'srcset', 'poster', 'background', 'xlink:href', 'autofocus', 'is'],
-            // ★ v2.1.0 加固：补充 svg / math / foreignObject  —— SVG 可内嵌 <script>、<foreignObject>
+            // ★ 加固：补充 svg / math / foreignObject  —— SVG 可内嵌 <script>、<foreignObject>
             // 可被用作绕过标签黑名单的容器；数学标记宿主 XML 同理，统一按危险标签处理。
             dangerousTags: ['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'base', 'basefont', 'link', 'meta', 'noscript', 'template', 'form', 'textarea', 'button', 'select', 'option', 'optgroup', 'datalist', 'fieldset', 'label', 'legend', 'meter', 'output', 'progress', 'svg', 'math', 'foreignobject']
         };
         
-        // ★ v2.1.1: 统一 XSS 过滤链路 —— 取消 <pre>/<code> 字符串占位保护。
+        // ★ 统一 XSS 过滤链路 —— 取消 <pre>/<code> 字符串占位保护。
         //   历史实现先把整块替换成注释占位、再做弱净化，块内的 <img/onerror=...>
         //   与实体编码协议可绕过全部全局过滤。marked 已把围栏代码块内容实体转义，
         //   全局过滤不会误伤代码高亮用的安全 <span>，因此 pre/code 与普通 HTML
         //   走完全相同的一套过滤最稳妥。字帖 SVG 的严格校验占位保护仍然保留。
         var xssProtectedBlocks = [];
         var xssProtectId = 0;
-        // ★ v2.1.0-FIX: 随机 nonce 使占位符不可预测，防止用户正文手写注释被误还原。
+        // ★ 随机 nonce 使占位符不可预测，防止用户正文手写注释被误还原。
         var xssProtectNonce = "x" + Math.random().toString(36).slice(2, 10);
 
-        // ★ v2.1.1: HTML 属性分隔符规范化。浏览器允许 '/' 充当属性名之间的分隔符，
+        // ★ HTML 属性分隔符规范化。浏览器允许 '/' 充当属性名之间的分隔符，
         //   <img/onerror=...><!-- 安全提示：此处存在安全风险，已用占位符替代；实际使用时请替换为你自己的内容 --> 会被解析为带 onerror 的标签，
         //   但 \s+on[a-z]+ 无法命中；统一收敛为标准空格分隔后再进入后续过滤。
         html = html.replace(/<([a-z][a-z0-9-]*)\s*\//gi, "<$1 ");
@@ -16239,7 +16253,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return "<!--" + svgId + "-->";
         });
 
-        // ★ v2.1.1: 危险标签正则预编译一次并跨渲染复用。
+        // ★ 危险标签正则预编译一次并跨渲染复用。
         //   历史实现每次渲染都要 new RegExp 30+ × 2 条并对全文逐条 replace，
         //   是长文档预览卡顿的主要来源之一；替换行为完全等价。
         if (!xfEditor._dangerTagRules || xfEditor._dangerTagSignature !== xssWhitelist.dangerousTags.join(",")) {
@@ -16259,7 +16273,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             html = html.replace(xfEditor._dangerTagRules[dt].self, "");
         }
         
-        // ★ v2.1.1: 清洗 href/src。按引号类型完整捕获属性值（含空格，修复
+        // ★ 清洗 href/src。按引号类型完整捕获属性值（含空格，修复
         //   `<img src="my photo.png">` 被截断为 `src="my" photo.png` 的误伤），
         //   并用与浏览器一致的实体解码结果统一做黑名单与协议白名单判断，
         //   消除 `javascript&colon;` / `&#x03A;` / `&#00058;` 等编码绕过。
@@ -16309,17 +16323,17 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             html = html.replace(dAttrReg2, "");
         }
 
-        // ★ v2.1.0-FIX: 枚举黑名单无法穷尽所有事件属性（onpointerover / ontoggle /
+        // ★ 枚举黑名单无法穷尽所有事件属性（onpointerover / ontoggle /
         //   onfocusin / onanimationcancel ... 层出不穷）。这里按 ^on[a-z]+ 通配兜底，
         //   一次性移除任意事件处理器，彻底堵死事件属性 XSS 通道。
         //   同时匹配带引号 / 不带引号 / 单引号三种属性值形式。
-        // ★ v2.1.1: '/' 也是合法的属性分隔符，必须一并纳入事件属性匹配。
+        // ★ '/' 也是合法的属性分隔符，必须一并纳入事件属性匹配。
         html = html.replace(/[\s\/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
         
         // 移除 style 属性中的 expression 和 behavior（IE 特有的 XSS 向量，始终执行）
-        // ★ v2.1.0 加固：新增 url(javascript:)、url(data:text/html)、@import 等 CSS 载荷过滤。
+        // ★ 加固：新增 url(javascript:)、url(data:text/html)、@import 等 CSS 载荷过滤。
         //   这些写法可让 CSS 在解析阶段触发脚本/外链加载，常被用于绕过纯标签黑名单。
-        // ★ v2.1.1: 覆盖无引号 style 属性，并补 data:image/svg 载荷。
+        // ★ 覆盖无引号 style 属性，并补 data:image/svg 载荷。
         html = html.replace(/\bstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, function(match) {
             var sanitized = match.replace(/expression\s*\(/gi, "expr-invalid(");
             sanitized = sanitized.replace(/behavior\s*:/gi, "behavior-invalid:");
@@ -16337,7 +16351,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return sanitized;
         });
 
-        // ★ v2.0.0-FIX: 还原被保护的 <pre>/<code> 块必须在早期返回之前（而不是之后）
+        // ★ 还原被保护的 <pre>/<code> 块必须在早期返回之前（而不是之后）
         // 否则 htmlDecode: true/false（typeof !== "string"）时会跳过还原，导致代码块消失！
         for (var xpi = 0; xpi < xssProtectedBlocks.length; xpi++) {
             html = html.split("<!--" + xssProtectedBlocks[xpi].id + "-->").join(xssProtectedBlocks[xpi].html);
@@ -16407,7 +16421,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
-     * ★ v2.0.0: 从 &lt;code&gt; 元素可靠提取原始代码文本（保留缩进/空格/换行）
+     * ★ 从 &lt;code&gt; 元素可靠提取原始代码文本（保留缩进/空格/换行）
      * 使用 innerHTML + 实体解码，比 textContent 更可靠（textContent 在 DOM 结构复杂时可能丢失空白）
      *
      * @param   {HTMLElement|XfDom} el  code 元素
@@ -16459,7 +16473,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     /**
-     * ★ v2.0.0: 将提取的原始代码构建为完整的独立 HTML 页面
+     * ★ 将提取的原始代码构建为完整的独立 HTML 页面
      * 用于 tooltip iframe:pre 类型悬浮预览 — 根据代码语言自动选择渲染方式
      * （JS → <script>、CSS → <style>、HTML → <body>、纯文本 → <pre>）
      *
@@ -16625,7 +16639,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 return;
             }
             
-            // ★ v2.1.0-FIX: tooltipType 会被直接拼接进 className 与后续 HTML，必须限定枚举，
+            // ★ tooltipType 会被直接拼接进 className 与后续 HTML，必须限定枚举，
             //   否则攻击者伪造 data-tooltip-type 可注入任意标签/属性（在 filterHTMLTags 之后的二次 sink）。
             var rawTooltipType = trigger.attr("data-tooltip-type") || "text";
             var tooltipType = /^(text|image|iframe|html|html-selector)$/.test(rawTooltipType) ? rawTooltipType : "text";
@@ -16694,14 +16708,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     console.warn('iframe:pre tooltip: 未找到 pre 元素 "' + tooltipContent + '"，请检查选择器是否正确。');
                     tooltipHtml = '<div class="xf_editor-tooltip-loading" style="display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;"><span>Pre 元素不存在</span></div><iframe src="about:blank" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;});"></iframe>';
                 } else {
-                    // ★ v2.1.1: 外部 iframe 仅允许 http(s)，禁止 data:text/html 等可执行协议；
+                    // ★ 外部 iframe 仅允许 http(s)，禁止 data:text/html 等可执行协议；
                     //   sandbox 不授予 allow-same-origin，避免 iframe 脚本访问宿主页面 DOM。
                     var iframeTarget = String(tooltipContent || "");
                     if (!/^https?:\/\//i.test(iframeTarget)) iframeTarget = "about:blank";
                     tooltipHtml = '<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="' + xfEditor.escapeHtml(iframeTarget) + '" sandbox="allow-scripts" referrerpolicy="no-referrer" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;});"></iframe>';
                 }
             } else if (tooltipType === "html") {
-                    // ★ v2.0.0 XSS 防护：将 HTML 内容转为纯文本后重新包裹，防止 XSS 注入
+                    // ★ 防护：将 HTML 内容转为纯文本后重新包裹，防止 XSS 注入
                     var safeHtml = xfEditor.escapeHtml(tooltipContent);
                     tooltipHtml = '<div class="xf_editor-tooltip-html-content">' + safeHtml + '</div>';
             } else if (tooltipType === "html-selector") {
@@ -16977,7 +16991,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                             overflow: 'auto'
                         });
                         
-                        // ★ v2.0.0 XSS 防护：移除克隆元素中所有内联事件处理器 (on*) 属性
+                        // ★ 防护：移除克隆元素中所有内联事件处理器 (on*) 属性
                         clone.find('*').addBack().each(function() {
                             var attrs = this.attributes;
                             if (attrs) {
@@ -16993,7 +17007,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         
                         // 更新tooltip内容（安全防护：已剥离 on* 事件属性后使用 outerHTML）
                         var cloneHtml = clone[0] ? clone[0].outerHTML : '';
-                        // ★ v2.1.1: 只替换内容容器，保留右上角最大化/关闭按钮及其事件绑定。
+                        // ★ 只替换内容容器，保留右上角最大化/关闭按钮及其事件绑定。
                         var tooltipContentEl = tooltip.children(".xf_editor-tooltip-html-content").first();
                         if (tooltipContentEl.length) {
                             tooltipContentEl.removeClass("xf_editor-tooltip-selector-loading").html(cloneHtml);
@@ -17007,7 +17021,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         if (typeof console !== "undefined" && console.warn) {
                             console.warn('HTML selector tooltip - element not found:', selector);
                         }
-                        // ★ v2.1.1: 同样保留按钮节点，仅更新内容容器。
+                        // ★ 同样保留按钮节点，仅更新内容容器。
                         var errorInner = '<span style="color:#ff6b6b;padding:10px;font-size:12px;display:block;">未找到元素: <code>' + xfEditor.escapeHtml(selector) + '</code><br>请检查CSS选择器是否正确，元素是否存在于页面中。</span>';
                         var tooltipErrorEl = tooltip.children(".xf_editor-tooltip-html-content").first();
                         if (tooltipErrorEl.length) {
@@ -17108,7 +17122,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 // 鼠标离开 popup：同样使用延迟隐藏，给用户回到 trigger 的机会
                 trigger.data("tooltip-timer", setTimeout(function() {
                     tooltip.removeClass("show");
-                    // ★ v2.0.0 释放 iframe:pre 类型的 Blob URL，避免内存泄漏
+                    // ★ 释放 iframe:pre 类型的 Blob URL，避免内存泄漏
                     var blobUrl2 = tooltip.attr("data-blob-url");
                     if (blobUrl2) {
                         try { (window.URL || window.webkitURL).revokeObjectURL(blobUrl2); } catch(ex) {}
@@ -17132,7 +17146,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     };
 
     // ╔══════════════════════════════════════════════════════════════════════╗
-    // ║  ★ v2.0.0: 统一静态后处理方法 — 供编辑器预览和纯预览共用        ║
+    // ║  ★ 统一静态后处理方法 — 供编辑器预览和纯预览共用        ║
     // ║  所有实例方法现简化为薄封装，markdownToHTML 直接调用静态方法       ║
     // ╚══════════════════════════════════════════════════════════════════════╝
     
@@ -17832,7 +17846,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             saveTo        = div.find("textarea");
         }        
         
-        // ★ v2.1.0-FIX: 安全字符串化。saveTo.val() 在空 textarea 时可能返回 null/undefined，
+        // ★ 安全字符串化。saveTo.val() 在空 textarea 时可能返回 null/undefined，
         //   settings.markdown 也可能被显式传入 null；直接 new String(undefined) 会得到
         //   "undefined" 文本并被渲染进正文。统一归一为字符串，空值即空文档。
         var rawMarkdownDoc = (settings.markdown === "" || settings.markdown == null) ? saveTo.val() : settings.markdown;
@@ -17860,7 +17874,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         // markdownDoc 已在上方归一为字符串，这里保持字符串形态交给渲染管线
         var markdownParsed = xfEditor._renderMarkdownPipeline(markdownDoc, markedOptions, rendererOptions, settings);
         
-        // ★ v2.1.0-FIX: 重复调用同一容器时必须先清空旧渲染结果，否则内容累积。
+        // ★ 重复调用同一容器时必须先清空旧渲染结果，否则内容累积。
         //   保存源文本 textarea 引用与值，清空后按需恢复，保证幂等性。
         var saveSourceOn = !!settings.markdownSourceCode && saveTo.length > 0;
         var savedSourceText = saveSourceOn ? saveTo.val() : "";
@@ -17872,7 +17886,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         div.addClass("xf_editor markdown-body " + this.classPrefix + "html-preview").append(markdownParsed);
         
-        // ★ v2.0.0-FIX: markdownToHTML 模式下脚注点击跳转处理
+        // ★ markdownToHTML 模式下脚注点击跳转处理
         // 编辑器模式下由 init() 中的事件委托处理，此处为纯预览模式添加
         div.off("click.xf_editor-md-footnote").on("click.xf_editor-md-footnote",
             ".xf_editor-footnote-ref-wrapper a[href^='#xf_editor-fn-'], " +
@@ -17914,7 +17928,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         {
             div.tocContainer = this.markdownToCRenderer(markdownToC, tocContainer, settings.tocDropdown, settings.tocStartLevel);
 
-            // ★ v2.1.1-FIX: 纯预览模式同样需要显式目录跳转。
+            // ★ 纯预览模式同样需要显式目录跳转。
             //   第二参数必须传「真正包含标题的预览容器」，否则当 tocContainer 位于页面外部时，
             //   bindTocNavigation 会在目录容器内查找标题，永远找不到而无法跳转。
             xfEditor.bindTocNavigation(tocContainer, div[0], null);
@@ -18703,7 +18717,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
      * @returns {String}   datefmt      返回格式化后的日期时间字符串
      */
     
-    // ★ v2.1.1: 与文档签名对齐，支持可选的 date 参数（Date / 时间戳 / 日期字符串）。
+    // ★ 与文档签名对齐，支持可选的 date 参数（Date / 时间戳 / 日期字符串）。
     xfEditor.dateFormat = function(format, dateValue) {
         format      = format || "";
 
@@ -18998,7 +19012,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var usedPreview = {};
             var pairedEditor = {};
 
-            // ★ v2.1.1: 以索引表替代两轮 O(E×P) 双重循环，长文档标题较多时显著降低
+            // ★ 以索引表替代两轮 O(E×P) 双重循环，长文档标题较多时显著降低
             //   章节同步模型重建开销。键使用 \u0000 分隔，避免文本中的常规字符造成碰撞。
             var exactMap = {};
             var textMap = {};
@@ -19268,7 +19282,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             });
             dom([cmScrollEl, this.preview]).off("wheel" + ns + " touchstart" + ns + " mousedown" + ns)
                 .on("wheel" + ns + " touchstart" + ns + " mousedown" + ns, function(e) {
-                    // ★ v2.1.1-FIX: 目录导航会暂时暂停章节同步以保证预览区精确定位；
+                    // ★ 目录导航会暂时暂停章节同步以保证预览区精确定位；
                     //   用户一旦主动滚动/触摸/点击，说明导航已完成，立即恢复双向同步。
                     if (state.suspended) state.suspended = false;
                     var zone = (e.currentTarget === self.preview) ? "preview" : "editor";

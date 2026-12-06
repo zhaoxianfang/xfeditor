@@ -2,7 +2,7 @@
 @import "lib/variables";
 @import "lib/prefixes";
 
-// ★ v1.17.28: 暗色主题全面调整为 Slate Blue 色系，参考"智慧文档·精细版"设计语言
+// ★ 暗色主题全面调整为 Slate Blue 色系，参考"智慧文档·精细版"设计语言
 /* Preview dark theme */
             
 #{$prefix}preview-theme-dark {
@@ -214,7 +214,7 @@
             border-color: #2d3a52;      
         }
 
-        /* ── v1.17.40: 表格暗色增强（结合编辑器 Slate 暗色主题 + table_demo 示例）── */
+        /*表格暗色增强（结合编辑器 Slate 暗色主题 + table_demo 示例）── */
         table {
             border: 1px solid #2d3a52 !important;
             border-radius: 8px;
@@ -282,12 +282,12 @@
         }
     }
 
-    /* v1.17.33: 单独作用于预览容器内的表格 */
+    /*单独作用于预览容器内的表格 */
     #{$prefix}preview-container table thead tr {
         background: linear-gradient(180deg, #243b55 0%, #16243a 100%) !important;
     }
     
-    // ★ v1.17.32: 暗色主题下的 pre 代码块 — 遵循 5b49578 设计：代码块始终保持暗色，
+    // ★ 暗色主题下的 pre 代码块 — 遵循 5b49578 设计：代码块始终保持暗色，
     //   暗色主题只是微调为更纯的深色背景（而非半透明叠加）
     pre {
         background-color: #1e293b !important;
@@ -324,7 +324,7 @@
         color: #60a5fa;
     }
 
-    /* ── 时序图暗色（★ v1.17.31 全面升级） ── */
+    /* ── 时序图暗色（★ ） ── */
     .sequence-diagram {
         background: #0f1a2e;
         border-radius: 4px;
@@ -417,7 +417,7 @@
         }
     }
     
-    /* ── 流程图暗色（★ v1.17.37 修复：fc-type-* 注入到 <g> 组 + operation 双矩形） ── */
+    /* ── 流程图暗色（★ fc-type-* 注入到 <g> 组 + operation 双矩形） ── */
     .flowchart {
         background: #0f1a2e;
         border-radius: 4px;
@@ -427,7 +427,7 @@
             background: #0f1a2e;
         }
 
-        /* ★ v1.18 重要说明 ★
+        /* ★ ★
          * flowchart.js 输出的是「扁平 SVG」：所有 rect / path / text 都是 <svg> 的
          * 直系子节点，**不存在 <g> 分组**。因此 fc-type-* 这个 class 是直接打在
          * 形状元素本身上的（由 xfEditor.dom.fn.flowChart 的 symbols 配置注入），
@@ -577,7 +577,7 @@
         }
     }
 
-    /* ── 脚注暗色适配（★ v1.17.32: 嵌套修复 — 特异性匹配 base 的 3 层深度） ── */
+    /* ── 脚注暗色适配（★ 嵌套修复 — 特异性匹配 base 的 3 层深度） ── */
     #{$prefix}footnotes-section {
         border-top-color: #2d3a52;
 
@@ -716,7 +716,7 @@
         }
     }
 
-    /* ── Page Block 纸张暗色（★ v1.17.31 全面升级） ── */
+    /* ── Page Block 纸张暗色（★ ） ── */
     #{$prefix}page-block {
         background: #1e293b;
         border-color: #2d3a52;
@@ -752,7 +752,7 @@
     }
 }
 
-// ★ v1.17.28: 暗色主题下的代码高亮色彩升级，从旧式暗色改为 Slate Blue 适配色
+// ★ 暗色主题下的代码高亮色彩升级，从旧式暗色改为 Slate Blue 适配色
 @media screen {
     
     #{$prefix}preview-theme-dark {
@@ -773,7 +773,7 @@
 }
 
 // ═══════════════════════════════════════════════════════════════
-// ★ v1.17.30: [data-theme="dark"] 属性支持 — 独立 HTML 预览暗色主题
+// ★ [data-theme="dark"] 属性支持 — 独立 HTML 预览暗色主题
 // 
 // 用法：在 html、body 或任意 div 上添加 data-theme="dark" 属性，
 //       所有 .xf_editor-html-preview 元素自动应用暗色主题。
@@ -896,7 +896,7 @@
     }
 
 
-    // ── 表格（★ v1.17.40: 结合编辑器 Slate 暗色主题 + table_demo 示例：渐变表头、斑马纹、hover 强调条）──
+    // ── 表格（★ 结合编辑器 Slate 暗色主题 + table_demo 示例：渐变表头、斑马纹、hover 强调条）──
     table {
         border: 1px solid #2d3a52 !important;
         border-radius: 8px;
@@ -966,7 +966,7 @@
         }
     }
 
-    // ★ v1.17.35: 表格滚动包装暗色
+    // ★ 表格滚动包装暗色
     .xf_editor-table-scroll {
         &::-webkit-scrollbar { height: 6px; }
         &::-webkit-scrollbar-track { background: #0f172a; border-radius: 3px; }
@@ -1020,7 +1020,7 @@
         li { color: #cbd5e1; }
     }
 
-    // ── 流程图（★ v1.17.31 全面升级：节点类型区分 + SVG背景） ──
+    // ── 流程图（★ 节点类型区分 + SVG背景） ──
     .flowchart {
         background: #0f1a2e;
         border-radius: 4px;
@@ -1030,7 +1030,7 @@
             background: #0f1a2e;
         }
 
-        /* ★ v1.18: 与 .xf_editor-preview-theme-dark 保持同一套配色。
+        /* ★ 与 .xf_editor-preview-theme-dark 保持同一套配色。
          * flowchart.js 输出扁平 SVG —— fc-type-* 直接在形状元素上，
          * 文本为 fc-type-*t，故必须用「元素自身」选择器而非后代选择器。 */
         $fc-dark-types-attr: (
@@ -1072,7 +1072,7 @@
         }
     }
 
-    // ── 时序图（★ v1.17.31 全面升级：完整元素覆盖） ──
+    // ── 时序图（★ 完整元素覆盖） ──
     .sequence-diagram {
         background: #0f1a2e;
         border-radius: 4px;
@@ -1156,7 +1156,7 @@
         }
     }
 
-    // ── TOC 目录（★ v1.17.35: 完整层级颜色 + 左侧蓝色边框 + hover 背景）──
+    // ── TOC 目录（★ 完整层级颜色 + 左侧蓝色边框 + hover 背景）──
     .markdown-toc {
         background: #1e293b;
         border-color: #2d3a52;
@@ -1236,7 +1236,7 @@
         }
     }
 
-    // ── Columns 多列（★ v1.17.35: 完整暗色 — 背景 + 列分隔线 + 边框）──
+    // ── Columns 多列（★ 完整暗色 — 背景 + 列分隔线 + 边框）──
     .xf_editor-columns {
         border-color: #2d3a52;
         background: #151e2e;
@@ -1330,12 +1330,12 @@
         }
     }
 
-    // ★ v1.17.35: 页面内容块标题暗色边框
+    // ★ 页面内容块标题暗色边框
     .xf_editor-page-content {
         h1, h2 { border-bottom-color: #2d3a52; }
     }
 
-    // ★ v1.17.35: Tooltip 按钮暗色
+    // ★ Tooltip 按钮暗色
     .xf_editor-tooltip-popup {
         .xf_editor-tooltip-max-btn,
         .xf_editor-tooltip-close-btn {
@@ -1356,7 +1356,7 @@
         }
     }
 
-    // ── 脚注（★ v1.17.32: 嵌套修复 — 特异性匹配 base 的 3 层深度） ──
+    // ── 脚注（★ 嵌套修复 — 特异性匹配 base 的 3 层深度） ──
     .xf_editor-footnotes-section {
         border-top-color: #2d3a52;
 
@@ -1485,7 +1485,7 @@
         accent-color: #60a5fa;
     }
 
-    // ── A4 纸张/页面块（★ v1.17.31 全面实现） ──
+    // ── A4 纸张/页面块（★ 全面实现） ──
     .xf_editor-page-block {
         background: #1e293b;
         border-color: #2d3a52;
@@ -1521,7 +1521,7 @@
 }
 
 // ═══════════════════════════════════════════════════════════════
-// ★ v1.17.31: 暗色主题 — 打印媒体（页面块打印时保真暗色）
+// ★ 暗色主题 — 打印媒体（页面块打印时保真暗色）
 // ═══════════════════════════════════════════════════════════════
 @media print {
     [data-theme="dark"] {

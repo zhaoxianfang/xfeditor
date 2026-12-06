@@ -126,6 +126,10 @@ xfEditor.markdownToHTML("preview-container", {
 | `file` | `true` | 文件列表 [[file]] |
 | `previewOnly` | `false` | 纯预览模式（禁用编辑功能） |
 
+> **邮件链接**：`emailLink: true` 时，`<a@b.com>` 与 `[文本](mailto:a@b.com)` 均渲染为可点击的 `mailto:` 链接；协议白名单校验在实体解码后执行，编码绕过无效。
+> **草稿清除**：开启 `draftAutoSave` 后，恢复草稿弹窗中点击「清除所有」将直接清除全部草稿，不再二次确认。
+> **零旧兼容**：仅支持本文档所列最新语法；旧版字帖（田字格/米字格/混合格）、`~...~` 上下标、`->` 行首对齐等写法均已移除。
+
 ---
 
 ## 📝 Markdown 扩展语法

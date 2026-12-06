@@ -136,14 +136,14 @@
     @include box-sizing(border-box);
 }
 
-// ★ v1.17.18: grid → preview 导入顺序确保 preview.scss 中 row/col 样式优先
+// ★ grid → preview 导入顺序确保 preview.scss 中 row/col 样式优先
 @import "xf_editor.dialog";
 @import "xf_editor.grid";
 @import "xf_editor.tab";
 @import "xf_editor.form";
 @import "xf_editor.codemirror";
 @import "xf_editor.preview";
-// ★ v1.17.30: xf_editor.preview.themes 已由 xf_editor.preview.scss 间接导入，不再重复引入
+// ★ xf_editor.preview.themes 已由 xf_editor.preview.scss 间接导入，不再重复引入
 
 /* ===========================================
  * 颜色选择器样式 (Color Picker Styles)
@@ -324,7 +324,7 @@
 
 @import "xf_editor.themes";
 
-/* ★ v2.1.0 a11y: 键盘焦点可见（WCAG 2.4.7） */
+/* ★ 键盘焦点可见（WCAG 2.4.7） */
 .xf_editor-menu > li > a:focus-visible,
 .xf_editor-toolbar button:focus-visible,
 .xf_editor-dialog-close:focus-visible,
@@ -332,7 +332,7 @@
     outline: 2px solid #2C7EEA;
     outline-offset: 2px;
 }
-/* ★ v2.1.0 a11y: 提升低对比度文本（WCAG AA 4.5:1） */
+/* ★ 提升低对比度文本（WCAG AA 4.5:1） */
 .xf_editor-dialog-container ::placeholder { color: #6b7280; }
 .xf_editor-dialog-container h1 small { color: #595959; }
 .xf_editor .markdown-body .pl-c { color: #6e6e6e; }

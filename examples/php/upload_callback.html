@@ -86,7 +86,7 @@
             var url      = params['url'] || '';
             var name     = params['name'] || '';
 
-            // ★ v2.1.1: 查询参数来自不可信来源，写入 innerHTML 前必须转义，防止 DOM XSS。
+            // ★ 查询参数来自不可信来源，写入 innerHTML 前必须转义，防止 DOM XSS。
             function escapeHtml(value) {
                 return String(value == null ? "" : value)
                     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")

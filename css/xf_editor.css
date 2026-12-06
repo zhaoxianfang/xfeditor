@@ -7355,7 +7355,7 @@ a.xf_editor-banner-link::after {
   border-color: #2d3a52;
 }
 .xf_editor-preview-theme-dark .markdown-body {
-  /* ── v1.17.40: 表格暗色增强（结合编辑器 Slate 暗色主题 + table_demo 示例）── */
+  /*表格暗色增强（结合编辑器 Slate 暗色主题 + table_demo 示例）── */
 }
 .xf_editor-preview-theme-dark .markdown-body table {
   border: 1px solid #2d3a52 !important;
@@ -7424,7 +7424,7 @@ a.xf_editor-banner-link::after {
   border-bottom: none !important;
 }
 .xf_editor-preview-theme-dark {
-  /* v1.17.33: 单独作用于预览容器内的表格 */
+  /*单独作用于预览容器内的表格 */
 }
 .xf_editor-preview-theme-dark .xf_editor-preview-container table thead tr {
   background: linear-gradient(180deg, #243b55 0%, #16243a 100%) !important;
@@ -7459,7 +7459,7 @@ a.xf_editor-banner-link::after {
   color: #60a5fa;
 }
 .xf_editor-preview-theme-dark {
-  /* ── 时序图暗色（★ v1.17.31 全面升级） ── */
+  /* ── 时序图暗色（★ ） ── */
 }
 .xf_editor-preview-theme-dark .sequence-diagram {
   background: #0f1a2e;
@@ -7547,7 +7547,7 @@ a.xf_editor-banner-link::after {
   fill: #fff;
 }
 .xf_editor-preview-theme-dark {
-  /* ── 流程图暗色（★ v1.17.37 修复：fc-type-* 注入到 <g> 组 + operation 双矩形） ── */
+  /* ── 流程图暗色（★ fc-type-* 注入到 <g> 组 + operation 双矩形） ── */
 }
 .xf_editor-preview-theme-dark .flowchart {
   background: #0f1a2e;
@@ -7558,7 +7558,7 @@ a.xf_editor-banner-link::after {
   background: #0f1a2e;
 }
 .xf_editor-preview-theme-dark .flowchart {
-  /* ★ v1.18 重要说明 ★
+  /* ★ ★
    * flowchart.js 输出的是「扁平 SVG」：所有 rect / path / text 都是 <svg> 的
    * 直系子节点，**不存在 <g> 分组**。因此 fc-type-* 这个 class 是直接打在
    * 形状元素本身上的（由 xfEditor.dom.fn.flowChart 的 symbols 配置注入），
@@ -7816,7 +7816,7 @@ a.xf_editor-banner-link::after {
   border-color: #60a5fa;
 }
 .xf_editor-preview-theme-dark {
-  /* ── 脚注暗色适配（★ v1.17.32: 嵌套修复 — 特异性匹配 base 的 3 层深度） ── */
+  /* ── 脚注暗色适配（★ 嵌套修复 — 特异性匹配 base 的 3 层深度） ── */
 }
 .xf_editor-preview-theme-dark .xf_editor-footnotes-section {
   border-top-color: #2d3a52;
@@ -7948,7 +7948,7 @@ a.xf_editor-banner-link::after {
   background: rgba(26, 42, 74, 0.95);
 }
 .xf_editor-preview-theme-dark {
-  /* ── Page Block 纸张暗色（★ v1.17.31 全面升级） ── */
+  /* ── Page Block 纸张暗色（★ ） ── */
 }
 .xf_editor-preview-theme-dark .xf_editor-page-block {
   background: #1e293b;
@@ -8317,7 +8317,7 @@ a.xf_editor-banner-link::after {
   background: #0f1a2e;
 }
 [data-theme=dark] .xf_editor-html-preview .flowchart {
-  /* ★ v1.18: 与 .xf_editor-preview-theme-dark 保持同一套配色。
+  /* ★ 与 .xf_editor-preview-theme-dark 保持同一套配色。
    * flowchart.js 输出扁平 SVG —— fc-type-* 直接在形状元素上，
    * 文本为 fc-type-*t，故必须用「元素自身」选择器而非后代选择器。 */
 }
@@ -9296,7 +9296,7 @@ a.xf_editor-banner-link::after {
   background: #1a2a4a;
 }
 
-/* ★ v2.1.0 a11y: 键盘焦点可见（WCAG 2.4.7） */
+/* ★ 键盘焦点可见（WCAG 2.4.7） */
 .xf_editor-menu > li > a:focus-visible,
 .xf_editor-toolbar button:focus-visible,
 .xf_editor-dialog-close:focus-visible,
@@ -9305,7 +9305,7 @@ a.xf_editor-banner-link::after {
   outline-offset: 2px;
 }
 
-/* ★ v2.1.0 a11y: 提升低对比度文本（WCAG AA 4.5:1） */
+/* ★ 提升低对比度文本（WCAG AA 4.5:1） */
 .xf_editor-dialog-container ::placeholder {
   color: #6b7280;
 }

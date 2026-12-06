@@ -63,7 +63,7 @@
             font-size: 28px; font-weight: 800; margin-bottom: 8px;
             letter-spacing: -0.8px; line-height: 1.25; color: #fff;
         }
-        /* ★ v2.1.1：小节标题内的版本徽章（如 “新增 / v2.1.1”） */
+        /* ★ 小节标题内的版本徽章（如 “新增 / v2.1.1”） */
         .badge {
             display: inline-block; vertical-align: middle;
             padding: 2px 8px; margin-left: 8px;
@@ -1099,8 +1099,8 @@ editor.exportFile(<span class="fn">null</span>, <span class="str">"html"</span>)
         <tr><td>fileList</td><td class="type">Boolean</td><td><code>[[file]]</code></td><td>附件文件列表</td></tr>
         <tr><td>tooltip</td><td class="type">Boolean</td><td><code>[text](tooltip:…)</code></td><td>鼠标悬浮提示</td></tr>
         <tr><td>pinyin</td><td class="type">Boolean</td><td><code>{汉字|拼音}</code></td><td>拼音标注</td></tr>
-        <tr><td>supsub</td><td class="type">Boolean</td><td><code>~下标~</code> / <code>^上标^</code></td><td>上下标文字</td></tr>
-        <tr><td>textAlign</td><td class="type">Boolean</td><td><code>-&gt;</code> / <code>&lt;-</code> 行首标记</td><td>文字对齐控制</td></tr>
+        <tr><td>supsub</td><td class="type">Boolean</td><td><code>^上标^</code> / <code>^^下标^^</code> / <code>&lt;&lt;下标&gt;^&lt;上标&gt;&gt;</code></td><td>上下标文字</td></tr>
+        <tr><td>textAlign</td><td class="type">Boolean</td><td><code>⁑居中⁑</code> / <code>⁑⁖两端⁖⁑</code> / <code>⠪右对齐⠪</code></td><td>Unicode 标记文字对齐</td></tr>
         <tr><td>badge</td><td class="type">Boolean</td><td><code>%badge:文本%</code></td><td>内联徽章标签</td></tr>
         <tr><td>footnote</td><td class="type">Boolean</td><td><code>[^label]</code></td><td>Markdown 脚注</td></tr>
         <tr><td>atLink</td><td class="type">Boolean</td><td><code>@username</code></td><td>@提及链接</td></tr>
