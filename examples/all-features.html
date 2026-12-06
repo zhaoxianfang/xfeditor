@@ -118,41 +118,41 @@
 
 ---
 
-## 〇、📋 语法特性总览（最新版）
+## 一、📋 语法特性总览（最新版）
 
 下表按最新版编辑器实际支持的语法整理，是全部演示的唯一权威索引。「开关」为初始化配置项，默认关闭的语法需显式开启。仅支持下表语法，不做旧版兼容。
 
 | 分类 | 语法 / 写法 | 开关 | 章节 |
 |------|-------------|------|------|
-| 基础 | `#`~`######` 标题、粗体/斜体/删除线、列表、引用、分隔线 | 内置 | 一 |
-| 基础 | 任务列表 `- [ ]` / `- [x]` | `taskList` | 一 |
-| 表格 | 管道表格 + 行列编辑 | `tableEdit` | 二 |
-| 代码 | 围栏代码块 + 40+ 语言高亮 | `previewCodeHighlight` | 三 |
-| 代码 | 代码块属性、Hidden 隐藏块 | 内置 | 四 |
-| 图表 | ECharts（柱/折/饼/雷达/漏斗/树图） | `echarts` | 五 |
-| 组件 | Tabs 标签页 | `tabs` | 六 |
-| 布局 | Columns 多列 / Grid 栅格 | `columns` / `grid` | 七 / 八 |
-| 交互 | Tooltip 悬浮提示 | `tooltip` | 九 |
-| 排版 | 文本对齐（居中/两端/右对齐） | `textAlign` | 十 |
-| 文字 | 拼音标注、上标、下标、组合上下标、字体大小 | 见各章 | 十一 / 二十三 / 二十四 |
-| 公式 | KaTeX 行内与块级公式 | `tex` | 十二 |
-| 图表 | 流程图、时序图 | `flowChart` / `sequenceDiagram` | 十三 / 十四 |
-| 媒体 | 视频、附件链接 | `video` / `file` | 十五 / 十六 |
-| 图片 | 图片尺寸编辑 + 拖拽缩放 | `imageResize` | 十七 |
-| HTML | HTML 标签解析（XSS 白名单过滤） | `htmlDecode` | 十八 |
-| 分页 | 分页符 `[========]` | `pageBreak` | 二十一 |
-| 链接 | @ 提及、邮件自动链接、脚注 | `atLink` / `emailLink` | 二十 / 二十五 |
-| 字帖 | 拼音格字帖、横竖字帖（米字格 + 行列布局） | `copybook` | 二十二 |
-| 绘图 | 画布涂鸦 Canvas、Banner 轮播 | `canvas` / `banner` | 二十六 / 三·五 |
-| 纸张 | 纸张页面 `[[page:A4]]` | `pageBlock` | 十九 |
+| 基础 | `#`~`######` 标题、粗体/斜体/删除线、列表、引用、分隔线 | 内置 | 二 |
+| 基础 | 任务列表 `- [ ]` / `- [x]` | `taskList` | 二 |
+| 表格 | 管道表格 + 行列编辑 | `tableEdit` | 三 |
+| 代码 | 围栏代码块 + 40+ 语言高亮 | `previewCodeHighlight` | 四 |
+| 代码 | 代码块属性、Hidden 隐藏块 | 内置 | 五 |
+| 图表 | ECharts（柱/折/饼/雷达/漏斗/树图） | `echarts` | 六 |
+| 组件 | Tabs 标签页 | `tabs` | 七 |
+| 布局 | Columns 多列 / Grid 栅格 | `columns` / `grid` | 八 / 九 |
+| 交互 | Tooltip 悬浮提示 | `tooltip` | 十 |
+| 排版 | 文本对齐（居中/两端/右对齐） | `textAlign` | 十一 |
+| 文字 | 拼音标注、上标、下标、组合上下标、字体大小 | 见各章 | 十二 / 二十四 / 二十五 |
+| 公式 | KaTeX 行内与块级公式 | `tex` | 十三 |
+| 图表 | 流程图、时序图 | `flowChart` / `sequenceDiagram` | 十四 / 十五 |
+| 媒体 | 视频、附件链接 | `video` / `file` | 十六 / 十七 |
+| 图片 | 图片尺寸编辑 + 拖拽缩放 | `imageResize` | 十八 |
+| HTML | HTML 标签解析（XSS 白名单过滤） | `htmlDecode` | 十九 |
+| 分页 | 分页符 `[========]` | `pageBreak` | 二十 |
+| 链接 | @ 提及、邮件自动链接、脚注 | `atLink` / `emailLink` | 二十一 / 二十六 |
+| 字帖 | 拼音格字帖、横竖字帖（米字格 + 行列布局） | `copybook` | 二十三 |
+| 绘图 | 画布涂鸦 Canvas、Banner 轮播 | `canvas` / `banner` | 二十七 / 四·五 |
+| 纸张 | 纸张页面 `[[page:A4]]` | `pageBlock` | 见 full.md 二十 |
 
 > 两种字帖语法均支持嵌入脚注。完整语法格式、边界与示例见 `examples/md/full.md`；配置项详见 `api-reference.html`。
 
 ---
 
-## 一、Markdown 基础语法
+## 二、Markdown 基础语法
 
-### 1.1 标题与文本样式
+### 2.1 标题与文本样式
 
 # 一级标题
 ## 二级标题
@@ -167,7 +167,7 @@
 
 > 这是一段引用文本。xfEditor 是一款开源的、可嵌入的 Markdown 在线编辑器（组件），基于 CodeMirror 和 marked 构建，零外部 DOM 库依赖。
 
-### 1.2 列表与任务列表
+### 2.2 列表与任务列表
 
 - 无序列表项 1
 - 无序列表项 2
@@ -186,7 +186,7 @@
 - [x] @mentions 提醒功能
 - [x] #标签 引用功能
 
-### 1.3 Emoji 表情与特殊字符
+### 2.3 Emoji 表情与特殊字符
 
 xfEditor 支持常用 Unicode emoji 表情和特殊字符：
 
@@ -202,7 +202,7 @@ HTML 特殊字符：&copy; &reg; &trade; &mdash; &ndash; &hellip; &laquo; &raquo
 
 ---
 
-## 二、表格与表格编辑
+## 三、表格与表格编辑
 
 | 功能 | 版本 | 状态 | 说明 |
 |------|------|------|------|
@@ -210,14 +210,14 @@ HTML 特殊字符：&copy; &reg; &trade; &mdash; &ndash; &hellip; &laquo; &raquo
 | 图片上传 | v2.1.1 | 已发布 | 支持拖拽和跨域上传 |
 | 流程图 | v2.1.1 | 已发布 | flowchart.js 渲染 |
 | 时序图 | v2.1.1 | 已发布 | js-sequence-diagrams 渲染 |
-| Tabs 标签页 | v2.1.1 | 已发布 | 支持任意嵌套 Markdown 内容 |
+| Tabs 标签页 | v2.1.1 | 已发布 | 七 |
 | ECharts 图表 | v2.1.1 | 已发布 | 5 种图表类型 |
 
 > 提示：点击预览区表格单元格，可弹出工具栏进行插入/删除行列操作，并自动同步到 Markdown 源码。
 
 ---
 
-## 三、代码高亮（JetBrains 风格）
+## 四、代码高亮（JetBrains 风格）
 
 ### JavaScript
 
@@ -346,7 +346,7 @@ func main() {
 
 ---
 
-## 三·五、🎠 Banner 轮播图 <span class="badge badge-new">NEW</span>
+## 四·五、🎠 Banner 轮播图 <span class="badge badge-new">NEW</span>
 
 > 使用 `[[banner]] ... [[/banner]]` 插入轮播图，支持自动播放、箭头、圆点、触摸滑动，图片始终铺满容器。
 > 完整示例见 `md/full.md`（本页通过 HTTP 访问时会自动加载该文件）。
@@ -357,9 +357,9 @@ func main() {
 {url:"https://picsum.photos/id/1018/1200/500",title:"雪山湖泊",desc:"雪山倒映湖面"}
 [[/banner]]
 
-## 四、代码块属性扩展 <span class="badge badge-new">NEW</span>
+## 五、代码块属性扩展 <span class="badge badge-new">NEW</span>
 
-### 4.1 自定义 class/id 属性
+### 5.1 自定义 class/id 属性
 
 代码块支持设置 `<pre>` 标签的 **class** 或 **id** 属性，用于自定义样式、JS 定位或配合悬浮预览：
 
@@ -387,7 +387,7 @@ class ApiClient {
 
 上述代码块可配合 iframe:pre 使用（见下方 Tooltip 9.4 节）。
 
-### 4.2 Hidden 隐藏代码块 <span class="badge badge-new">NEW</span>
+### 5.2 Hidden 隐藏代码块 <span class="badge badge-new">NEW</span>
 
 使用 `(hidden)` 标记可将代码块渲染为 **不可见** 的 `<pre style="display:none!important">` 标签。  
 隐藏的代码块在页面中不占用任何空间，但仍然存在于 DOM 中，可通过 JS 读取或配合 `tooltip:iframe:pre` 实现「阅后即焚」式悬浮预览。
@@ -449,9 +449,9 @@ print(fibonacci(15))
 
 ---
 
-## 五、ECharts 交互式图表 <span class="badge badge-new">NEW</span>
+## 六、ECharts 交互式图表 <span class="badge badge-new">NEW</span>
 
-### 5.1 柱状图
+### 6.1 柱状图
 
 ```echarts
 {
@@ -466,7 +466,7 @@ print(fibonacci(15))
 }
 ```
 
-### 5.2 折线图
+### 6.2 折线图
 
 ```echarts
 {
@@ -481,7 +481,7 @@ print(fibonacci(15))
 }
 ```
 
-### 5.3 饼图
+### 6.3 饼图
 
 ```echarts
 {
@@ -501,7 +501,7 @@ print(fibonacci(15))
 }
 ```
 
-### 5.4 雷达图
+### 6.4 雷达图
 
 ```echarts
 {
@@ -527,7 +527,7 @@ print(fibonacci(15))
 }
 ```
 
-### 5.5 漏斗图
+### 6.5 漏斗图
 
 ```echarts
 {
@@ -546,7 +546,7 @@ print(fibonacci(15))
 }
 ```
 
-### 5.6 树图/脑图 <span class="badge badge-new">NEW</span>
+### 6.6 树图/脑图 <span class="badge badge-new">NEW</span>
 
 使用 `"type": "tree"` 配合 `layout: "orthogonal"` 和 `orient: "LR"` 可创建从左到右的组织架构树图。  
 主题自动跟随编辑器，无需手动设置 `"theme"`；点击节点圆圈可折叠/展开子分支。
@@ -621,9 +621,9 @@ print(fibonacci(15))
 
 ---
 
-## 六、Tabs 标签页组件 <span class="badge badge-new">NEW</span>
+## 七、Tabs 标签页组件 <span class="badge badge-new">NEW</span>
 
-### 6.1 基础用法
+### 7.1 基础用法
 
 [[tabs]]
 [[tab:产品介绍]]
@@ -664,7 +664,7 @@ xfEditor 是一款开源的、可嵌入的 Markdown 在线编辑器（组件）�
 [[/tab]]
 [[/tabs]]
 
-### 6.2 标签页内嵌套复杂内容
+### 7.2 标签页内嵌套复杂内容
 
 以下演示在标签页内部嵌套代码块、表格、图表、任务列表等复杂内容：
 
@@ -690,7 +690,7 @@ console.log(demo.greet());
 [[tab:表格示例]]
 | 功能 | 最低版本 | 状态 |
 |------|----------|------|
-| Tabs 标签页 | v2.1.1 | ✅ 已发布 |
+| Tabs 标签页 | v2.1.1 | 七 |
 | ECharts 图表 | v2.1.1 | ✅ 已发布 |
 | 多列排版 | v2.1.1 | ✅ 已发布 |
 | 悬浮提示 | v2.1.1 | ✅ 已发布 |
@@ -726,7 +726,7 @@ Tab 内部也可以嵌入 ECharts 图表：
 
 ---
 
-## 七、多列排版 <span class="badge badge-new">NEW</span>
+## 八、多列排版 <span class="badge badge-new">NEW</span>
 
 [[columns:3]]
 ### 第一栏
@@ -751,11 +751,11 @@ Tab 内部也可以嵌入 ECharts 图表：
 
 ---
 
-## 八、栅格化布局 Grid <span class="badge badge-new">NEW</span>
+## 九、栅格化布局 Grid <span class="badge badge-new">NEW</span>
 
 使用 `[[row]]...[[/row]]` 和 `[[col:N]]...[[/col]]` 语法实现类似 Bootstrap 的 10 栏栅格化布局系统。每行 `[[row]]` 独占 100% 宽度水平空间，默认分为 10 等份，每份占 10% 宽度。
 
-### 8.1 基础栅格（显式列宽）
+### 9.1 基础栅格（显式列宽）
 
 以下演示使用显式 `[[col:N]]` 数字指定列宽（N×10%）：
 
@@ -776,7 +776,7 @@ Tab 内部也可以嵌入 ECharts 图表：
 [[/col]]
 [[/row]]
 
-### 8.2 自动平分列宽（省略 :N）
+### 9.2 自动平分列宽（省略 :N）
 
 当 `[[col]]` 不带数字时，该行内所有 col 会**平分 100% 宽度**：
 
@@ -803,7 +803,7 @@ Tab 内部也可以嵌入 ECharts 图表：
 [[/col]]
 [[/row]]
 
-### 8.3 混合显式与自动列宽
+### 9.3 混合显式与自动列宽
 
 可以在同一行中混合使用 `[[col:N]]` 和 `[[col]]`：
 
@@ -822,7 +822,7 @@ Tab 内部也可以嵌入 ECharts 图表：
 [[/col]]
 [[/row]]
 
-### 8.4 栅格内嵌套复杂内容
+### 9.4 栅格内嵌套复杂内容
 
 每个 `[[col]]` 内部可以嵌套其他 Markdown 扩展语法：
 
@@ -850,7 +850,7 @@ console.log(grid);
 [[/col]]
 [[/row]]
 
-### 8.5 栅格内嵌套图表
+### 9.5 栅格内嵌套图表
 
 在栅格列中嵌入 ECharts 图表：
 
@@ -880,7 +880,7 @@ console.log(grid);
 [[/col]]
 [[/row]]
 
-### 8.6 多行栅格组合
+### 9.6 多行栅格组合
 
 通过多个 `[[row]]` 实现复杂的页面布局：
 
@@ -919,9 +919,9 @@ console.log(grid);
 
 ---
 
-## 九、悬浮提示 Tooltip <span class="badge badge-new">NEW</span>
+## 十、悬浮提示 Tooltip <span class="badge badge-new">NEW</span>
 
-### 9.1 文本悬浮提示
+### 10.1 文本悬浮提示
 
 #### 9.1.1 基础用法（自动宽高）
 请将鼠标悬停在此链接上查看效果：[百度](tooltip:text:百度（NASDAQ: BIDU）是全球最大的中文搜索引擎，创立于2000年1月1日，总部位于中国北京。)
@@ -930,7 +930,7 @@ console.log(grid);
 - [百度简介](tooltip:text:百度（NASDAQ: BIDU）是全球最大的中文搜索引擎，创立于2000年1月1日，总部位于中国北京。百度拥有数万名研发工程师，是中国乃至全球都顶尖的技术团队。)<50,20>
 - [长文本](tooltip:text:这是一段很长的文本内容，用于测试固定高度后的自动滚动效果。当文本内容超过设置的高度时，会自动出现垂直滚动条。)<80,40>
 
-### 9.2 图片悬浮提示
+### 10.2 图片悬浮提示
 
 #### 9.2.1 图片作为触发对象
 ![xfEditor Logo](../images/logo.png "tooltip:text:这是 xfEditor 的 Logo 图标，代表着开源、简洁与强大的 Markdown 编辑体验。")
@@ -941,13 +941,13 @@ console.log(grid);
 - [Logo 100x80](tooltip:image:../images/logo.png)<100,80>
 - [外部图片](tooltip:image:"https://picsum.photos/300/200?random=1")<120,80>
 
-### 9.3 iframe 型悬浮提示
+### 10.3 iframe 型悬浮提示
 
 - [查看示例页面](tooltip:iframe:./simple.html)
 - [小窗口 100x60](tooltip:iframe:./simple.html)<100,60>
 - [中窗口 200x120](tooltip:iframe:./simple.html)<200,120>
 
-### 9.4 iframe:pre 代码块悬浮预览 <span class="badge badge-new">NEW</span>
+### 10.4 iframe:pre 代码块悬浮预览 <span class="badge badge-new">NEW</span>
 
 **配合代码块属性扩展使用**，先给代码块设置 id 或 class，再用悬浮提示引用。  
 **原理**：提取 `<pre id="xxx">` 内部原始内容，通过 Blob URL 创建 iframe 页面进行悬浮预览。  
@@ -1043,7 +1043,7 @@ def merge(left, right):
 - 纯文本（text）类型：深色背景 `#1e1e1e`，浅色文字
 - 图片（image）、iframe、HTML 类型：白色背景 `#fff`，深色文字
 
-### 9.5 HTML 悬浮提示 <span class="badge badge-new">NEW</span>
+### 10.5 HTML 悬浮提示 <span class="badge badge-new">NEW</span>
 
 #### 9.5.1 Class选择器
 - [查看产品卡片](tooltip:html:.test_tooltip1)<150,100>
@@ -1086,7 +1086,7 @@ def merge(left, right):
 
 ---
 
-## 十、文本对齐 <span class="badge badge-new">NEW</span>
+## 十一、文本对齐 <span class="badge badge-new">NEW</span>
 
 使用 Unicode 行内对齐标记（工具栏按钮插入）：
 
@@ -1109,13 +1109,13 @@ def merge(left, right):
 
 ---
 
-## 十一、拼音标注 <span class="badge">v2.1.1</span>
+## 十二、拼音标注 <span class="badge">v2.1.1</span>
 
 {xfEditor | biān jí qì} 是一款非常优秀的 {Markdown | mā kè dáo nà} 编辑器，支持 {GitHub | jí tè bù} Flavored Markdown。
 
 ---
 
-## 十二、科学公式 TeX / KaTeX
+## 十三、科学公式 TeX / KaTeX
 
 行内公式：$E = mc^{2}$
 
@@ -1147,7 +1147,7 @@ x^2 & \text{if } x \geq 0 \\
 
 ---
 
-## 十三、流程图 Flowchart
+## 十四、流程图 Flowchart
 
 ```flow
 st=>start: 用户访问
@@ -1166,7 +1166,7 @@ cond(no)->sub2->ed
 
 ---
 
-## 十四、时序图 Sequence Diagram
+## 十五、时序图 Sequence Diagram
 
 ```seq
 Title: xfEditor 工作流程
@@ -1183,21 +1183,21 @@ Marked解析器-->编辑器: 返回 HTML
 
 ---
 
-## 十五、视频嵌入 <span class="badge badge-new">NEW</span>
+## 十六、视频嵌入 <span class="badge badge-new">NEW</span>
 
-### 15.1 video 标签语法
+### 16.1 video 标签语法
 
 [[video]]
 https://vjs.zencdn.net/v/oceans.mp4
 [[/video]]
 
-### 15.2 原生 HTML5 video
+### 16.2 原生 HTML5 video
 
 <video src="https://vjs.zencdn.net/v/oceans.mp4" controls width="100%" height="320"></video>
 
 ---
 
-## 十六、附件链接 <span class="badge badge-new">NEW</span>
+## 十七、附件链接 <span class="badge badge-new">NEW</span>
 
 [[file]]
 document.pdf | 项目技术文档
@@ -1209,13 +1209,13 @@ report.xlsx | 2024年度数据报表
 
 ---
 
-## 十七、图片尺寸编辑
+## 十八、图片尺寸编辑
 
-### 17.1 固定尺寸
+### 18.1 固定尺寸
 
 ![xfEditor Logo](../images/logo.png)<180,180>
 
-### 17.2 可拖拽调整
+### 18.2 可拖拽调整
 
 ![可调整尺寸的图片](../images/logo.png)
 
@@ -1223,7 +1223,7 @@ report.xlsx | 2024年度数据报表
 
 ---
 
-## 十八、HTML 标签解析
+## 十九、HTML 标签解析
 
 <div style="padding: 12px; border: 1px solid #d1d5da; border-radius: 6px; background: #f6f8fa;">
     <strong style="color: #24292e;">🎨 自定义 HTML 区块</strong><br/>
@@ -1232,27 +1232,27 @@ report.xlsx | 2024年度数据报表
 
 ---
 
-## 十九、分页符
+## 二十、分页符
 
 [========]
 
 ---
 
-## 二十、@链接
+## 二十一、@链接
 
 @pandao 作者主页
 
 ---
 
-## 二十一、分隔线
+## 二十二、分隔线
 
 ---
 
-## 二十二、字帖 Copybook <span class="badge badge-new">NEW</span>
+## 二十三、字帖 Copybook <span class="badge badge-new">NEW</span>
 
 字帖系统提供**横竖字帖**与**拼音格**两种语法，均支持 `[^name]` 脚注嵌入。
 
-### 22.0 横竖字帖 — 米字格 + 横竖双模式 <span class="badge badge-new">NEW</span>
+### 23.0 横竖字帖 — 米字格 + 横竖双模式 <span class="badge badge-new">NEW</span>
 
 [[copybook layout="horizontal" row="auto" column="auto"]]
 【居中】兰亭集序
@@ -1262,7 +1262,7 @@ report.xlsx | 2024年度数据报表
 
 开标签参数：`layout`（`horizontal` 横排 / `vertical` 竖排，默认横排）、`row`（行数，`auto` 或数字）、`column`（列数，`auto` 或数字）。正文行前缀 `【居中】`/`【居右】`/`【缩进N】`，标点独占一格。同时指定行列且格子数不足时行数降级为 `auto`（列优先）。
 
-### 22.1 拼音格 — 花括号语法 + 宽度参数 <span class="badge badge-new">NEW</span>
+### 23.1 拼音格 — 花括号语法 + 宽度参数 <span class="badge badge-new">NEW</span>
 
 使用花括号 `{汉字|拼音}` 语法和 `(!width:NNN)` 可选宽度参数，
 每行设定相同宽度实现古诗文的两端对齐效果：
@@ -1277,7 +1277,7 @@ report.xlsx | 2024年度数据报表
 > 提示：`(!width:525)` 设置每行拼音格宽度为 525px，
 > 内容在设定宽度内两端对齐，每个汉字正上方对应拼音。
 
-### 22.2 字帖内嵌入脚注 <span class="badge badge-new">NEW</span>
+### 23.2 字帖内嵌入脚注 <span class="badge badge-new">NEW</span>
 
 拼音格内可使用 `[^name]` 脚注标记，点击可跳转到对应脚注内容。
 脚注标记上方不会显示拼音，保证拼音与汉字一对一展示：
@@ -1295,9 +1295,9 @@ report.xlsx | 2024年度数据报表
 
 ---
 
-## 二十三、上标与下标 <span class="badge badge-new">NEW</span>
+## 二十四、上标与下标 <span class="badge badge-new">NEW</span>
 
-### 23.1 上标 ^语法^
+### 24.1 上标 ^语法^
 
 使用 `^内容^` 语法创建上标（字符显示在右上角）：
 
@@ -1310,7 +1310,7 @@ report.xlsx | 2024年度数据报表
 
 > 提示：上标使用单 `^` 包裹，文本会自动渲染在右上角位置。内容长度上限 100 字符。
 
-### 23.2 下标 ^^语法^^
+### 24.2 下标 ^^语法^^
 
 使用 `^^内容^^` 语法创建下标（字符显示在右下角）：
 
@@ -1323,7 +1323,7 @@ report.xlsx | 2024年度数据报表
 
 > 提示：下标使用双 `^^` 包裹，可与上标组合使用：A^1^^2^^。内容长度上限 100 字符。
 
-### 23.3 组合上下标 &lt;&lt;下标&gt;^&lt;上标&gt;&gt; <span class="badge badge-new">NEW</span>
+### 24.3 组合上下标 &lt;&lt;下标&gt;^&lt;上标&gt;&gt; <span class="badge badge-new">NEW</span>
 
 使用 `<<下标>^<上标>>` 语法在同一个字符上同时显示下标和上标：
 
@@ -1336,7 +1336,7 @@ report.xlsx | 2024年度数据报表
 
 > 提示：组合上下标使用 `<<内容>^<内容>>` 格式，`<` 前为下标，`^<` 后为上标。该语法比分开写更简洁精确，避免空格间隔。内容长度上限各 100 字符。
 
-### 23.4 上标和下标混合使用
+### 24.4 上标和下标混合使用
 
 - 化学方程式：C^^6^^H^^12^^O^^6^^ + 6O^^2^^ → 6CO^^2^^ + 6H^^2^^O
 - 数列公式：S^^n^^ = a^^1^^ + a^^2^^ + ... + a^^n^^
@@ -1344,9 +1344,9 @@ report.xlsx | 2024年度数据报表
 
 ---
 
-## 二十四、字体大小 <span class="badge badge-new">NEW</span>
+## 二十五、字体大小 <span class="badge badge-new">NEW</span>
 
-### 24.1 基础用法
+### 25.1 基础用法
 
 使用 `!字号 文本!` 语法指定文字大小（字号范围 8-200px）：
 
@@ -1356,7 +1356,7 @@ report.xlsx | 2024年度数据报表
 - !32 这是32px的大文字!
 - !48 这是48px的标题级文字!
 
-### 24.2 实用场景
+### 25.2 实用场景
 
 - 合同条款：!10 本协议最终解释权归甲方所有。!
 - 正文：!16 这里是标准的正文排版，适合大多数阅读场景。!
@@ -1367,9 +1367,9 @@ report.xlsx | 2024年度数据报表
 
 ---
 
-## 二十五、脚注功能 <span class="badge badge-new">NEW</span>
+## 二十六、脚注功能 <span class="badge badge-new">NEW</span>
 
-### 25.1 基础脚注
+### 26.1 基础脚注
 
 脚注系统分为两部分：**引用** `[^脚注名]` 和 **定义** `[^脚注名]: 内容`。
 
@@ -1379,7 +1379,7 @@ report.xlsx | 2024年度数据报表
 
 [^example2]: 脚注定义可以写在文档的任何位置，最终都会统一显示在文档末尾。
 
-### 25.2 脚注内容支持内联格式
+### 26.2 脚注内容支持内联格式
 
 脚注内容支持 **粗体**、*斜体*、`代码` 等简单的内联格式：
 
@@ -1387,13 +1387,13 @@ xfEditor[^editor-footnote] 是一款强大的开源 Markdown 在线编辑器。
 
 [^editor-footnote]: xfEditor 的核心依赖包括 **CodeMirror**（编辑器）、**Marked**（解析器）、**KaTeX**（数学公式）、**ECharts**（图表）等。项目采用 `MIT` 许可证，欢迎参与贡献。
 
-### 25.3 标题中使用脚注
+### 26.3 标题中使用脚注
 
 #### 关于本编辑器[^about]
 
 [^about]: 本文档演示了 xfEditor v2.1.1 的全部功能，包括 Markdown 基础语法、扩展语法和 API 交互。更多功能请查阅 `USAGE_GUIDE.md` 和 `README.md`。
 
-### 25.4 多个脚注
+### 26.4 多个脚注
 
 项目特色[^feature1]包括实时预览[^feature2]、图表渲染[^feature3]和脚注系统[^feature4]。
 
@@ -1406,7 +1406,7 @@ xfEditor[^editor-footnote] 是一款强大的开源 Markdown 在线编辑器。
 
 ---
 
-## 二十六、🖌️ 画布涂鸦 Canvas Graffiti
+## 二十七、🖌️ 画布涂鸦 Canvas Graffiti
 
 通过工具栏的「涂鸦（✏️）」按钮（或上方「打开涂鸦面板」）打开画布面板，可手绘画作、标注、签名、思维导图等，保存后以 `data:image/...;base64,...` 形式内嵌于文档，无需任何外部图片文件。
 
@@ -1432,7 +1432,7 @@ xfEditor[^editor-footnote] 是一款强大的开源 Markdown 在线编辑器。
 
 ---
 
-## 二十七、结语
+## 二十八、结语
 
 xfEditor 持续迭代，致力于为开发者和内容创作者提供最优秀的 Markdown 编辑体验。
 
