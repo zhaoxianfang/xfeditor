@@ -147,8 +147,6 @@
 
 #### 📝 字帖 Copybook
 
-- `[[copybookTian]]汉字[[/copybookTian]]` — 田字格
-- `[[copybookMi]]汉字[[/copybookMi]]` — 米字格
 - `[[copybookPinyin]]{你好|nǐ hǎo}[[/copybookPinyin]]` — 拼音格
 
 #### 💬 悬浮提示 Tooltip

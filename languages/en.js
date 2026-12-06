@@ -91,8 +91,6 @@
                 "page-a4": "A4 Page",
                 "page-a5": "A5 Page",
                 copybook          : "Copybook",
-                "copybook-tian": "Tian Grid",
-                "copybook-mi": "Mi Grid",
                 "copybook-pinyin": "Pinyin Grid"
             },
 

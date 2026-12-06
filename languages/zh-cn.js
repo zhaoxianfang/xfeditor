@@ -92,8 +92,6 @@
                 "page-a4"        : "A4 页面",
                 "page-a5"        : "A5 页面",
                 "copybook"       : "字帖",
-                "copybook-tian"  : "田字格",
-                "copybook-mi"    : "米字格",
                 "copybook-pinyin": "拼音格"
             },
 

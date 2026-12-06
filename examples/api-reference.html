@@ -592,9 +592,7 @@
         <tr><td>53</td><td>echarts-funnel</td><td><i class="fa fa-filter"></i> fa-filter</td><td>漏斗图</td><td>插入 ECharts 漏斗图 JSON 模板</td></tr>
         <!-- 字帖（下拉组） -->
         <tr style="background:#f0f4ff;"><td colspan="5"><strong>✍️ 字帖（copybook 下拉组）</strong></td></tr>
-        <tr><td>54</td><td>copybook-tian</td><td>自定义 田</td><td>田字格</td><td>插入 [[copybookTian]] 田字格字帖</td></tr>
-        <tr><td>55</td><td>copybook-mi</td><td>自定义 米</td><td>米字格</td><td>插入 [[copybookMi]] 米字格字帖</td></tr>
-        <tr><td>56</td><td>copybook-pinyin</td><td>自定义 拼</td><td>拼音格</td><td>插入 [[copybookPinyin]] 拼音格字帖</td></tr>
+        <tr><td>54</td><td>copybook-pinyin</td><td>自定义 拼</td><td>拼音格</td><td>插入 [[copybookPinyin]] 拼音格字帖</td></tr>
         <!-- 视图与工具 -->
         <tr style="background:#f0f4ff;"><td colspan="5"><strong>👁️ 视图与工具</strong></td></tr>
         <tr><td>57</td><td>goto-line</td><td><i class="fa fa-terminal"></i> fa-terminal</td><td>跳转到行</td><td>打开跳转行号对话框</td></tr>
@@ -713,7 +711,7 @@ toolbarIcons: [
         <tr><td>tooltip</td><td class="type">Boolean</td><td class="default">true</td><td class="values">true|false</td><td>悬浮提示。5种:text|image|iframe|html|iframe:pre</td></tr>
         <tr><td>atLink</td><td class="type">Boolean</td><td class="default">true</td><td class="values">true|false</td><td>@username链接</td></tr>
         <tr><td>emailLink</td><td class="type">Boolean</td><td class="default">true</td><td class="values">true|false</td><td>邮件自动链接</td></tr>
-        <tr><td>copybook</td><td class="type">Boolean</td><td class="default">false</td><td class="values">true|false</td><td>字帖。田字格/米字格/拼音格</td></tr>
+        <tr><td>copybook</td><td class="type">Boolean</td><td class="default">false</td><td class="values">true|false</td><td>字帖。仅拼音格</td></tr>
         <tr><td>previewCodeHighlight</td><td class="type">Boolean</td><td class="default">true</td><td class="values">true|false</td><td>预览区代码高亮</td></tr>
         <tr><td>syncScroll</td><td class="type">Boolean</td><td class="default">true</td><td class="values">true|false</td><td>章节同步滚动（Markdown #~######## 与 H1~H8 配对 + 章节内高度比例）</td></tr>
         <tr><td>previewOnly</td><td class="type">Boolean</td><td class="default">false</td><td class="values">true|false</td><td>纯预览模式(禁用交互)</td></tr>
@@ -1087,7 +1085,7 @@ editor.exportFile(<span class="fn">null</span>, <span class="str">"html"</span>)
         <tr><th style="width:18%">字段名</th><th style="width:12%">类型</th><th style="width:28%">Markdown 检测模式</th><th>说明</th></tr>
         <tr><td>echarts</td><td class="type">Boolean</td><td><code>```echarts</code></td><td>ECharts 图表代码块</td></tr>
         <tr><td>katex</td><td class="type">Boolean</td><td><code>$$...$$</code> 或 <code>$...$</code></td><td>KaTeX 块级 / 行内科学公式</td></tr>
-        <tr><td>copybook</td><td class="type">Boolean</td><td><code>[[copybookTian]]</code> / <code>[[copybookMi]]</code> / <code>[[copybookPinyin]]</code></td><td>字帖（田字格 / 米字格 / 拼音格）</td></tr>
+        <tr><td>copybook</td><td class="type">Boolean</td><td><code>[[copybookPinyin]]</code></td><td>字帖（仅拼音格）</td></tr>
         <tr><td>flowchart</td><td class="type">Boolean</td><td><code>```flow</code></td><td>流程图（flowchart.js）</td></tr>
         <tr><td>sequenceDiagram</td><td class="type">Boolean</td><td><code>```sequence</code></td><td>时序图（js-sequence-diagrams）</td></tr>
         <tr><td>taskList</td><td class="type">Boolean</td><td><code>- [ ]</code> / <code>- [x]</code></td><td>任务列表（Checkbox）</td></tr>
@@ -1125,14 +1123,14 @@ editor.exportFile(<span class="fn">null</span>, <span class="str">"html"</span>)
 <span class="cmt">// </span>
 <span class="cmt">// $$ E = mc^2 $$</span>
 <span class="cmt">// </span>
-<span class="cmt">// [[copybookTian]](大)[[/copybookTian]] [[copybookMi]](小)[[/copybookMi]]</span>
+<span class="cmt">// [[copybookPinyin]]{大|dà}[[/copybookPinyin]]</span>
 
 <span class="key">var</span> types = editor.getUseTypes();
 console.log(types);
 <span class="cmt">// {</span>
 <span class="cmt">//   echarts: true,          // ✓ ```echarts 图表</span>
 <span class="cmt">//   katex: true,            // ✓ $$ 科学公式</span>
-<span class="cmt">//   copybook: true,         // ✓ [[copybookTian]]/[[copybookMi]] 字帖</span>
+<span class="cmt">//   copybook: true,         // ✓ [[copybookPinyin]] 拼音格字帖</span>
 <span class="cmt">//   flowchart: false,       // ✗ 无 ```flow</span>
 <span class="cmt">//   sequenceDiagram: false, // ✗ 无 ```sequence</span>
 <span class="cmt">//   taskList: false,        // ✗ 无 - [ ]</span>
@@ -1849,9 +1847,7 @@ xfEditor.registerLang(<span class="str">"ja"</span>, {
         <tr><td><code>@username</code></td><td>@用户链接</td></tr>
         <tr><td><code>[[video]]URL[[/video]]</code></td><td>视频嵌入</td></tr>
         <tr><td><code>[[file]]URL|名称[[/file]]</code></td><td>附件链接</td></tr>
-        <tr><td><code>[[copybookTian]](字)(字)[[/copybookTian]]</code></td><td>田字格</td></tr>
-        <tr><td><code>[[copybookMi]](字)(字)[[/copybookMi]]</code></td><td>米字格</td></tr>
-        <tr><td><code>[[copybookPinyin]]{汉字|拼音}(!width:N)[[/copybookPinyin]]</code></td><td>拼音格（圆括号 <code>(汉字|拼音)</code> 同样支持，可同行混用）</td></tr>
+        <tr><td><code>[[copybookPinyin]]{汉字|拼音}(!width:N)[[/copybookPinyin]]</code></td><td>拼音格（花括号 <code>{汉字|拼音}</code>，支持 <code>(!width:N)</code> 宽度参数）</td></tr>
         <tr><td><code>```flow ... ```</code></td><td>流程图（flowchart.js）</td></tr>
         <tr><td><code>```seq ... ```</code></td><td>时序图（js-sequence-diagrams）</td></tr>
     </table></div>
@@ -1980,7 +1976,7 @@ xfEditor.registerLang(<span class="str">"ja"</span>, {
     tooltip           : <span class="fn">true</span>,
     atLink            : <span class="fn">true</span>,       <span class="cmt">// @链接，默认 true</span>
     emailLink         : <span class="fn">true</span>,       <span class="cmt">// 邮件链接，默认 true</span>
-    copybook          : <span class="fn">false</span>,      <span class="cmt">// 字帖，默认 false(田字格/米字格/拼音格)</span>
+    copybook          : <span class="fn">false</span>,      <span class="cmt">// 拼音格字帖，默认 false</span>
     previewCodeHighlight: <span class="fn">true</span>,     <span class="cmt">// 代码高亮，默认 true</span>
     syncScroll        : <span class="fn">true</span>,       <span class="cmt">// 章节同步滚动，默认 true</span>
     previewOnly       : <span class="fn">false</span>,      <span class="cmt">// 纯预览，默认 false</span>

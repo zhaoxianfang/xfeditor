@@ -1695,14 +1695,6 @@ a#{$prefix}banner-link {
     position: relative;
     flex-shrink: 0;
 }
-.xf_editor-copybook-grid-cell {
-    width: 52px;
-    height: 52px;
-    background: #fff;
-    border: 1px solid #d4c296;
-    border-radius: 0;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-}
 .xf_editor-copybook-svg {
     position: absolute;
     top: 0;
@@ -1820,30 +1812,6 @@ a#{$prefix}banner-link {
         }
     }
 }
-.xf_editor-copybook-grid-cell {
-    .xf_editor-copybook-footnote {
-        position: absolute;
-        top: 1px;
-        right: 3px;
-        z-index: 5;
-        a {
-            display: inline-block;
-            font-size: 9px;
-            font-weight: 600;
-            color: #e65100;
-            text-decoration: none;
-            background: rgba(255,255,255,0.85);
-            border-radius: 2px;
-            padding: 0 2px;
-            line-height: 1.3;
-            &:hover {
-                color: #bf360c;
-                text-decoration: underline;
-                background: rgba(255,243,224,0.95);
-            }
-        }
-    }
-}
 // ★ 字帖组级宽度样式（花括号语法 + (!width:NNN)）
 .xf_editor-copybook-group {
     display: inline-flex !important;
@@ -1853,7 +1821,7 @@ a#{$prefix}banner-link {
     overflow: hidden !important;
 }
 // ★ v1.17.27: group-pinyin 使用 center + gap 代替 space-evenly，避免组内过宽时字间距过大；
-//   单元格恢复固定 52px 宽度以保证田字格为正方形
+//   单元格恢复固定 52px 宽度以保证汉字格为正方形
 .xf_editor-copybook-group-pinyin {
     display: inline-flex !important;
     flex-wrap: nowrap;
@@ -1866,19 +1834,6 @@ a#{$prefix}banner-link {
         min-width: 0 !important;
         width: 52px !important;
         max-width: 52px !important;
-        overflow: hidden !important;
-    }
-}
-.xf_editor-copybook-group-grid {
-    display: inline-flex !important;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    overflow: hidden !important;
-    > .xf_editor-copybook-grid-cell {
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
-        width: auto !important;
-        max-width: none !important;
         overflow: hidden !important;
     }
 }
@@ -1900,10 +1855,6 @@ a#{$prefix}banner-link {
     }
 }
 @media (max-width: 600px) {
-    .xf_editor-copybook-grid-cell {
-        width: 42px;
-        height: 42px;
-    }
     .xf_editor-copybook-pinyin-cell {
         width: 42px;
     }
@@ -1926,9 +1877,6 @@ a#{$prefix}banner-link {
     // ★ v1.17.26: 移动端拼音组限制每格宽度
     .xf_editor-copybook-group-pinyin > .xf_editor-copybook-pinyin-cell {
         max-width: 52px !important;
-    }
-    .xf_editor-copybook-group-grid > .xf_editor-copybook-grid-cell {
-        max-width: 52px;
     }
 }
 

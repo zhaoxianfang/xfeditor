@@ -1731,7 +1731,7 @@
             "|",
             { "chart" : ["echarts-tree", "echarts-bar", "echarts-line", "echarts-pie", "echarts-radar", "echarts-funnel"] },
             "|",
-            { "copybook" : ["copybook-tian", "copybook-mi", "copybook-pinyin"] },
+            { "copybook" : ["copybook-pinyin"] },
             "|",
             "tabs", "columns", "tooltip", "formula", "canvas", "|",
             "color", "bg-color", "|",
@@ -2000,8 +2000,6 @@
             "bg-color"       : "fa-paint-brush",
             "formula"         : "fa-superscript",
             "copybook"       : "xf_editor-icon-copybook",
-            "copybook-tian"  : "xf_editor-icon-tian",
-            "copybook-mi"    : "xf_editor-icon-mi",
             "copybook-pinyin": "xf_editor-icon-pinyin",
             "page-a3"        : "fa-file-o",
             "page-a4"        : "fa-file-text-o",
@@ -2085,8 +2083,6 @@
                 "bg-color"       : "背景颜色",
                 formula          : "插入公式",
                 copybook         : "字帖",
-                "copybook-tian"  : "田字格",
-                "copybook-mi"    : "米字格",
                 "copybook-pinyin": "拼音格",
                 "page-a3"        : "插入A3页面",
                 "page-a4"        : "插入A4页面",
@@ -2285,6 +2281,9 @@
             var _this            = this;
             var classPrefix      = this.classPrefix  = xfEditor.classPrefix; 
             var settings         = this.settings     = deepMerge( {}, xfEditor.defaults, options);
+            // 与 markdownToHTML 对齐：null/undefined 的 tocContainer 按默认空串处理，
+            // 避免被误判为外部容器导致预览区目录消失。
+            if (settings.tocContainer == null) settings.tocContainer = "";
 
             // 实例级 state —— 原型上的 state 仅为默认值模板，
             // 禁止多个编辑器实例共享同一个可变状态对象（否则 A 全屏/销毁会污染 B）
@@ -6052,8 +6051,8 @@
             // KaTeX 科学公式：$$ 块级公式 或 $...$ 行内公式
             r.katex = /\$\$/.test(md) || /\$[^$\n\r]+\$/.test(md);
 
-            // 字帖：实际渲染语法为 [[copybookTian]]...[[/copybookTian]] 等块标签
-            r.copybook = /\[\[\/?copybook(?:tian|mi|pinyin)\]\]/i.test(md);
+            // 字帖：仅保留拼音格语法 [[copybookPinyin]]...[[/copybookPinyin]]
+            r.copybook = /\[\[\/?copybookPinyin\]\]/i.test(md);
 
             // 流程图：```flow
             r.flowchart = /```flow\b/.test(md);
@@ -7046,8 +7045,6 @@
             f.image = /<img\b/.test(html);
             // 字帖图标（SVG icon）
             f.copybookIcons = html.indexOf('xf_editor-icon-copybook') >= 0 ||
-                html.indexOf('xf_editor-icon-tian') >= 0 ||
-                html.indexOf('xf_editor-icon-mi') >= 0 ||
                 html.indexOf('xf_editor-icon-pinyin') >= 0;
             // Badge 标签（内联徽章）
             f.badge = /class=["'][^"']*\bbadge\b/.test(html);
@@ -7305,10 +7302,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
             // --- 字帖图标（SVG inline icons）---
             if (f.copybookIcons) {
-                c.push('.fa.xf_editor-icon-copybook,.fa.xf_editor-icon-tian,.fa.xf_editor-icon-mi,.fa.xf_editor-icon-pinyin{width:15px;height:15px;vertical-align:middle;position:relative;font-family:inherit!important;overflow:visible;margin-top:-1px;}');
+                c.push('.fa.xf_editor-icon-copybook,.fa.xf_editor-icon-pinyin{width:15px;height:15px;vertical-align:middle;position:relative;font-family:inherit!important;overflow:visible;margin-top:-1px;}');
                 c.push('.fa.xf_editor-icon-copybook{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 14 14%27%3E%3Cpath d=%27M2 1h7l3 3v9a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z%27 fill=%27none%27 stroke=%27%23555%27 stroke-width=%271.2%27/%3E%3Cpath d=%27M9 1v3h3%27 fill=%27none%27 stroke=%27%23555%27 stroke-width=%271.2%27/%3E%3Cline x1=%274%27 y1=%276%27 x2=%2710%27 y2=%276%27 stroke=%27%23999%27 stroke-width=%270.6%27/%3E%3Cline x1=%274%27 y1=%278%27 x2=%279%27 y2=%278%27 stroke=%27%23999%27 stroke-width=%270.5%27/%3E%3Cline x1=%274%27 y1=%2710%27 x2=%278%27 y2=%2710%27 stroke=%27%23999%27 stroke-width=%270.5%27/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;background-position:center;}');
-                c.push('.fa.xf_editor-icon-tian{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 14 14%27%3E%3Crect x=%270.5%27 y=%270.5%27 width=%2713%27 height=%2713%27 fill=%27none%27 stroke=%27%23555%27 stroke-width=%271.5%27 rx=%271.5%27/%3E%3Cline x1=%270.5%27 y1=%277%27 x2=%2713.5%27 y2=%277%27 stroke=%27%23555%27 stroke-width=%271%27/%3E%3Cline x1=%277%27 y1=%270.5%27 x2=%277%27 y2=%2713.5%27 stroke=%27%23555%27 stroke-width=%271%27/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;background-position:center;}');
-                c.push('.fa.xf_editor-icon-mi{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 14 14%27%3E%3Crect x=%270.5%27 y=%270.5%27 width=%2713%27 height=%2713%27 fill=%27none%27 stroke=%27%23555%27 stroke-width=%271.5%27 rx=%271.5%27/%3E%3Cline x1=%270.5%27 y1=%277%27 x2=%2713.5%27 y2=%277%27 stroke=%27%23555%27 stroke-width=%270.8%27/%3E%3Cline x1=%277%27 y1=%270.5%27 x2=%277%27 y2=%2713.5%27 stroke=%27%23555%27 stroke-width=%270.8%27/%3E%3Cline x1=%270.5%27 y1=%270.5%27 x2=%2713.5%27 y2=%2713.5%27 stroke=%27%23555%27 stroke-width=%270.8%27/%3E%3Cline x1=%2713.5%27 y1=%270.5%27 x2=%270.5%27 y2=%2713.5%27 stroke=%27%23555%27 stroke-width=%270.8%27/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;background-position:center;}');
                 c.push('.fa.xf_editor-icon-pinyin{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 14 14%27%3E%3Cline x1=%271%27 y1=%272%27 x2=%2713%27 y2=%272%27 stroke=%27%23555%27 stroke-width=%270.8%27/%3E%3Cline x1=%271%27 y1=%276%27 x2=%2713%27 y2=%276%27 stroke=%27%23555%27 stroke-width=%271.2%27/%3E%3Cline x1=%271%27 y1=%2710%27 x2=%2713%27 y2=%2710%27 stroke=%27%23555%27 stroke-width=%270.8%27/%3E%3Cline x1=%271%27 y1=%2712%27 x2=%2713%27 y2=%2712%27 stroke=%27%23555%27 stroke-width=%271.2%27/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;background-position:center;}');
             }
             // --- TOC 目录 ---
@@ -7435,7 +7430,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             c.push('[data-theme="dark"] .xf_editor-col+.xf_editor-col{border-left-color:#2d3a52;}');
             c.push('[data-theme="dark"] .xf_editor-tooltip-popup.xf_editor-tooltip-text,[data-theme="dark"] .xf_editor-tooltip-text-content{background:#1e293b;}');
             // ★ Copybook
-            c.push('[data-theme="dark"] .xf_editor-copybook{background:#1a2332;}[data-theme="dark"] .xf_editor-copybook-grid-cell{background:#1e293b;border-color:#4a5568;}[data-theme="dark"] .xf_editor-copybook-hanzi-text{color:#cbd5e1;}[data-theme="dark"] .xf_editor-copybook-pinyin-text{color:#7dd3fc;}[data-theme="dark"] .xf_editor-copybook-pinyin-bottom{background:#0f172a;border-color:#4a5568;}[data-theme="dark"] .xf_editor-copybook-pinyin-top{background:#1e293b;}[data-theme="dark"] .xf_editor-copybook-footnote a{color:#93c5fd;}[data-theme="dark"] .xf_editor-copybook-footnote a:hover{color:#60a5fa;}');
+            c.push('[data-theme="dark"] .xf_editor-copybook{background:#1a2332;}[data-theme="dark"] .xf_editor-copybook-hanzi-text{color:#cbd5e1;}[data-theme="dark"] .xf_editor-copybook-pinyin-text{color:#7dd3fc;}[data-theme="dark"] .xf_editor-copybook-pinyin-bottom{background:#0f172a;border-color:#4a5568;}[data-theme="dark"] .xf_editor-copybook-pinyin-top{background:#1e293b;}[data-theme="dark"] .xf_editor-copybook-footnote a{color:#93c5fd;}[data-theme="dark"] .xf_editor-copybook-footnote a:hover{color:#60a5fa;}');
             // ★ File/Attachment
             c.push('[data-theme="dark"] .xf_editor-file-list{background:#1e293b;border-color:#2d3a52;}[data-theme="dark"] .xf_editor-attachment-link{color:#60a5fa;background:#1e293b;border-color:#2d3a52;}[data-theme="dark"] .xf_editor-attachment-link:hover{color:#fff;background:#60a5fa;border-color:#60a5fa;}');
             // ★ Page break + Task list
@@ -7443,7 +7438,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
             // --- 字帖（copybook）---
             if (f.copybook) {
-                c.push('.xf_editor-copybook{display:block;margin:1em 0;padding:12px 8px;background:#fef7e9;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow-x:auto;}.xf_editor-copybook-row{display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;}.xf_editor-copybook-row:last-child{margin-bottom:0;}.xf_editor-copybook-cell{position:relative;flex-shrink:0;}.xf_editor-copybook-grid-cell{width:52px;height:52px;background:#fff;border:1px solid #d4c296;box-shadow:0 1px 2px rgba(0,0,0,0.02);}.xf_editor-copybook-svg{position:absolute;top:0;bottom:0;left:0;right:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体","华文楷书",serif;color:#3e2a1a;line-height:1;z-index:3;}');
+                c.push('.xf_editor-copybook{display:block;margin:1em 0;padding:12px 8px;background:#fef7e9;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow-x:auto;}.xf_editor-copybook-row{display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;}.xf_editor-copybook-row:last-child{margin-bottom:0;}.xf_editor-copybook-cell{position:relative;flex-shrink:0;}.xf_editor-copybook-svg{position:absolute;top:0;bottom:0;left:0;right:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体","华文楷书",serif;color:#3e2a1a;line-height:1;z-index:3;}');
                 c.push('.xf_editor-copybook-pinyin-cell{display:flex;flex-direction:column;align-items:center;width:52px;}.xf_editor-copybook-pinyin-top{position:relative;width:100%;height:28px;background:#fffef8;border:none;}.xf_editor-copybook-pinyin-top .xf_editor-copybook-svg{position:absolute;top:0;left:0;width:100%;height:28px;pointer-events:none;z-index:1;}.xf_editor-copybook-pinyin-text{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#3a7d44;font-family:"KaiTi","楷体",serif;z-index:3;}.xf_editor-copybook-pinyin-bottom{position:relative;width:100%;height:52px;background:#fff;border:1px solid #d4c296;border-top:none;margin-top:2px;}');
                 c.push('.xf_editor-copybook-pinyin-bottom .xf_editor-copybook-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;}.xf_editor-copybook-pinyin-bottom .xf_editor-copybook-hanzi-text{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:"KaiTi","楷体",serif;color:#3e2a1a;line-height:1;z-index:3;}');
                 c.push('.xf_editor-copybook-footnote{position:absolute;top:-2px;right:0;font-size:55%;line-height:1;z-index:10;}.xf_editor-copybook-footnote a{display:inline-block;text-decoration:none;color:#2563eb;font-weight:700;padding:1px 3px;background:rgba(255,255,255,0.85);border-radius:2px;}.xf_editor-copybook-footnote a:hover{color:#1d4ed8;text-decoration:underline;}');
@@ -7453,8 +7448,6 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 // group-pinyin 使用 center+gap 代替 space-evenly，cell 固定 52px 保证正方形
                 c.push('.xf_editor-copybook-group-pinyin{display:inline-flex!important;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:2px;overflow:hidden!important;}');
                 c.push('.xf_editor-copybook-group-pinyin>.xf_editor-copybook-pinyin-cell{flex:0 0 auto!important;min-width:0!important;width:52px!important;max-width:52px!important;overflow:hidden!important;}');
-                c.push('.xf_editor-copybook-group-grid{display:inline-flex!important;flex-wrap:nowrap;align-items:stretch;overflow:hidden!important;}');
-                c.push('.xf_editor-copybook-group-grid>.xf_editor-copybook-grid-cell{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;overflow:hidden!important;}');
                 // 行级宽容器 — 组可收缩以适应屏幕宽度，非组单元格均分剩余空间
                 c.push('.xf_editor-copybook-row-wide{display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px 8px!important;}');
                 c.push('.xf_editor-copybook-row-wide>.xf_editor-copybook-cell{flex:1 1 0;min-width:0;max-width:68px;}');
@@ -12181,27 +12174,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         },
 
         /**
-         * 插入田字格字帖语法
-         */
-        "copybook-tian" : function() {
-            var cm = this.cm;
-            var cursor = cm.getCursor();
-            cm.replaceSelection("\n[[copybookTian]]\n(春眠不觉晓)(处处闻啼鸟)\n(夜来风雨声)(花落知多少)\n[[/copybookTian]]\n");
-            cm.setCursor(cursor.line + 2, 0);
-        },
-
-        /**
-         * 插入米字格字帖语法
-         */
-        "copybook-mi" : function() {
-            var cm = this.cm;
-            var cursor = cm.getCursor();
-            cm.replaceSelection("\n[[copybookMi]]\n(春眠不觉晓)(处处闻啼鸟)\n(夜来风雨声)(花落知多少)\n[[/copybookMi]]\n");
-            cm.setCursor(cursor.line + 2, 0);
-        },
-
-        /**
-         * 插入拼音格字帖语法（上方四线三格+下方米字格）
+         * 插入拼音格字帖语法（上方四线三格 + 下方汉字格）
          */
         "copybook-pinyin" : function() {
             var cm = this.cm;
@@ -12470,11 +12443,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         unicodeAlignLeft   : /⁑⁖([\s\S]*?)⁖⁑/g,
         unicodeAlignRight  : /⠪([\s\S]*?)⠪/g,
         imageSizeNew    : /!\[([^\]]*)\]\(([^)]+)\)<(\d+),\s*(\d+)>/g,
-        copybookTian   : /\[\[copybookTian\]\]/g,
-        copybookMi     : /\[\[copybookMi\]\]/g,
         copybookPinyin : /\[\[copybookPinyin\]\]/g,
-        copybookTianEnd   : /\[\[\/copybookTian\]\]/g,
-        copybookMiEnd     : /\[\[\/copybookMi\]\]/g,
         copybookPinyinEnd : /\[\[\/copybookPinyin\]\]/g,
         tooltipLink   : /\[([^\]]+)\]\(tooltip:([^)]+)\)/gi,
         tooltipImg    : /\{tooltip:([^}]+)\}/gi,
@@ -13381,8 +13350,6 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 // 字帖内部有独立的 parseCharsWithFN 解析 [^name]，需要保留原始语法
                 var _copybookRanges = [];
                 var _copybookTypes = [
-                    { open: 'copybookTian', close: 'copybookTianEnd' },
-                    { open: 'copybookMi', close: 'copybookMiEnd' },
                     { open: 'copybookPinyin', close: 'copybookPinyinEnd' }
                 ];
                 for (var _cbt = 0; _cbt < _copybookTypes.length; _cbt++) {
@@ -13870,17 +13837,15 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         }
 
         /**
-         * 渲染字帖网格 HTML
-         * @param {string} type    字帖类型：tian / mi / pinyin
-         * @param {string} content 字帖内容（含括号分组）
+         * 渲染拼音格字帖 HTML（上方四线三格 + 下方汉字格）
+         * @param {string} type    字帖类型：仅支持 pinyin
+         * @param {string} content 字帖内容（花括号分组，可带宽度参数）
          * @returns {string} 渲染后的 HTML
          */
         function renderCopybookGrid(type, content) {
             var lines = content.trim().split('\n');
             var html = '<div class="xf_editor-copybook xf_editor-copybook-' + type + '">';
-            var isMi = (type === 'mi');
-            var isPinyin = (type === 'pinyin');
-            
+
             // 解析字符和脚注 — 使用全局脚注映射 _copybookFootnoteMap
             // 生成与全局脚注系统一致的 ID：xf_editor-fnref-{N} 和 xf_editor-fn-{N}
             var parseCharsWithFN = function(text) {
@@ -13892,7 +13857,6 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         var closeIdx = text.indexOf(']', j + 2);
                         if (closeIdx > j) {
                             var fnRef = text.substring(j + 2, closeIdx);
-                            // 查找全局脚注映射以获取正确索引
                             var fnIndex = _copybookFootnoteMap[fnRef] || null;
                             if (result.length > 0) result[result.length - 1].fn = fnIndex;
                             j = closeIdx + 1;
@@ -13910,26 +13874,16 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var line = lines[li].trim();
                 if (!line) continue;
 
-                // 同时支持两种分组语法，且允许在同一行混用：
-                //   {内容|拼音}(!width:NNN)  —— 花括号（v2.0 起推荐）
-                //   (内容|拼音)(!width:NNN)  —— 圆括号（田字格/米字格工具栏与文档使用的语法）
-                // 这里用一次从左到右的扫描代替“先花括号、失败再圆括号”的回退式解析：
-                // 回退式解析在同一行混写时会丢掉整行内容，且独立的 (!width:NNN) 会被误当成一组。
+                // 仅支持花括号分组：{汉字|拼音}(!width:NNN)
+                // 宽度参数必须紧跟闭合符；独立出现的 (!width:NNN) 不生成格子。
                 var groups = [];
                 var scanPos = 0;
                 while (scanPos < line.length) {
-                    var openChar = line.charAt(scanPos);
-                    var closeChar = "";
-                    if (openChar === "{") closeChar = "}";
-                    else if (openChar === "(") closeChar = ")";
-                    else { scanPos++; continue; }
-
+                    if (line.charAt(scanPos) !== "{") { scanPos++; continue; }
                     var contentStart = scanPos + 1;
-                    var contentEnd = line.indexOf(closeChar, contentStart);
+                    var contentEnd = line.indexOf("}", contentStart);
                     if (contentEnd < 0) { scanPos = contentStart; continue; }
-
                     var rawContent = line.substring(contentStart, contentEnd);
-                    // 宽度参数必须紧跟闭合符：{...}(!width:125) / (...)(!width:125)
                     var width = null;
                     var widthMatch = /^\s*\(\s*!width\s*:\s*(\d{1,5})\s*\)/i.exec(line.substring(contentEnd + 1));
                     var consumedEnd = contentEnd + 1;
@@ -13937,125 +13891,68 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         width = parseInt(widthMatch[1], 10);
                         consumedEnd += widthMatch[0].length;
                     }
-                    // 单独出现的 (!width:NNN) 不能直接当内容生成文字格子
-                    if (widthMatch || !/^!width\s*:\s*\d+\s*$/i.test(rawContent.trim())) {
-                        groups.push({
-                            content: rawContent,
-                            width: width,
-                            delim: (openChar === "{" ? "curly" : "paren")
-                        });
+                    if (!/^!width\s*:\s*\d+\s*$/i.test(rawContent.trim())) {
+                        groups.push({ content: rawContent, width: width });
                     }
                     scanPos = (consumedEnd > scanPos) ? consumedEnd : scanPos + 1;
                 }
 
                 if (groups.length === 0) continue;
 
-                // 检测是否有任何 group 指定了宽度 — 决定行容器样式
                 var hasAnyWidth = false;
-                for (var gi = 0; gi < groups.length; gi++) {
-                    if (groups[gi].width) { hasAnyWidth = true; break; }
+                for (var wi = 0; wi < groups.length; wi++) {
+                    if (groups[wi].width) { hasAnyWidth = true; break; }
                 }
 
-                // ★ 行容器：有宽度时使用 flex 布局让各组内内容两端对齐
-                var rowStyle = '';
                 var rowClass = 'xf_editor-copybook-row';
-                if (hasAnyWidth && isPinyin) {
-                    rowClass += ' xf_editor-copybook-row-wide';
-                }
-                html += '<div class="' + rowClass + '"' + rowStyle + '>';
+                if (hasAnyWidth) rowClass += ' xf_editor-copybook-row-wide';
+                html += '<div class="' + rowClass + '">';
 
                 for (var gi = 0; gi < groups.length; gi++) {
                     var groupContent = groups[gi].content.trim();
                     if (!groupContent) continue;
                     var groupWidth = groups[gi].width;
+                    var parts = groupContent.split('|');
+                    var charObjs = parseCharsWithFN(parts[0] || '');
+                    var pinyins = (parts[1] || '').trim().split(/\s+/);
 
-                    if (isPinyin) {
-                        var parts = groupContent.split('|');
-                        var charObjs = parseCharsWithFN(parts[0] || '');
-                        var pinyins = (parts[1] || '').trim().split(/\s+/);
-                        
-                        // 每个字符独立单元格，拼音在上、汉字在下
-                        // 脚注标记 [^fn] 不产生独立单元格，附加在前一个汉字上
-                        // 支持 (!width:NNN) — 组宽度作用于容器，各单元格按比例分配
-
-                        var groupCellHtml = '';
-                        for (var ci = 0; ci < charObjs.length; ci++) {
-                            var co = charObjs[ci], ch = co.ch, py = pinyins[ci] || '', fn = co.fn;
-                            groupCellHtml += '<div class="xf_editor-copybook-cell xf_editor-copybook-pinyin-cell">';
-                            // ★ 上方拼音区（四线格）
-                            groupCellHtml += '<div class="xf_editor-copybook-pinyin-top">';
-                            // ★ viewBox 高度设为 54（≈ 28/52 比例），即使渲染引擎忽略 CSS height 而回退到
-                            //   viewBox 比例，高度也 = 宽度 × (54/100) ≈ 28px；同时显式写 height="28" 属性兜底。
-                            groupCellHtml += '<svg viewBox="0 0 100 54" preserveAspectRatio="none" width="100%" height="28" class="xf_editor-copybook-svg">';
-                            // ★ 4线3格：四线（上格线/中格上线/中格下线/下格线）构成三个书写区（上格/中格/下格）
-                            //   线向内缩进 2 单位，避免被 SVG 默认 overflow:hidden 裁掉；四线均匀分布在 0~54 区间
-                            groupCellHtml += '<line x1="2" y1="4" x2="98" y2="4" stroke="#2f7d4a" stroke-width="2" opacity="0.95"/>';
-                            groupCellHtml += '<line x1="2" y1="20" x2="98" y2="20" stroke="#2f7d4a" stroke-width="1.6" opacity="0.9"/>';
-                            groupCellHtml += '<line x1="2" y1="36" x2="98" y2="36" stroke="#2f7d4a" stroke-width="1.6" opacity="0.9"/>';
-                            groupCellHtml += '<line x1="2" y1="52" x2="98" y2="52" stroke="#2f7d4a" stroke-width="2" opacity="0.95"/>';
-                            groupCellHtml += '</svg>';
-                            groupCellHtml += '<span class="xf_editor-copybook-pinyin-text">' + xfEditor.escapeHtml(py) + '</span>';
-                            groupCellHtml += '</div>';
-                            // ★ 下方汉字区（田字格/米字格）
-                            groupCellHtml += '<div class="xf_editor-copybook-pinyin-bottom">';
-                            groupCellHtml += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="52" class="xf_editor-copybook-svg">';
-                            groupCellHtml += '<line x1="1" y1="1" x2="99" y2="99" stroke="#b8823a" stroke-width="0.7" stroke-dasharray="4 3" opacity="0.6"/>';
-                            groupCellHtml += '<line x1="99" y1="1" x2="1" y2="99" stroke="#b8823a" stroke-width="0.7" stroke-dasharray="4 3" opacity="0.6"/>';
-                            groupCellHtml += '<line x1="50" y1="0" x2="50" y2="100" stroke="#c69654" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.6"/>';
-                            groupCellHtml += '<line x1="0" y1="50" x2="100" y2="50" stroke="#c69654" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.6"/>';
-                            groupCellHtml += '<rect x="1" y="1" width="98" height="98" fill="none" stroke="#a57a42" stroke-width="0.5" opacity="0.5"/>';
-                            groupCellHtml += '</svg>';
-                            groupCellHtml += '<span class="xf_editor-copybook-hanzi-text">' + xfEditor.escapeHtml(ch) + '</span>';
-                            // ★ 脚注：渲染在汉字区底部，不显示在上方拼音区；索引强制数字，避免属性注入
-                            if (fn) {
-                                var fnId = parseInt(fn, 10) || 0;
-                                if (fnId > 0) groupCellHtml += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' + fnId + '" id="xf_editor-fnref-' + fnId + '">[' + fnId + ']</a></sup>';
-                            }
-                            groupCellHtml += '</div>';
-                            groupCellHtml += '</div>';
+                    var groupCellHtml = '';
+                    for (var ci = 0; ci < charObjs.length; ci++) {
+                        var co = charObjs[ci], ch = co.ch, py = pinyins[ci] || '', fn = co.fn;
+                        groupCellHtml += '<div class="xf_editor-copybook-cell xf_editor-copybook-pinyin-cell">';
+                        // 上方拼音区（四线三格）
+                        groupCellHtml += '<div class="xf_editor-copybook-pinyin-top">';
+                        groupCellHtml += '<svg viewBox="0 0 100 54" preserveAspectRatio="none" width="100%" height="28" class="xf_editor-copybook-svg">';
+                        groupCellHtml += '<line x1="2" y1="4" x2="98" y2="4" stroke="#2f7d4a" stroke-width="2" opacity="0.95"/>';
+                        groupCellHtml += '<line x1="2" y1="20" x2="98" y2="20" stroke="#2f7d4a" stroke-width="1.6" opacity="0.9"/>';
+                        groupCellHtml += '<line x1="2" y1="36" x2="98" y2="36" stroke="#2f7d4a" stroke-width="1.6" opacity="0.9"/>';
+                        groupCellHtml += '<line x1="2" y1="52" x2="98" y2="52" stroke="#2f7d4a" stroke-width="2" opacity="0.95"/>';
+                        groupCellHtml += '</svg>';
+                        groupCellHtml += '<span class="xf_editor-copybook-pinyin-text">' + xfEditor.escapeHtml(py) + '</span>';
+                        groupCellHtml += '</div>';
+                        // 下方汉字区（含汉字书写辅助线）
+                        groupCellHtml += '<div class="xf_editor-copybook-pinyin-bottom">';
+                        groupCellHtml += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="52" class="xf_editor-copybook-svg">';
+                        groupCellHtml += '<line x1="1" y1="1" x2="99" y2="99" stroke="#b8823a" stroke-width="0.7" stroke-dasharray="4 3" opacity="0.6"/>';
+                        groupCellHtml += '<line x1="99" y1="1" x2="1" y2="99" stroke="#b8823a" stroke-width="0.7" stroke-dasharray="4 3" opacity="0.6"/>';
+                        groupCellHtml += '<line x1="50" y1="0" x2="50" y2="100" stroke="#c69654" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.6"/>';
+                        groupCellHtml += '<line x1="0" y1="50" x2="100" y2="50" stroke="#c69654" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.6"/>';
+                        groupCellHtml += '<rect x="1" y="1" width="98" height="98" fill="none" stroke="#a57a42" stroke-width="0.5" opacity="0.5"/>';
+                        groupCellHtml += '</svg>';
+                        groupCellHtml += '<span class="xf_editor-copybook-hanzi-text">' + xfEditor.escapeHtml(ch) + '</span>';
+                        if (fn) {
+                            var fnId = parseInt(fn, 10) || 0;
+                            if (fnId > 0) groupCellHtml += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' + fnId + '" id="xf_editor-fnref-' + fnId + '">[' + fnId + ']</a></sup>';
                         }
-
-                        // 组级宽度包装 — 当 group 指定了 (!width:NNN)
-                        if (groupWidth) {
-                            groupCellHtml = '<div class="xf_editor-copybook-group xf_editor-copybook-group-pinyin" style="width:' + groupWidth + 'px;">' +
-                                groupCellHtml + '</div>';
-                        }
-                        html += groupCellHtml;
-                    } else {
-                        // tian / mi 字帖
-                        var charObjs2 = parseCharsWithFN(groupContent);
-                        var gridCellHtml = '';
-                        for (var cj = 0; cj < charObjs2.length; cj++) {
-                            var co2 = charObjs2[cj], ch2 = co2.ch, fn2 = co2.fn;
-                            gridCellHtml += '<div class="xf_editor-copybook-cell xf_editor-copybook-grid-cell">';
-                            gridCellHtml += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="52" class="xf_editor-copybook-svg">';
-                            if (isMi) {
-                                gridCellHtml += '<line x1="1" y1="1" x2="99" y2="99" stroke="#b8823a" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.65"/>';
-                                gridCellHtml += '<line x1="99" y1="1" x2="1" y2="99" stroke="#b8823a" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.65"/>';
-                                gridCellHtml += '<line x1="50" y1="0" x2="50" y2="100" stroke="#c69654" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.65"/>';
-                                gridCellHtml += '<line x1="0" y1="50" x2="100" y2="50" stroke="#c69654" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.65"/>';
-                                gridCellHtml += '<rect x="1" y="1" width="98" height="98" fill="none" stroke="#a57a42" stroke-width="0.7" opacity="0.55"/>';
-                            } else {
-                                gridCellHtml += '<line x1="50" y1="0" x2="50" y2="100" stroke="#c2995b" stroke-width="0.85" stroke-dasharray="3 3" opacity="0.75"/>';
-                                gridCellHtml += '<line x1="0" y1="50" x2="100" y2="50" stroke="#c2995b" stroke-width="0.85" stroke-dasharray="3 3" opacity="0.75"/>';
-                                gridCellHtml += '<rect x="1" y="1" width="98" height="98" fill="none" stroke="#b58f53" stroke-width="0.7" opacity="0.55"/>';
-                            }
-                            gridCellHtml += '</svg>';
-                            gridCellHtml += '<span class="xf_editor-copybook-hanzi-text">' + xfEditor.escapeHtml(ch2) + '</span>';
-                            if (fn2) {
-                                var fn2Id = parseInt(fn2, 10) || 0;
-                                if (fn2Id > 0) gridCellHtml += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' + fn2Id + '" id="xf_editor-fnref-' + fn2Id + '">[' + fn2Id + ']</a></sup>';
-                            }
-                            gridCellHtml += '</div>';
-                        }
-
-                        // tian/mi 字帖也支持组级宽度
-                        if (groupWidth) {
-                            gridCellHtml = '<div class="xf_editor-copybook-group xf_editor-copybook-group-grid" style="width:' + groupWidth + 'px;">' +
-                                gridCellHtml + '</div>';
-                        }
-                        html += gridCellHtml;
+                        groupCellHtml += '</div>';
+                        groupCellHtml += '</div>';
                     }
+
+                    if (groupWidth) {
+                        groupCellHtml = '<div class="xf_editor-copybook-group xf_editor-copybook-group-pinyin" style="width:' + groupWidth + 'px;">' +
+                            groupCellHtml + '</div>';
+                    }
+                    html += groupCellHtml;
                 }
                 html += '</div>';
             }
@@ -14064,31 +13961,19 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         }
 
         /**
-         * 处理单个字帖块（通用）
+         * 处理拼音格字帖块
          * @param {Array} blocks findBalancedBlocks 返回的块列表
-         * @param {string} type   字帖类型
          */
-        function processCopybookBlocks(blocks, type) {
-            // 边界检查：确保参数有效
+        function processCopybookBlocks(blocks) {
             if (!blocks || !blocks.length) return;
-            if (!type || !['tian', 'mi', 'pinyin'].includes(type)) {
-                if (typeof console !== "undefined" && console.warn) {
-                    console.warn("[xfEditor] Invalid copybook type: " + type);
-                }
-                return;
-            }
-            
             for (var bi = blocks.length - 1; bi >= 0; bi--) {
                 var block = blocks[bi];
-                
-                // 边界检查：确保块数据有效
                 if (!block || !block.content) continue;
-                
                 try {
-                    var html = renderCopybookGrid(type, block.content);
+                    var html = renderCopybookGrid('pinyin', block.content);
                     var placeholder = addPlaceholder(html);
                     markdown = markdown.substring(0, block.start) + placeholder + markdown.substring(block.end);
-                } catch(e) {
+                } catch (e) {
                     if (typeof console !== "undefined" && console.warn) {
                         console.warn("[xfEditor] Copybook processing error:", e);
                     }
@@ -14108,14 +13993,11 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
         }
 
-        // 处理字帖语法：[[copybookTian]]...[[/copybookTian]]、[[copybookMi]]...[[/copybookMi]]、[[copybookPinyin]]...[[/copybookPinyin]]
-        // 各种字帖类型可以彼此嵌套，也可以嵌套在 tabs/columns 内使用
-        // 传递脚注映射使字帖脚注 ID 与全局系统一致
+        // 处理拼音格字帖语法：[[copybookPinyin]]...[[/copybookPinyin]]
+        // 可嵌套在 tabs/columns 内使用；脚注 ID 与全局系统一致
         if (options.copybook !== false) {
             try {
-                processCopybookBlocks(findBalancedBlocks(markdown, xfEditor.regexs.copybookTian, xfEditor.regexs.copybookTianEnd), 'tian');
-                processCopybookBlocks(findBalancedBlocks(markdown, xfEditor.regexs.copybookMi, xfEditor.regexs.copybookMiEnd), 'mi');
-                processCopybookBlocks(findBalancedBlocks(markdown, xfEditor.regexs.copybookPinyin, xfEditor.regexs.copybookPinyinEnd), 'pinyin');
+                processCopybookBlocks(findBalancedBlocks(markdown, xfEditor.regexs.copybookPinyin, xfEditor.regexs.copybookPinyinEnd));
             } catch(e) {
                 if (typeof console !== "undefined" && console.warn) {
                     console.warn("[xfEditor] Copybook blocks processing error:", e);
@@ -15826,7 +15708,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 .replace(/&amp;/gi, "&");
         }
 
-        // ★ 字帖辅助线修复：田字格/米字格/四线三格的 <svg> 由编辑器自身生成，
+        // ★ 拼音格辅助线修复：四线三格与汉字格的 <svg> 由编辑器自身生成，
         //   但下方"彻底移除危险标签"会把 <svg> 连同 <line>/<rect> 一起删除，
         //   表现为格子与汉字在、辅助线全无。这里仅对【严格校验通过】的字帖 SVG
         //   做占位保护，用户手写的任意 SVG（脚本/事件属性/未知标签或属性）仍被移除。
@@ -17444,6 +17326,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return;
         }
         var settings      = div.settings = deepMerge( defaults, options || {});
+        // null/undefined 表示使用默认容器内嵌目录；若保留 null 会被后续 `!== ""`
+        // 判断误认作外部容器，导致 [TOC] 生成的目录被移除。
+        if (settings.tocContainer == null) settings.tocContainer = "";
         var saveTo        = div.find("textarea");
         
         if (saveTo.length < 1)
