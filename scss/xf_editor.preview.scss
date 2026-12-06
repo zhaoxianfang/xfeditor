@@ -1854,6 +1854,61 @@ a#{$prefix}banner-link {
         max-width: 100%;
     }
 }
+
+/* ========== 通用横竖字帖（[[copybook layout=...]]） ========== */
+// 参照独立字帖示例页的卷轴纸张 + 米字格网格。
+// 注意：这部分样式必须同时存在于编辑器预览 CSS 与 getHTML() 内联 CSS 中，
+// 否则预览区会退化为单个超大格子（grid 布局缺失导致 SVG 撑满容器）。
+.xf_editor-copybook-sheet {
+    margin: 1em 0;
+    padding: 16px 20px;
+    background: linear-gradient(145deg, #fff6e7 0%, #efdfc7 100%);
+    border-left: 8px solid #b89b7b;
+    border-right: 8px solid #b89b7b;
+    border-radius: 4px 4px 24px 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35), inset 0 1px 4px rgba(255,255,240,0.8);
+    overflow-x: auto;
+}
+.xf_editor-copybook-sheet-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    overflow: auto;
+    padding: 4px 0;
+}
+.xf_editor-copybook-sheet-subtitle {
+    text-align: center;
+    font-size: .8rem;
+    color: #7b614b;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #c6ad8e;
+    width: 70%;
+}
+.xf_editor-copybook-sheet-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--xf-cb-columns), var(--xf-cb-cell));
+    grid-template-rows: repeat(var(--xf-cb-rows), var(--xf-cb-cell));
+    width: max-content;
+    background: #fdf8f0;
+    border: 1px solid #d9c6ab;
+    border-radius: 8px;
+    // 双线外框（与示例网页一致）；inset 阴影不会遮挡文字
+    box-shadow: 0 4px 12px rgba(0,0,0,.2), inset 0 0 0 4px #fdf8f0, inset 0 0 0 5px #c9b8a0;
+}
+.xf_editor-copybook-sheet-cell {
+    position: relative;
+    width: var(--xf-cb-cell);
+    height: var(--xf-cb-cell);
+    box-sizing: border-box;
+    .xf_editor-copybook-hanzi-text {
+        font-size: calc(var(--xf-cb-cell) * .6);
+        color: rgba(185,120,90,.42);
+    }
+}
 @media (max-width: 600px) {
     .xf_editor-copybook-pinyin-cell {
         width: 42px;

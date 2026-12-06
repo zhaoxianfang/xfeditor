@@ -716,6 +716,25 @@
         }
     }
 
+    // 通用横竖字帖暗色适配
+    .xf_editor-copybook-sheet {
+        background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+        border-left-color: #475569;
+        border-right-color: #475569;
+    }
+    .xf_editor-copybook-sheet-subtitle {
+        color: #94a3b8;
+        border-bottom-color: #334155;
+    }
+    .xf_editor-copybook-sheet-grid {
+        background: #0f172a;
+        border-color: #334155;
+        box-shadow: 0 4px 12px rgba(0,0,0,.45), inset 0 0 0 4px #0f172a, inset 0 0 0 5px #475569;
+    }
+    .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text {
+        color: rgba(148,163,184,.55);
+    }
+
     /* ── Page Block 纸张暗色（★ ） ── */
     #{$prefix}page-block {
         background: #1e293b;
@@ -1328,6 +1347,25 @@
             color: #60a5fa;
             background: rgba(26,42,74,0.95);
         }
+    }
+
+    // 通用横竖字帖暗色适配
+    .xf_editor-copybook-sheet {
+        background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+        border-left-color: #475569;
+        border-right-color: #475569;
+    }
+    .xf_editor-copybook-sheet-subtitle {
+        color: #94a3b8;
+        border-bottom-color: #334155;
+    }
+    .xf_editor-copybook-sheet-grid {
+        background: #0f172a;
+        border-color: #334155;
+        box-shadow: 0 4px 12px rgba(0,0,0,.45), inset 0 0 0 4px #0f172a, inset 0 0 0 5px #475569;
+    }
+    .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text {
+        color: rgba(148,163,184,.55);
     }
 
     // ★ 页面内容块标题暗色边框

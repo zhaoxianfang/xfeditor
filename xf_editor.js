@@ -7433,7 +7433,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // ★ Copybook
             c.push('[data-theme="dark"] .xf_editor-copybook{background:#1a2332;}[data-theme="dark"] .xf_editor-copybook-hanzi-text{color:#cbd5e1;}[data-theme="dark"] .xf_editor-copybook-pinyin-text{color:#7dd3fc;}[data-theme="dark"] .xf_editor-copybook-pinyin-bottom{background:#0f172a;border-color:#4a5568;}[data-theme="dark"] .xf_editor-copybook-pinyin-top{background:#1e293b;}[data-theme="dark"] .xf_editor-copybook-footnote a{color:#93c5fd;}[data-theme="dark"] .xf_editor-copybook-footnote a:hover{color:#60a5fa;}');
             // 通用横竖字帖暗色适配
-            c.push('[data-theme="dark"] .xf_editor-copybook-sheet{background:linear-gradient(145deg,#1e293b 0%,#0f172a 100%);border-left-color:#475569;border-right-color:#475569;}[data-theme="dark"] .xf_editor-copybook-sheet-subtitle{color:#94a3b8;border-bottom-color:#334155;}[data-theme="dark"] .xf_editor-copybook-sheet-grid{background:#0f172a;border-color:#334155;}[data-theme="dark"] .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text{color:rgba(148,163,184,.55);}');
+            c.push('[data-theme="dark"] .xf_editor-copybook-sheet{background:linear-gradient(145deg,#1e293b 0%,#0f172a 100%);border-left-color:#475569;border-right-color:#475569;}[data-theme="dark"] .xf_editor-copybook-sheet-subtitle{color:#94a3b8;border-bottom-color:#334155;}[data-theme="dark"] .xf_editor-copybook-sheet-grid{background:#0f172a;border-color:#334155;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 0 0 4px #0f172a,inset 0 0 0 5px #475569;}[data-theme="dark"] .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text{color:rgba(148,163,184,.55);}');
             // ★ File/Attachment
             c.push('[data-theme="dark"] .xf_editor-file-list{background:#1e293b;border-color:#2d3a52;}[data-theme="dark"] .xf_editor-attachment-link{color:#60a5fa;background:#1e293b;border-color:#2d3a52;}[data-theme="dark"] .xf_editor-attachment-link:hover{color:#fff;background:#60a5fa;border-color:#60a5fa;}');
             // ★ Page break + Task list
@@ -7460,7 +7460,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 c.push('.xf_editor-copybook-sheet{margin:1em 0;padding:16px 20px;background:linear-gradient(145deg,#fff6e7 0%,#efdfc7 100%);border-left:8px solid #b89b7b;border-right:8px solid #b89b7b;border-radius:4px 4px 24px 24px;box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 1px 4px rgba(255,255,240,.8);overflow-x:auto;}');
                 c.push('.xf_editor-copybook-sheet-scroll{display:flex;flex-direction:column;align-items:center;width:100%;overflow:auto;padding:4px 0;}');
                 c.push('.xf_editor-copybook-sheet-subtitle{text-align:center;font-size:.8rem;color:#7b614b;letter-spacing:2px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px dashed #c6ad8e;width:70%;}');
-                c.push('.xf_editor-copybook-sheet-grid{display:grid;grid-template-columns:repeat(var(--xf-cb-columns),var(--xf-cb-cell));grid-template-rows:repeat(var(--xf-cb-rows),var(--xf-cb-cell));width:max-content;background:#fdf8f0;border:1px solid #d9c6ab;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2);}');
+                c.push('.xf_editor-copybook-sheet-grid{position:relative;display:grid;grid-template-columns:repeat(var(--xf-cb-columns),var(--xf-cb-cell));grid-template-rows:repeat(var(--xf-cb-rows),var(--xf-cb-cell));width:max-content;background:#fdf8f0;border:1px solid #d9c6ab;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2),inset 0 0 0 4px #fdf8f0,inset 0 0 0 5px #c9b8a0;}');
                 c.push('.xf_editor-copybook-sheet-cell{position:relative;width:var(--xf-cb-cell);height:var(--xf-cb-cell);box-sizing:border-box;}');
                 c.push('.xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text{font-size:calc(var(--xf-cb-cell) * .6);color:rgba(185,120,90,.42);}');
             }
@@ -13340,7 +13340,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     // ####、###、##、#、---、``` 等块级标记，说明边界检测异常，
                     // 从第一个异常标记处截断内容
                     var _srawContent = markdown.substring(_scontentStart, _scontentEnd);
-                    var _ssafetyRe = /\[\[\/(?:col|row|tabs?)\s*\]\]|\[\[(?:col|row|tabs?)[\]:]|\n(?:#{1,4}\s|`{3,}|~{3,}|-{3,})/;
+                    // ★ 同时保护字帖闭标签：脚注定义若写在 [[copybook]] 块末尾，
+                    //   旧边界检测会把 [[/copybook]] 吞进脚注内容并一起删除，导致块失衡不渲染。
+                    var _ssafetyRe = /\[\[\/(?:col|row|tabs?|copybook(?:Pinyin)?)\s*\]\]|\[\[(?:col|row|tabs?|copybook(?:Pinyin)?)[\]:]|\n(?:#{1,4}\s|`{3,}|~{3,}|-{3,})/;
                     var _ssafetyMatch = _ssafetyRe.exec(_srawContent);
                     if (_ssafetyMatch) {
                         // 从异常标记之前截断（保持标记前的换行符）

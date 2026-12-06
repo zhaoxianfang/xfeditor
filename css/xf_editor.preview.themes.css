@@ -783,6 +783,23 @@
   color: #60a5fa;
   background: rgba(26, 42, 74, 0.95);
 }
+.xf_editor-preview-theme-dark .xf_editor-copybook-sheet {
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+  border-left-color: #475569;
+  border-right-color: #475569;
+}
+.xf_editor-preview-theme-dark .xf_editor-copybook-sheet-subtitle {
+  color: #94a3b8;
+  border-bottom-color: #334155;
+}
+.xf_editor-preview-theme-dark .xf_editor-copybook-sheet-grid {
+  background: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 4px #0f172a, inset 0 0 0 5px #475569;
+}
+.xf_editor-preview-theme-dark .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text {
+  color: rgba(148, 163, 184, 0.55);
+}
 .xf_editor-preview-theme-dark {
   /* ── Page Block 纸张暗色（★ ） ── */
 }
@@ -1450,6 +1467,23 @@
 [data-theme=dark] .xf_editor-html-preview .xf_editor-copybook-footnote a:hover {
   color: #60a5fa;
   background: rgba(26, 42, 74, 0.95);
+}
+[data-theme=dark] .xf_editor-html-preview .xf_editor-copybook-sheet {
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+  border-left-color: #475569;
+  border-right-color: #475569;
+}
+[data-theme=dark] .xf_editor-html-preview .xf_editor-copybook-sheet-subtitle {
+  color: #94a3b8;
+  border-bottom-color: #334155;
+}
+[data-theme=dark] .xf_editor-html-preview .xf_editor-copybook-sheet-grid {
+  background: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 4px #0f172a, inset 0 0 0 5px #475569;
+}
+[data-theme=dark] .xf_editor-html-preview .xf_editor-copybook-sheet-cell .xf_editor-copybook-hanzi-text {
+  color: rgba(148, 163, 184, 0.55);
 }
 [data-theme=dark] .xf_editor-html-preview .xf_editor-page-content h1, [data-theme=dark] .xf_editor-html-preview .xf_editor-page-content h2 {
   border-bottom-color: #2d3a52;
