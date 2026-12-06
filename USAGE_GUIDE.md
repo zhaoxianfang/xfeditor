@@ -1235,6 +1235,15 @@ var editor = xfEditor("editor-container", {
 - **页内锚点当前窗口跳转**：`[跳转到章节](#h2-章节)` 自动使用 `target="_self"`，不再默认 `_blank` 打开新标签页；iframe / 预览面板中点击可正确定位到本页章节。需要新窗口时仍可显式写 `{target=_blank}`。
 - **URL 中的括号**：`[文本](https://example.com/a_(b)/c)` 会把括号编码为 `%28/%29`，避免 marked v0.3.3 在第一个 `)` 处截断 URL、正文多出尾部文本。仅对 http(s) 链接且括号成对出现时生效。
 - **协议安全**：`javascript:` / `data:` 等危险协议在实体解码后统一拦截，`&amp;` 使用唯一占位符解码，避免 `&amp;lt;` 被二次解码成 `<` 形成注入。
+- **链接后紧跟分隔线**：像下面这样链接行后紧跟 `---` / `===` 时，链接会正常渲染为可点击链接，`---` 渲染为分隔线，不会被误判为 setext 标题而丢失链接：
+
+  ```markdown
+  # 测试
+  [超链接语法测试](http://demo.com "超链接语法测试")
+  ---
+  ```
+
+  说明：普通文本 + `---`（如 `标题\n---`）仍按标准 Markdown 渲染为二级标题；代码块内的 `[链接](url)` 与 `---` 保持原样，不受影响。
 
 ---
 
@@ -1247,7 +1256,6 @@ var editor = xfEditor("editor-container", {
 - [视频上传示例](examples/video-upload.html)
 - [事件系统演示](examples/event-handlers.html)
 - [API 文档](README.md)
-- [修复日志](FIX_SUMMARY.md)
 
 ---
 
@@ -1257,5 +1265,5 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 
 ---
 
-**最后更新**: 2026-11-28
+**最后更新**: 2026-12-06
 **版本**: v2.1.1

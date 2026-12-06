@@ -17746,11 +17746,66 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
      * @param {Object} settings 编辑器设置
      * @returns {String} 渲染后的 HTML
      */
+    /**
+     * 保护紧跟 setext 下划线（--- / ===）的 Markdown 链接行。
+     *
+     * 根因：marked 会把「链接行 + ---」整体解析为 setext 标题，而 heading renderer
+     * 为生成纯文本 TOC 会刻意剥离标题内的 <a>，导致链接语法完全消失、只剩标题文字。
+     * 典型受影响写法：
+     *     # 测试
+     *     [超链接](http://demo.com "标题")
+     *     ---
+     *
+     * 处理：在链接行与 setext 下划线之间插入空行，使 --- 回归分隔线语义、
+     * 链接正常渲染为段落内链接。仅处理含内联链接的行，普通文本 + --- 的
+     * 合法 setext 标题不受影响。调用时机在 preprocessLinkTarget 之后，
+     * 此时围栏与行内代码均已替换为占位符，不会被误伤。
+     *
+     * @param {string} markdown 原始 Markdown 文本
+     * @returns {string} 处理后的 Markdown 文本
+     */
+    xfEditor.protectLinksBeforeSetext = function(markdown) {
+        if (typeof markdown !== "string" || markdown.length === 0) return markdown;
+
+        // 快速门禁：无 setext 下划线时直接返回，避免逐行扫描开销。
+        if (!/(?:^|\n)[ \t]{0,3}(?:-{3,}|={3,})[ \t]*(?:\r?\n|$)/.test(markdown)) return markdown;
+
+        var lines = markdown.split(/\r?\n/);
+        var setextReg = /^[ \t]{0,3}(?:-{3,}|={3,})[ \t]*$/;
+        var linkReg   = /\[[^\]\n]+\]\([^)\n]+\)/;
+        var fenceReg  = /^[ \t]{0,3}(`{3,}|~{3,})/;
+        var out       = [];
+        var inFence   = false;
+        var fenceChar = "";
+        for (var index = 0; index < lines.length; index++) {
+            var currentLine = lines[index];
+            // 围栏代码块状态跟踪：即使上游 protectLinkTarget 的保护遗漏，
+            // 也确保代码块内的 [链接](url) 与 --- 不被插入空行破坏。
+            var fenceMatch = currentLine.match(fenceReg);
+            if (fenceMatch) {
+                if (!inFence) {
+                    inFence   = true;
+                    fenceChar = fenceMatch[1].charAt(0);
+                } else if (fenceMatch[1].charAt(0) === fenceChar) {
+                    inFence   = false;
+                    fenceChar = "";
+                }
+            }
+            out.push(currentLine);
+            var nextLine = lines[index + 1];
+            if (!inFence && nextLine !== undefined && setextReg.test(nextLine) && linkReg.test(currentLine)) {
+                out.push("");
+            }
+        }
+        return out.join("\n");
+    };
+
     xfEditor._renderMarkdownPipeline = function(markdown, markedOpts, rendererOpts, settings) {
         // 添加 try/catch 防止 marked 解析失败导致整个渲染流程中断
         try {
             var mdProtected = xfEditor.protectTeXSyntax(markdown);
             mdProtected = xfEditor.preprocessLinkTarget(mdProtected);
+            mdProtected = xfEditor.protectLinksBeforeSetext(mdProtected);
             var mdPreprocess = xfEditor.preprocessMarkdownBlocks(mdProtected, rendererOpts);
             var html = (xfEditor.marked || marked)(mdPreprocess.markdown, markedOpts);
             html = xfEditor.restorePlaceholders(html, mdPreprocess.placeholders);
