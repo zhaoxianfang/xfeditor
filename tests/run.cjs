@@ -52,6 +52,9 @@ const syntaxCases = [
     ['脚注', '正文[^a]\n\n[^a]: 注释内容', /xf_editor-footnote/i],
     ['@提及', '你好 @someone', /at-link/],
     ['邮箱自动链接', '联系 a@example.com', /href="mailto:a@example.com"/],
+    ['嵌套括号链接', '[X](https://a.com/p_((1)))', /href="https:\/\/a.com\/p_%28%281%29%29"/],
+    ['锚点括号链接', '[X](#sec_(1))', /href="#sec_%281%29"/],
+    ['tooltip 括号', '[X](tooltip:text:hi (there))', /data-tooltip="hi \(there\)"/],
     ['拼音', '{汉字 | hàn zì}', /xf_editor-pinyin/i],
     ['目录', '[TOC]\n\n# 一', /markdown-toc/i],
     ['标签页', '[[tabs]]\n内容\n[[/tabs]]', /xf_editor-tabs/i],
@@ -114,12 +117,12 @@ const linkCases = [
         const opts = { toc: true, taskList: true, tex: true, tabs: true, columns: true, grid: true,
             pageBlock: true, pinyin: true, copybook: true, htmlDecode: true, autoLoadKaTeX: false };
         let seq = 0;
-        function render(markdown) {
+        function render(markdown, extra) {
             const id = 'xf-smoke-' + (++seq);
             const container = document.createElement('div');
             container.id = id;
             document.body.appendChild(container);
-            try { xf.markdownToHTML(id, Object.assign({}, opts, { markdown })); return container.innerHTML; }
+            try { xf.markdownToHTML(id, Object.assign({}, opts, extra || {}, { markdown })); return container.innerHTML; }
             finally { container.remove(); }
         }
         return {
@@ -133,6 +136,14 @@ const linkCases = [
                 const html = render(markdown) || '';
                 const match = html.match(/<a\b[^>]*href="([^"]*)"/i);
                 return !match || match[1].replace(/&amp;/g, '&') !== expected;
+            }).map(([name]) => name),
+            // 图表开关：`xxx: false` 必须回退为普通代码块，不得残留图表容器
+            toggles: [
+                ['时序图开关', '```seq\nA->B: hi\n```', 'sequenceDiagram', /class="sequence-diagram"/],
+                ['流程图开关', '```flow\nst=>start: A\n```', 'flowChart', /class="flowchart"/]
+            ].filter(([, markdown, key, pattern]) => {
+                const html = render(markdown, { [key]: false }) || '';
+                return pattern.test(html);
             }).map(([name]) => name)
         };
     }, { syntaxCases, xssCases, linkCases });
@@ -142,6 +153,7 @@ const linkCases = [
     checks.syntax.forEach(name => failures.push('语法渲染失败: ' + name));
     checks.xss.forEach(name => failures.push('XSS 过滤失败: ' + name));
     checks.link.forEach(name => failures.push('超链接协议失败: ' + name));
+    checks.toggles.forEach(name => failures.push('开关失效: ' + name));
 
     for (const pageName of ['simple.html', 'full-preview.html', 'api-reference.html']) {
         await page.goto('http://127.0.0.1:' + port + '/examples/' + pageName, { waitUntil: 'domcontentloaded', timeout: 20000 });
@@ -151,8 +163,8 @@ const linkCases = [
     await browser.close();
     server.close();
 
-    const passed = syntaxCases.length + xssCases.length + linkCases.length + 11 + 3 - failures.length;
-    const total = syntaxCases.length + xssCases.length + linkCases.length + 11 + 3;
+    const passed = syntaxCases.length + xssCases.length + linkCases.length + 2 + 11 + 3 - failures.length;
+    const total = syntaxCases.length + xssCases.length + linkCases.length + 2 + 11 + 3;
     console.log('xfEditor 冒烟测试：' + (passed > 0 ? passed : 0) + '/' + total + ' 通过');
     failures.slice(0, 20).forEach(message => console.error('  ✗ ' + message.replace(/\s+/g, ' ').slice(0, 180)));
     process.exitCode = failures.length ? 1 : 0;

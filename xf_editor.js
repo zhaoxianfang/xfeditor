@@ -1918,6 +1918,7 @@
         canvas               : true,           // 启用画布涂鸦语法 [[canvas]]
         banner               : true,           // 启用轮播图语法 [[banner]]
         tooltip              : true,           // 启用悬浮提示语法 [text](tooltip:tip)
+        copybook             : true,           // 启用字帖语法（横竖字帖 + 拼音格）
         syncScroll           : true,           // 启用编辑区和预览区同步滚动（v2.0.0）
         splitRatio           : 0.5,            // 双栏模式中编辑区所占宽度比例（0.2~0.8），可通过分隔线拖动调整
         exportFileName       : "",             // 导出文件名（不含扩展名）；留空则按 getExportFileName() 自动推导（v2.0.0）
@@ -12914,20 +12915,62 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return "<!--" + id + "-->";
         });
         
-        // 2.2) ★ 编码 Markdown 链接 URL 中的平衡括号。
+        // 2.2) ★ 编码 Markdown 链接 URL 中的括号（支持任意深度嵌套 / 任意 scheme / 锚点）。
         //      marked v0.3.3 在第一个 ')' 处截断 URL，[x](https://a.com/p_(1)/c)
         //      会渲染成 href="https://a.com/p_(1" 且正文多出 "/c)"，链接地址错误。
-        //      ★ 修复：原实现只匹配 http(s)，导致 yoc:// / mailto: / tel: 等
-        //        自定义协议与标准协议同样在 ')' 处被截断（如 yoc://a/p_(1)/c）。
-        //        统一改为匹配任意非空白、非括号开头的 scheme，覆盖全部协议。
-        //        只处理括号成对出现的 URL，不影响 tooltip:/target= 扩展语法（后者无括号）。
-        markdown = markdown.replace(
-            /\[([^\]\n]*)\]\(([a-z][a-z0-9+.-]*:[^\s()]*?(?:\([^()\s]*\)[^\s()]*?)*)\)/gi,
-            function(match, linkText, url) {
-                if (url.indexOf("(") < 0) return match;
-                return "[" + linkText + "](" + url.replace(/\(/g, "%28").replace(/\)/g, "%29") + ")";
+        //      ★ 修复历史三个缺陷：
+        //        ① 原正则只匹配 http(s)，yoc:// / mailto: / tel: 同样被截断；
+        //        ② 单层括号正则无法处理嵌套 [x](https://a.com/p_((1)))；
+        //        ③ scheme 要求以字母开头，锚点 [x](#sec_(1)) / 相对路径不匹配。
+        //      改为逐字符扫描 + 括号深度配对，找到真正的闭合 ')'，仅对含括号的 URL 编码。
+        //      ★ tooltip: 内容的括号承载语义（文本/CSS 选择器/URL），不能编码为 %28/%29，
+        //        改用私用区占位符 U+E100/U+E101 保护，marked 渲染后由 _renderMarkdownPipeline 还原。
+        markdown = (function encodeLinkUrlParentheses(text) {
+            var result = "";
+            var cursor = 0;
+            var searchRe = /\[([^\]\n]*)\]\(/g;
+            var found;
+            while ((found = searchRe.exec(text)) !== null) {
+                var linkText = found[1];
+                var urlStart = found.index + found[0].length;
+
+                // 从 urlStart 起按深度配对寻找闭合 ')'
+                var depth = 0;
+                var endIndex = -1;
+                var seenParen = false;
+                for (var pos = urlStart; pos < text.length; pos++) {
+                    var ch = text.charAt(pos);
+                    if (ch === "(") { depth++; seenParen = true; }
+                    else if (ch === ")") {
+                        if (depth === 0) { endIndex = pos; break; }
+                        depth--;
+                    } else if ((ch === "\n" || ch === "\r") && depth === 0) {
+                        break; // 链接不跨行
+                    }
+                }
+                if (endIndex < 0) {
+                    result += text.slice(cursor, searchRe.lastIndex);
+                    cursor = searchRe.lastIndex;
+                    continue;
+                }
+
+                var url = text.slice(urlStart, endIndex);
+                // 图片 URL 与普通链接同样编码，不跳过。
+                // tooltip 用私用区占位符，保证内容原样展示；其它链接编码为 %28/%29。
+                var protectedUrl = url;
+                if (seenParen) {
+                    protectedUrl = /^tooltip:/i.test(url)
+                        ? url.replace(/\(/g, "\uE100").replace(/\)/g, "\uE101")
+                        : url.replace(/\(/g, "%28").replace(/\)/g, "%29");
+                }
+                result += text.slice(cursor, found.index) + "[" + linkText + "](" + protectedUrl + ")";
+
+                cursor = endIndex + 1;
+                searchRe.lastIndex = cursor;
             }
-        );
+            result += text.slice(cursor);
+            return result;
+        })(markdown);
 
         // 2.5) 处理 tooltip 尺寸语法 [text](tooltip:...)<width,height>
         //      marked.js 标准不解析 ) 之后的 <> 作为 title，需提前转为 "title" 格式
@@ -15900,14 +15943,20 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 }
             }
 
-            if (cleanLang === "seq" || cleanLang === "sequence" || cleanLang === "sequenceDiagram")
+            // ★ 图表语法必须尊重开关：关闭 sequenceDiagram/flowChart 时应回退为普通代码块，
+            //   历史实现无条件输出 <div class="sequence-diagram">/<div class="flowchart">，
+            //   导致关闭开关后仍生成图表容器（库未加载时显示原始文本的"伪渲染"），
+            //   与 echarts 分支的 `&& settings.echarts` 判断不一致。
+            var isSequenceLang = (cleanLang === "seq" || cleanLang === "sequence" || cleanLang === "sequenceDiagram");
+            var isFlowLang     = (cleanLang === "flow" || cleanLang === "flowChart");
+            if (isSequenceLang && settings.sequenceDiagram !== false)
             {
                 return "<div class=\"sequence-diagram\">" + code + "</div>";
-            } 
-            else if ( cleanLang === "flow" || cleanLang === "flowChart")
+            }
+            else if (isFlowLang && settings.flowChart !== false)
             {
                 return "<div class=\"flowchart\">" + code + "</div>";
-            } 
+            }
             else if ( cleanLang === "math" || cleanLang === "latex" || cleanLang === "katex")
             {
                 return "<p class=\"" + xfEditor.classNames.tex + "\">" + code + "</p>";
@@ -18273,6 +18322,11 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var mdPreprocess = xfEditor.preprocessMarkdownBlocks(mdProtected, rendererOpts);
             mdPreprocess.markdown = xfEditor.normalizePlaceholderIndent(mdPreprocess.markdown);
             var html = (xfEditor.marked || marked)(mdPreprocess.markdown, markedOpts);
+            // ★ 还原 tooltip 内容中被保护的括号（U+E100/U+E101，见 preprocessLinkTarget）。
+            //   必须在 restorePlaceholders 之后：tooltip 尺寸语法占位尚未展开时还原同样安全。
+            if (html.indexOf("\uE100") >= 0 || html.indexOf("\uE101") >= 0) {
+                html = html.replace(/\uE100/g, "(").replace(/\uE101/g, ")");
+            }
             html = xfEditor.restorePlaceholders(html, mdPreprocess.placeholders);
             html = xfEditor.restoreTeXSyntax(html);
             html = xfEditor.fixSmartypantsHTML(html);
