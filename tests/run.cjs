@@ -149,7 +149,38 @@ const linkCases = [
             a11yToolbar: [...document.querySelectorAll('.xf_editor-toolbar a[role="button"], .xf_editor-toolbar button')]
                 .filter(el => !el.getAttribute('aria-label') && !el.getAttribute('title') && !el.textContent.trim()).length,
             // a11y：任务列表 checkbox 必须带 aria-label
-            a11yCheckbox: /type="checkbox"[^>]*aria-label=/.test(render('- [x] 完成'))
+            a11yCheckbox: /type="checkbox"[^>]*aria-label=/.test(render('- [x] 完成')),
+            // 多实例 ID 命名空间：3 个容器渲染相同文档，内部锚点 id 必须全局唯一且各自可解析
+            idNamespace: (function() {
+                const md = '# 相同标题\n\n正文[^1]\n\n[^1]: 注释';
+                const hosts = [];
+                for (let index = 0; index < 3; index++) {
+                    const host = document.createElement('div');
+                    host.id = 'xf-ns-' + index;
+                    document.body.appendChild(host);
+                    xf.markdownToHTML(host.id, Object.assign({}, opts, { markdown: md }));
+                    hosts.push(host);
+                }
+                const allIds = [];
+                hosts.forEach(host => {
+                    [].forEach.call(host.querySelectorAll('[id]'), element => allIds.push(element.id));
+                });
+                const unique = new Set(allIds).size === allIds.length;
+                const selfResolve = hosts.every(host => {
+                    const localIds = new Set();
+                    [].forEach.call(host.querySelectorAll('[id]'), element => localIds.add(element.id));
+                    const links = host.querySelectorAll('a[href^="#"]');
+                    for (let index = 0; index < links.length; index++) {
+                        let anchor = links[index].getAttribute('href').slice(1);
+                        if (!anchor) continue;
+                        try { anchor = decodeURIComponent(anchor); } catch (decodeErr) {}
+                        if (!localIds.has(anchor)) return false;
+                    }
+                    return true;
+                });
+                hosts.forEach(host => host.remove());
+                return unique && selfResolve;
+            })()
         };
     }, { syntaxCases, xssCases, linkCases });
 
@@ -161,6 +192,7 @@ const linkCases = [
     checks.toggles.forEach(name => failures.push('开关失效: ' + name));
     if (checks.a11yToolbar > 0) failures.push('工具栏存在 ' + checks.a11yToolbar + ' 个无可访问名称的按钮');
     if (!checks.a11yCheckbox) failures.push('任务列表 checkbox 缺少 aria-label');
+    if (!checks.idNamespace) failures.push('多实例渲染产生重复 DOM id 或锚点无法在自身容器内解析');
 
     for (const pageName of ['simple.html', 'full-preview.html', 'api-reference.html']) {
         await page.goto('http://127.0.0.1:' + port + '/examples/' + pageName, { waitUntil: 'domcontentloaded', timeout: 20000 });
@@ -170,7 +202,7 @@ const linkCases = [
     await browser.close();
     server.close();
 
-    const extraChecks = 2 + 11 + 3 + 2; // 版本+API+开关 11 + 固定项 3 + a11y 2
+    const extraChecks = 2 + 11 + 3 + 2 + 1; // 版本+API+开关 11 + 固定项 3 + a11y 2 + ID 命名空间 1
     const passed = syntaxCases.length + xssCases.length + linkCases.length + extraChecks - failures.length;
     const total = syntaxCases.length + xssCases.length + linkCases.length + extraChecks;
     console.log('xfEditor 冒烟测试：' + (passed > 0 ? passed : 0) + '/' + total + ' 通过');

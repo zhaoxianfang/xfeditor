@@ -24,6 +24,12 @@
 
 `markdownToHTML()`（静态纯预览）与编辑器 `getHTML()` 共用同一 renderer 构造与管线，渲染结果一致。
 
+**ID 命名空间**：每次构造 `rendererOptions` 都会生成唯一 `_idNamespace`（形如 `r3-`），标题锚点
+（`hN-xxx`）与脚注 / 返回链接（`xf_editor-fn-*`、`xf_editor-fnref-*`）的所有 `id` 与 `href` 都必须带该前缀，
+确保同页面多个渲染实例的 DOM id 全局唯一。TOC 复用 `markdownToC` 中的 id，因此自动一致。
+新增任何生成锚点的语法时，必须从 `options._idNamespace` 取前缀；跳转选择器使用 `[href*='xf_editor-fn-']`
+包含匹配，不能写死 `#xf_editor-fn-` 前缀。
+
 ## 同步滚动引擎
 
 - 连续型 `mdPos`（行号 + 行内高度比例）与像素双向互转，支持折行与不等高行。

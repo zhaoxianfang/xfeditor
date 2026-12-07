@@ -36,6 +36,7 @@ node --check xf_editor.min.js xf_editor.preview.min.js
 - `xfEditor.version`、`package.json`、`package-lock.json` 与构建产物版本头一致。
 - 无 NUL 字节、无脱敏工具注入的占位符残留、无旧版本号残留。
 - 语法渲染、XSS 过滤、导出自包含、多实例隔离与 `destroy()` 清理无回归。
+- 同页面多次渲染相同文档无重复 DOM id，每个实例的脚注 / TOC 锚点都能在自身容器内解析。
 - 工具栏每个按钮在默认语言包与所有内置语言包中都有 `lang.toolbar` 文案；渲染时缺键回退按钮名，保证 `aria-label` 非空。
 - 任务列表 checkbox 带 `aria-label="任务状态"`；图片带 `alt`。
 - `.ai/rules/` 不含变更记录、废弃特性与旧版兼容说明。

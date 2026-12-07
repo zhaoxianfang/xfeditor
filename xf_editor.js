@@ -8080,7 +8080,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('function initFootnotes(container){');
             s.push('  if(!container)return;');
             s.push('  // 按 href 前缀统一绑定：标准脚注、字帖脚注、返回链接与自定义渲染产物');
-            s.push('  var links=container.querySelectorAll("a[href^=\\x27#xf_editor-fn-\\x27],a[href^=\\x27#xf_editor-fnref-\\x27]");');
+            s.push('  var links=container.querySelectorAll("a[href*=\\x27xf_editor-fn-\\x27],a[href*=\\x27xf_editor-fnref-\\x27]");');
             s.push('  // 仅滚动真实溢出的祖先与窗口，避免 scrollIntoView 连带祖先跳动');
             s.push('  function scrollToTarget(target){');
             s.push('    var nodes=[],node=target.parentElement;');
@@ -13245,14 +13245,19 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         // ★ 脚注引用 ID 生成：同一脚注被多次引用时必须生成唯一 id，
         //   否则返回链接只能跳到第一次引用；首次仍保留 xf_editor-fnref-N 以兼容已有链接。
         if (!options) options = {};
+        // ★ 实例级脚注 ID 前缀：与标题锚点共用 rendererOptions._idNamespace，
+        //   避免同页面多个预览实例的 xf_editor-fn-*/xf_editor-fnref-* 产生重复 id。
+        var fnNs = (options && options._idNamespace) ? options._idNamespace : "";
         if (!options._footnoteRefCounts) options._footnoteRefCounts = {};
         if (typeof options._nextFootnoteRefId !== "function") {
             options._nextFootnoteRefId = function(footnoteIndex) {
                 var refCount = (options._footnoteRefCounts[footnoteIndex] || 0) + 1;
                 options._footnoteRefCounts[footnoteIndex] = refCount;
+                // 实时读取 options._idNamespace，避免闭包固化首次渲染的前缀。
+                var refNs = (options && options._idNamespace) ? options._idNamespace : "";
                 return refCount === 1
-                    ? "xf_editor-fnref-" + footnoteIndex
-                    : "xf_editor-fnref-" + footnoteIndex + "-" + refCount;
+                    ? refNs + "xf_editor-fnref-" + footnoteIndex
+                    : refNs + "xf_editor-fnref-" + footnoteIndex + "-" + refCount;
             };
         }
         // ★ 每次渲染生成随机 nonce，使占位符 id 不可预测。
@@ -13701,7 +13706,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         if (!cleanName || !_sharedFootnoteMap[cleanName]) return match;
                         var fn = _sharedFootnoteMap[cleanName];
                         var refId = options._nextFootnoteRefId(fn.index);
-                        return '<sup class="xf_editor-footnote-ref-wrapper"><a href="#xf_editor-fn-' + fn.index + '" id="' + refId + '">[' + fn.index + ']</a></sup>';
+                        return '<sup class="xf_editor-footnote-ref-wrapper"><a href="#' + fnNs + 'xf_editor-fn-' + fn.index + '" id="' + refId + '">[' + fn.index + ']</a></sup>';
                     });
                 }
             } catch(e) {
@@ -14267,7 +14272,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                             var fnId = parseInt(fn, 10) || 0;
                             if (fnId > 0) {
                                 var fnRefId = options._nextFootnoteRefId(fnId);
-                                groupCellHtml += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' + fnId + '" id="' + fnRefId + '">[' + fnId + ']</a></sup>';
+                                groupCellHtml += '<sup class="xf_editor-copybook-footnote"><a href="#' + fnNs + 'xf_editor-fn-' + fnId + '" id="' + fnRefId + '">[' + fnId + ']</a></sup>';
                             }
                         }
                         groupCellHtml += '</div>';
@@ -14719,7 +14724,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                             var footnoteIndex = _copybookFootnoteMap[gridUnit.fn];
                             if (footnoteIndex > 0) {
                                 var sheetRefId = options._nextFootnoteRefId(footnoteIndex);
-                                html += '<sup class="xf_editor-copybook-footnote"><a href="#xf_editor-fn-' +
+                                html += '<sup class="xf_editor-copybook-footnote"><a href="#' + fnNs + 'xf_editor-fn-' +
                                     footnoteIndex + '" id="' + sheetRefId + '">[' +
                                     footnoteIndex + ']</a></sup>';
                             }
@@ -15168,14 +15173,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 }
                 fnContent = fnContent.replace(/\n/g, '<br>');
                 
-                footnoteHtml += '<li class="xf_editor-footnote-item" id="xf_editor-fn-' + fn.index + '" value="' + fn.index + '">';
+                footnoteHtml += '<li class="xf_editor-footnote-item" id="' + fnNs + 'xf_editor-fn-' + fn.index + '" value="' + fn.index + '">';
                 footnoteHtml += '<span class="xf_editor-footnote-content">' + fnContent + '</span>';
                 // 每个引用生成独立返回链接，重复引用时不再全部跳到第一次引用。
                 var backrefCount = (options._footnoteRefCounts && options._footnoteRefCounts[fn.index]) || 1;
                 for (var bri = 1; bri <= backrefCount; bri++) {
                     var backrefId = bri === 1
-                        ? "xf_editor-fnref-" + fn.index
-                        : "xf_editor-fnref-" + fn.index + "-" + bri;
+                        ? fnNs + "xf_editor-fnref-" + fn.index
+                        : fnNs + "xf_editor-fnref-" + fn.index + "-" + bri;
                     footnoteHtml += ' <a href="#' + backrefId + '" class="xf_editor-footnote-backref" title="返回引用位置">&#8617;</a>';
                 }
                 footnoteHtml += '</li>';
@@ -15812,10 +15817,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 .toLowerCase();
             if (!slug) slug = "section";
             var rawPrefix = String(this.options.headerPrefix || "");
-            var anchorId  = "h" + level + "-" + rawPrefix + slug;
+            // ★ 实例级命名空间：同页面多个预览实例渲染相同标题时 id 不再冲突。
+            //   TOC 链接直接复用 markdownToC 中的 id，因此自动带上相同前缀。
+            var idNs      = (options && options._idNamespace) ? options._idNamespace : "";
+            var anchorId  = idNs + "h" + level + "-" + rawPrefix + slug;
             var dupCount  = 2;
             while (usedHeadingIds[anchorId]) {
-                anchorId = "h" + level + "-" + rawPrefix + slug + "-" + (dupCount++);
+                anchorId = idNs + "h" + level + "-" + rawPrefix + slug + "-" + (dupCount++);
             }
             usedHeadingIds[anchorId] = true;
 
@@ -16274,7 +16282,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
         // ★ 按 href 前缀匹配而非固定 class：覆盖标准脚注、字帖脚注、返回链接
         //   以及自定义渲染产物，任何渲染管线改写 class 都不会让跳转失效。
-        var selector = "a[href^='#xf_editor-fn-'], a[href^='#xf_editor-fnref-']";
+        var selector = "a[href*='xf_editor-fn-'], a[href*='xf_editor-fnref-']";
 
         container.off("click.xf_editor-md-footnote").on("click.xf_editor-md-footnote", selector, function(event) {
             var href = String(dom(this).attr("href") || "");
@@ -18213,8 +18221,12 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
      * 统一构建 rendererOptions 静态版本（供 markdownToHTML 等静态方法使用）
      * @private
      */
+    // ★ 渲染实例 ID 命名空间序号：当调用方未显式指定 _idNamespace 时兜底生成，
+    //   保证同页面多次渲染的标题锚点(xN-xxx)与脚注(xf_editor-fn-*) id 全局唯一。
+    var _idNamespaceSeq = 0;
     xfEditor._buildRendererOptionsStatic = function(settings, overrides) {
         return Object.assign({
+            _idNamespace  : "r" + (++_idNamespaceSeq).toString(36) + "-",
             toc           : false, tocm : false, tocStartLevel : 1,
             taskList      : settings.taskList, tex : settings.tex,
             pageBreak     : settings.pageBreak, atLink : settings.atLink,
