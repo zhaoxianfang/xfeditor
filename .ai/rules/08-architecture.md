@@ -1,4 +1,4 @@
-# 架构、渲染管线与性能（2.1.2）
+# 架构、渲染管线与性能（2.1.3）
 
 ## 模块分层
 
@@ -70,11 +70,11 @@ npm test              # 浏览器冒烟：18 语法 + 12 XSS + 12 链接 + API/a
 - `build-inline-flowchart.js` 用 uglify-js 压缩源码，`mangle: false`，并把 `lib/flowchart.bundle.min.js` 原样前置；不能直接用 uglify 压缩源码代替，否则丢失内联库。
 - `build-preview.js` 的版本头取自 `package.json`，不再重复打包 raphael / underscore。
 - 若 CSS 修改涉及既有规则（而非仅追加），必须整份重新生成 `.min.css`，不能沿用旧压缩块。
-- gulp 3 在 Node 22 下不可用，不要依赖 `Gulpfile.js`。
+- 构建完全基于 npm scripts（sass / cleancss / uglify-js）；历史 gulp 任务与一次性 bundle 生成脚本已移除，不要重建或依赖。
 
 ## 测试资产
 
 - `tests/run.cjs`：`npm test` 入口，起本地静态服务 + Playwright（自动探测系统 Chrome）。
 - `tests/test-runner.html` + `tests/micro-dom-api.test.js`：micro-DOM API 测试页，供人工在浏览器打开。
-- `tests/*_browser_test.mjs`：特定功能的 E2E 脚本（表格公式、链接渲染等）。
+- 一次性验证脚本（`.mjs` / `/tmp/*.cjs`）用后即删，不进入版本库；全部回归能力集中在 `run.cjs`。
 - `examples/*.html`：68 个功能示例页，改造渲染逻辑后应做全量浏览器冒烟。

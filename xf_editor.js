@@ -1630,7 +1630,11 @@
     };
     
     xfEditor.title        = "xfEditor";
-    xfEditor.version      = "2.1.2";          // ★ 全系统唯一版本号来源（展示时统一前缀 v）
+    xfEditor.version      = "2.1.3";          // ★ 全系统唯一版本号来源（展示时统一前缀 v）
+    // ★ 危险 URL 协议单一来源：XSS 过滤与 Markdown 链接渲染共用同一份黑名单，避免两处规则漂移。
+    //   data: 策略在两处不同（HTML 过滤放行安全位图 / 链接渲染一律拦截），由调用方单独处理。
+    xfEditor._dangerousUrlSchemes = ['javascript', 'vbscript', 'mocha', 'livescript', 'jar', 'blob', 'file', 'about', 'chrome', 'chrome-extension', 'edge', 'resource', 'filesystem'];
+    xfEditor._dangerousUrlSchemeRe = new RegExp("^\\s*(?:" + xfEditor._dangerousUrlSchemes.join("|") + ")\\s*:", "i");
     xfEditor._instanceSeq = 0;                 // 实例序号，供 _uid 使用（多实例事件隔离）
     // 存活实例注册表：销毁实例时据此判断能否安全清理旧版无实例后缀的全局事件命名空间。
     // 只要页面上还有其他实例，就不能移除那些旧命名空间，否则会误伤仍在工作的实例。
@@ -13102,8 +13106,16 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         markdown = markdown.replace(
             /(^|[^!])\[([^\]]*?)\]\(([^)\n]*?)\)\{target=([^}\n]+)\}/gi,
             function(match, before, text, url, target) {
+                // ★ target 指令白名单：只允许渲染器识别的四个关键字。
+                //   若不过滤，{target=_blank" onmouseover="alert(1)} 会拼出畸形
+                //   title / target 属性，破坏输出 HTML 结构。非法值静默忽略指令，
+                //   保留普通链接，既不影响正文也不注入任何属性。
+                var cleanTarget = target.trim();
+                if (!/^_(?:blank|self|parent|top)$/i.test(cleanTarget)) {
+                    return before + "[" + text + "](" + url.trim() + ")";
+                }
                 // 将 target 放入 title 位置（标准 Markdown 语法）
-                return before + "[" + text + "](" + url.trim() + " \"target=" + target.trim() + "\")";
+                return before + "[" + text + "](" + url.trim() + " \"target=" + cleanTarget.toLowerCase() + "\")";
             }
         );
         
@@ -15630,7 +15642,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
             // 安全检查：防止 javascript: 和 data: 等危险协议注入（必须在实体解码之后判断）。
             // ★ 与 filterHTMLTags 的危险协议黑名单保持一致；自定义 scheme（yoc:// 等）放行。
-            if (href && /^\s*(?:javascript|data|vbscript|jar|mocha|livescript|blob|file|about|chrome|chrome-extension|edge|resource|filesystem)\s*:/i.test(href.trim())) {
+            if (href && (/^\s*data\s*:/i.test(String(href).trim()) || xfEditor._dangerousUrlSchemeRe.test(String(href).trim()))) {
                 return xfEditor.escapeHtml(text || href);
             }
             
@@ -16762,7 +16774,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // ★ 协议安全策略：危险协议黑名单 + 符合 RFC 3986 的自定义 scheme 放行。
             //   APP deeplink（yoc://、weixin:// 等）仅唤起外部应用、不执行页面脚本，
             //   必须放行；只拦截已知可执行脚本 / 访问本地或浏览器内部资源的协议。
-            dangerousSchemes: ['javascript', 'vbscript', 'mocha', 'livescript', 'jar', 'blob', 'file', 'about', 'chrome', 'chrome-extension', 'edge', 'resource', 'filesystem'],
+            // ★ 与链接渲染器共用同一份协议黑名单（单一来源，避免新增协议时漏改一处）。
+            dangerousSchemes: xfEditor._dangerousUrlSchemes,
             dangerousAttributes: ['onerror', 'onload', 'onclick', 'onmouseover', 'onmouseout', 'onfocus', 'onblur', 'onchange', 'onsubmit', 'onkeydown', 'onkeyup', 'onkeypress', 'ondblclick', 'onmousedown', 'onmouseup', 'onmousemove', 'onmouseenter', 'onmouseleave', 'ontouchstart', 'ontouchend', 'ontouchmove', 'onscroll', 'onresize', 'onselect', 'onreset', 'onformchange', 'onforminput', 'ondrag', 'ondragend', 'ondragenter', 'ondragleave', 'ondragover', 'ondragstart', 'ondrop', 'onabort', 'oncanplay', 'oncanplaythrough', 'oncontextmenu', 'oncuechange', 'ondurationchange', 'onemptied', 'onended', 'oninput', 'oninvalid', 'onpause', 'onplay', 'onplaying', 'onprogress', 'onratechange', 'onreadystatechange', 'onseeked', 'onseeking', 'onstalled', 'onsuspend', 'ontimeupdate', 'onvolumechange', 'onwaiting', 'onwheel', 'oncopy', 'oncut', 'onpaste', 'onanimationend', 'onanimationiteration', 'onanimationstart', 'ontransitionend', 'srcdoc', 'formaction',
             // ★ 加固：新增 XSS 向量属性 —— formaction 可劫持表单提交目标；
             // srcset/poster/background/xlink:href 可承载 javascript:/data:text-html 载荷绕过既有过滤。

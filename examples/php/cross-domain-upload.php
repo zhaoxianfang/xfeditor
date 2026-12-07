@@ -42,7 +42,7 @@
  * | temp      | 时间戳                       | 防止浏览器缓存        |
  *
  * @package   xfEditor
- * @version   2.1.2
+ * @version   2.1.3
  */
 
 declare(strict_types=1);

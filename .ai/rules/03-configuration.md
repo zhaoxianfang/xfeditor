@@ -1,4 +1,4 @@
-# 配置选项（2.1.2）
+# 配置选项（2.1.3）
 
 初始化方式：`xfEditor("容器ID", { ...配置 })`。默认值来自 `xfEditor.defaults`，以 `xf_editor.js` 源码为准。
 

@@ -6,7 +6,7 @@ xfEditor 是面向教育、教学、网页演示、数据呈现与内容排版�
 
 - 仓库：https://github.com/zhaoxianfang/xfeditor
 - 许可：MIT
-- 当前版本：`2.1.2`（`xfEditor.version`、`package.json`、`package-lock.json`、插件与语言包注释、构建产物头统一）
+- 当前版本：`2.1.3`（`xfEditor.version`、`package.json`、`package-lock.json`、插件与语言包注释、构建产物头统一）
 
 ## 顶层文件地图
 
@@ -25,7 +25,7 @@ xfEditor 是面向教育、教学、网页演示、数据呈现与内容排版�
 | `docs/` | 补充 API 参考（micro-DOM） |
 | `build-inline-flowchart.js` | 生成 `xf_editor.min.js` |
 | `build-preview.js` | 生成 `xf_editor.preview.min.js` |
-| `Gulpfile.js` | 历史 gulp 任务，Node 22 下不可用于构建，以 npm scripts 为准 |
+| `build-katex-fonts.js` | KaTeX 字体 Base64 内嵌辅助脚本（产物已内联于源码） |
 
 ## 产物依赖关系（重要）
 

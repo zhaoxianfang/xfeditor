@@ -117,7 +117,7 @@ const linkCases = [
 
     const checks = await page.evaluate(async ({ syntaxCases, xssCases, linkCases }) => {
         const xf = window.xfEditor;
-        const expectedVersion = '2.1.2';
+        const expectedVersion = '2.1.3';
         const opts = { toc: true, taskList: true, tex: true, tabs: true, columns: true, grid: true,
             pageBlock: true, pinyin: true, copybook: true, htmlDecode: true, autoLoadKaTeX: false };
         let seq = 0;
@@ -131,6 +131,21 @@ const linkCases = [
         }
         return {
             version: xf.version === expectedVersion,
+            // 本轮加固：target 指令必须拒绝非法值，不得拼出畸形 title/target 属性
+            targetWhitelist: (() => {
+                const probe = document.createElement('div');
+                probe.innerHTML = render('[X](https://a.com){target=_blank" onmouseover="alert(1)}');
+                const anchor = probe.querySelector('a');
+                return !!anchor && anchor.getAttribute('href') === 'https://a.com'
+                    && !anchor.hasAttribute('onmouseover')
+                    && !/target\s*=/.test(anchor.getAttribute('title') || '');
+            })(),
+            // 本轮加固：协议黑名单必须来自单一来源，且不影响自定义 scheme
+            schemeSingleSource: Array.isArray(xf._dangerousUrlSchemes)
+                && xf._dangerousUrlSchemes.indexOf('javascript') >= 0
+                && xf._dangerousUrlSchemeRe instanceof RegExp
+                && xf._dangerousUrlSchemeRe.test('javascript:alert(1)')
+                && !xf._dangerousUrlSchemeRe.test('yoc://hello'),
             api: ['markdownToHTML', 'filterHTMLTags', 'escapeHtml', 'escapeMarkdownText', 'safeFileName',
                 'dateFormat', 'bindTocNavigation', 'registerLang', 'loadScript', 'loadCSS']
                 .filter(name => typeof xf[name] !== 'function'),
@@ -233,7 +248,9 @@ const linkCases = [
         };
     }, { syntaxCases, xssCases, linkCases });
 
-    if (!checks.version) failures.push('版本号与 package.json 不一致（期望 2.1.2）');
+    if (!checks.version) failures.push('版本号与 package.json 不一致（期望 2.1.3）');
+    if (!checks.targetWhitelist) failures.push('target 指令非法值未过滤，产生畸形属性');
+    if (!checks.schemeSingleSource) failures.push('危险协议黑名单单一来源缺失或不一致');
     checks.api.forEach(name => failures.push('缺失 API: ' + name));
     checks.syntax.forEach(name => failures.push('语法渲染失败: ' + name));
     checks.xss.forEach(name => failures.push('XSS 过滤失败: ' + name));
@@ -253,7 +270,7 @@ const linkCases = [
     await browser.close();
     server.close();
 
-    const extraChecks = 2 + 11 + 3 + 3 + 1 + 1; // 版本+API+开关 11 + 固定项 3 + a11y 3 + ID 命名空间 1 + 多实例事件隔离 1
+    const extraChecks = 2 + 11 + 3 + 3 + 1 + 1 + 2; // 版本+API+开关 11 + 固定项 3 + a11y 3 + ID 命名空间 1 + 多实例事件隔离 1 + 本轮安全加固 2
     const passed = syntaxCases.length + xssCases.length + linkCases.length + extraChecks - failures.length;
     const total = syntaxCases.length + xssCases.length + linkCases.length + extraChecks;
     console.log('xfEditor 冒烟测试：' + (passed > 0 ? passed : 0) + '/' + total + ' 通过');

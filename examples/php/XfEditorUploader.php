@@ -8,7 +8,7 @@
  * 仅供演示与开发环境使用，生产环境请根据实际需求加强安全校验。
  *
  * @package   xfEditor
- * @version   2.1.2
+ * @version   2.1.3
  * @author    Pandao
  * @license   MIT
  * @link      https://github.com/zhaoxianfang/xfeditor

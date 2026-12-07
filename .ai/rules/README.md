@@ -1,6 +1,6 @@
 # xfEditor AI 工作入口
 
-本目录是 xfEditor 当前版本（2.1.2）的**唯一权威知识快照**。AI 编辑器在修改本仓库任何代码前，必须先进入 `.ai/rules/` 并读完本文件，再按主题按需读取下列文档。
+本目录是 xfEditor 当前版本（2.1.3）的**唯一权威知识快照**。AI 编辑器在修改本仓库任何代码前，必须先进入 `.ai/rules/` 并读完本文件，再按主题按需读取下列文档。
 
 ## 阅读顺序
 
@@ -27,7 +27,7 @@
 
 - 定位：基于 CodeMirror + marked 的可嵌入 Markdown 编辑器，零外部 DOM 库依赖（内置 micro-DOM），完全离线可用。
 - 核心产物：`xf_editor.js` / `xf_editor.min.js`（编辑器）、`xf_editor.preview.min.js`（纯预览包）。
-- 全局入口：`window.xfEditor`；DOM 工具唯一入口 `xfEditor.dom`；版本号 `xfEditor.version === "2.1.2"`。
+- 全局入口：`window.xfEditor`；DOM 工具唯一入口 `xfEditor.dom`；版本号 `xfEditor.version === "2.1.3"`。
 - 初始化：`xfEditor("容器ID", { ...配置 })`，返回实例。
 - 纯预览渲染：`xfEditor.markdownToHTML("容器ID", { markdown, ...配置 })`。
 - 导出：实例方法 `getHTML()` / `getPreviewedHTML(options)` / `exportFile(name, format)`。

@@ -3,7 +3,7 @@
  * 
  * @file        zh-tw.js
  * @description 繁體中文 (Traditional Chinese) 語言包
- * @version     2.1.2
+ * @version     2.1.3
  * @license     MIT License
  * @updateTime  2026-06-04
  */

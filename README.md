@@ -4,13 +4,20 @@
 
 </p>
 
-# xfEditor 编辑器 v2.1.2
+# xfEditor 编辑器 v2.1.3
 
 > **xfEditor 是一款更适合教育、教学、网页演示、数据呈现、内容排版的现代化 Markdown 开源在线编辑器。** 基于 [pandao/editor.md](https://github.com/pandao/editor.md) 深度改进，在原有基础上进行了系统性优化、Bug 修复和新功能拓展。
 
 **xfEditor** 是一款开源可嵌入的 Markdown 在线编辑器组件，基于 CodeMirror 和 marked 构建，**零外部 DOM 库依赖**（内置轻量 micro-DOM）。**完全离线可用**，不依赖任何外部 CDN 资源。
 
 ## 版本变更记录
+
+### v2.1.3
+- **🔒 安全与链接加固**：危险 URL 协议改为单一黑名单来源（XSS 过滤与 Markdown 链接渲染共用同一份常量，避免规则漂移）；`[文本](url){target=...}` 指令增加白名单校验，杜绝畸形属性拼装。
+- **🧹 工程清理**：移除历史 gulp 构建任务、一次性 bundle 生成脚本、全部临时验证脚本（`.mjs` / `/tmp/*.cjs`）、陈旧构建备份及 10 个无引用 devDependencies；回归入口统一为 `tests/run.cjs`。
+- **🧩 多实例与图表隔离**：全局事件按实例 UID 精确解绑；流程图/时序图固定 SVG id 自动加唯一前缀；重复 DOM id 与缺失可访问名归零。
+- **⚡ 资源与渲染**：`loadCSS()` / `loadScript()` 失败按类型短路，避免重复 404；尖括号 URL 的空白与引号统一百分号编码；图表开关关闭时正确回退普通代码块。
+- **📚 文档同步**：`.ai/rules`、示例、API 文档与构建产物全部统一至 2.1.3。
 
 ### v2.1.2
 - **🔖 版本统一**：`xfEditor.version`、`package.json`、`package-lock.json`、源码、插件 `@version`、语言包、PHP 示例、构建产物头与全部示例文档统一为 `2.1.2`。
@@ -244,7 +251,7 @@ xfEditor.dom(function(){
 
 **直接下载**：将 `css/` `xf_editor.min.js` `lib/` `fonts/` `images/` `languages/` `plugins/` 部署到 Web 服务器。
 
-**构建产物**：v2.1.2 仅提供浏览器全局脚本（`xf_editor.js`、`xf_editor.min.js`、`xf_editor.preview.min.js`）。插件与语言包通过 `window.xfEditor` 注册，无需模块加载器。
+**构建产物**：v2.1.3 仅提供浏览器全局脚本（`xf_editor.js`、`xf_editor.min.js`、`xf_editor.preview.min.js`）。插件与语言包通过 `window.xfEditor` 注册，无需模块加载器。
 
 **npm**：`npm install xf_editor`
 
@@ -541,7 +548,7 @@ xfEditor.markdownToHTML("preview-container", {
 | `xfEditor.marked` | marked 解析器实例 |
 | `xfEditor.defaults` | 全局默认配置对象 |
 | `xfEditor.toolbarModes` | 工具栏预设模式 |
-| `xfEditor.version` | 版本号字符串（`"2.1.2"`） |
+| `xfEditor.version` | 版本号字符串（`"2.1.3"`） |
 | `xfEditor.safeFileName(name)` | 文件名安全化（去 Markdown 残留与非法字符） |
 | `xfEditor.firstHeading(markdown)` | 提取首个标题文本 |
 | `xfEditor.base64Encode(str)` / `xfEditor.base64Decode(str)` | Base64 编解码（UTF-8 安全） |
@@ -1148,7 +1155,7 @@ var factory = function (exports) {
 ---
 
 **最后更新**: 2026-12-07
-**版本**: v2.1.2
+**版本**: v2.1.3
 
 ---
 

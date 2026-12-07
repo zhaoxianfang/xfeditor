@@ -1,4 +1,4 @@
-# API（2.1.2）
+# API（2.1.3）
 
 ## 静态入口
 
@@ -13,7 +13,7 @@ xfEditor.markdownToHTML("preview", { markdown: "# 标题" }); // 纯预览渲染
 
 | 成员 | 说明 |
 |------|------|
-| `xfEditor.version` | `"2.1.2"` |
+| `xfEditor.version` | `"2.1.3"` |
 | `xfEditor.dom` | 内置 micro-DOM 唯一入口，无别名 |
 | `xfEditor.defaults` | 全局默认配置对象 |
 | `xfEditor.marked` / `xfEditor.CodeMirror` / `xfEditor.katex` | 第三方解析器实例 |

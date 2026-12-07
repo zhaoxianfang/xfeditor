@@ -1,6 +1,6 @@
-# xfEditor 使用指南 v2.1.2
+# xfEditor 使用指南 v2.1.3
 
-> xfEditor v2.1.2 完整使用手册
+> xfEditor v2.1.3 完整使用手册
 
 ---
 
@@ -73,7 +73,7 @@ xfEditor.markdownToHTML("preview-container", {
 
 > 内置 micro-DOM，无需外部库：编辑器已内置零依赖 micro-DOM。
 
-**构建产物**：v2.1.2 仅提供浏览器全局脚本（`xf_editor.js`、`xf_editor.min.js`、`xf_editor.preview.min.js`）。插件与语言包通过 `window.xfEditor` 注册，无需模块加载器。
+**构建产物**：v2.1.3 仅提供浏览器全局脚本（`xf_editor.js`、`xf_editor.min.js`、`xf_editor.preview.min.js`）。插件与语言包通过 `window.xfEditor` 注册，无需模块加载器。
 
 ---
 
@@ -1224,7 +1224,7 @@ var editor = xfEditor("editor-container", {
 
 ---
 
-## 🧭 目录（TOC）导航行为（v2.1.2）
+## 🧭 目录（TOC）导航行为（v2.1.3）
 
 - 标题生成稳定且唯一的锚点 ID：中文保留原字符（如 `h1-第一章-概述`），英文转小写，空白与标点收敛为连字符；同名标题自动追加 `-2`、`-3` 后缀。
 - TOC 链接直接指向标题真实 ID，并携带 `data-anchor`；点击目录时由 `xfEditor.bindTocNavigation()` 显式定位目标，滚动到预览区可视范围。
@@ -1235,11 +1235,11 @@ var editor = xfEditor("editor-container", {
 - **滚动定位策略（纯预览 / 导出页）**：调用 `target.scrollIntoView({behavior:"smooth", block:"start"})`，自动滚动页面与所有可滚动祖先；保留 12px 顶部间距并短暂高亮目标标题。
 - **异步渲染二次校准**：含 KaTeX 公式、ECharts 图表等异步内容时，目标标题可能在滚动期间继续下移；滚动停止后自动重新计算落点一次，保证最终定位到目标章节顶部。
 
-**安全说明（v2.1.2）**：XSS 过滤不再对 `<pre>/<code>` 做占位豁免；`javascript&colon;` 等实体编码协议、`/onerror` 属性分隔符均被拦截；tooltip iframe 仅允许 http(s) 且带 sandbox。
+**安全说明（v2.1.3）**：XSS 过滤不再对 `<pre>/<code>` 做占位豁免；`javascript&colon;` 等实体编码协议、`/onerror` 属性分隔符均被拦截；tooltip iframe 仅允许 http(s) 且带 sandbox。
 
 ---
 
-## 🔗 超链接生成与跳转行为（v2.1.2 修复）
+## 🔗 超链接生成与跳转行为（v2.1.3 修复）
 
 - **查询参数不再双重编码**：`[文本](https://example.com/path?a=1&b=2)` 渲染为 `href="...?a=1&amp;b=2"`，浏览器读取到的地址是 `?a=1&b=2`。旧实现会把 `&` 二次编码为 `&amp;amp;`，导致服务端收到的参数名被污染（如 `amp;b`），表现为「链接地址错误 / 带参数的链接无法跳转」。
 - **页内锚点当前窗口跳转**：`[跳转到章节](#h2-章节)` 自动使用 `target="_self"`，不再默认 `_blank` 打开新标签页；iframe / 预览面板中点击可正确定位到本页章节。需要新窗口时仍可显式写 `{target=_blank}`。
@@ -1276,4 +1276,4 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 ---
 
 **最后更新**: 2026-12-06
-**版本**: v2.1.2
+**版本**: v2.1.3

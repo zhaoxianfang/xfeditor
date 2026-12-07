@@ -1,4 +1,4 @@
-# 安全规范（2.1.2）
+# 安全规范（2.1.3）
 
 ## XSS 过滤链路
 
@@ -11,6 +11,7 @@
   - 危险协议：`javascript`、`vbscript`、`mocha`、`livescript`、`jar`、`blob`、`file`、`about`、`chrome`、`chrome-extension`、`edge`、`resource`、`filesystem`，以及 `data:text/html`、`data:image/svg`；命中即替换为 `javascript:void(0);`。
   - 安全位图 `data:image/(png|jpeg|gif|webp|avif|bmp)` 放行。
   - 其余符合 RFC 3986 的自定义协议（`yoc://`、`weixin://`、`sms:`、`geo:` 等 APP deeplink）放行——浏览器仅唤起外部应用、不执行页面脚本；业务跳转不得被误杀。
+  - **协议黑名单单一来源**：`xfEditor._dangerousUrlSchemes` 与 `xfEditor._dangerousUrlSchemeRe` 是唯一定义，XSS 过滤与 Markdown 链接渲染共用；新增危险协议只改此处，不得在渲染器里另写正则。`data:` 策略差异（HTML 过滤放行安全位图 / 链接渲染一律拦截）由调用方单独处理。
 - 危险属性额外移除：`srcdoc`、`formaction`、`srcset`、`poster`、`background`、`xlink:href`、`autofocus`、`is`。
 - `style` 属性过滤 `expression()`、`behavior:`、`-ms-behavior:`、`binding:`、`url(javascript:...)`、`@import` 等 CSS 载荷。
 - 实体解码使用浏览器 DOM 解析器，含 `&#xNN;`、`&#NN;`、`&colon;`、`&Tab;`、`&NewLine;` 等；解码后删除控制字符再判断，避免 `javascr&#x09;ipt:` 绕过。

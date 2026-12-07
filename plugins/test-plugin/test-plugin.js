@@ -7,7 +7,7 @@
  *
  * @file        test-plugin.js
  * @author      zhaoxianfang
- * @version     2.1.2
+ * @version     2.1.3
  * {@link       https://github.com/zhaoxianfang/xfeditor}
  * @license     MIT
  */

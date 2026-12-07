@@ -3,7 +3,7 @@
  *
  * @file        help-dialog.js
  * @author zhaoxianfang
- * @version     2.1.2
+ * @version     2.1.3
  * @updateTime  2015-03-08
  * {@link       https://github.com/zhaoxianfang/xfeditor}
  * @license     MIT
