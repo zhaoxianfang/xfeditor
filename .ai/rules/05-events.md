@@ -18,9 +18,20 @@ editor.off("onchange");
 
 **全局事件隔离约定**：绑定到 `window` / `document` 的常驻事件，命名空间必须带实例后缀
 （`".xf_editor-xxx_" + this._uid`），绑定前先按同名命名空间 `off`，`destroy()` 时按同一后缀精确解绑。
-涉及吸顶滚动（`scroll.xf_editor-autofixed_<uid>`）、功能键（`keydown.xf_editor-fkeys_<uid>`）、
-图片缩放（`mousemove/mouseup.xf_editor-img_<uid>`）。否则销毁任一实例会连带解绑其他实例的监听，
-或重复调用 `setToolbar()` 导致同一实例累积多个处理器。
+否则销毁任一实例会连带解绑其他实例的监听，或重复调用 `setToolbar()` 导致同一实例累积多个处理器。
+
+当前已实例化的命名空间：吸顶滚动 `scroll.xf_editor-autofixed_<uid>`、功能键 `keydown.xf_editor-fkeys_<uid>`、
+图片缩放 `mousemove/mouseup.xf_editor-img_<uid>`、窗口尺寸 `resize.xf_editor-resize_<uid>`、
+页面加载 `load.xf_editor-pageload_<uid>`、预览/全屏 ESC `keyup.xf_editor-preview_<uid>` / `keyup.xf_editor-fs_<uid>`、
+草稿对话框 `keydown.xfEditorDraft_<uid>` / `resize.xfEditorDraft_<uid>`、颜色面板 `mousedown.xf_editor-colorpicker_<uid>`、
+工具栏下拉 `click.xf_editor-dropdown_<uid>`、关于对话框 `resize.xf_infoDialog_<uid>`、
+创建型对话框 `resize.xf_editor-dialog.<uid>.<seq>` 与拖拽 `mousemove/mouseup/blur.xf_editor-dialogdrag.<uid>.<seq>`。
+
+模块维护 `xfEditor._liveInstances` 存活注册表：`destroy()` 先注销自身，仅当页面已无其他实例时，
+才清理旧版无实例后缀的命名空间与 body 上的全局 popup；任一实例仍存活时绝不做全局清理。
+`destroy()` 不得清空 `document.onmouseup` / `onmousemove` / `onselectstart` 等宿主页面注册的原生事件属性，
+`selectstart` 使用 `selectstart.xf_editor-dialogdrag.<uid>.<seq>` 精确解绑。
+ECharts 的 resize 监听按图表 id（`resize.xf_editor-echarts.<chartId>`）精确解绑，不再全量 `off(".xf_editor-echarts")`。
 
 ## 编辑器生命周期与内容事件
 

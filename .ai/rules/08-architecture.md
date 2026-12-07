@@ -30,6 +30,16 @@
 新增任何生成锚点的语法时，必须从 `options._idNamespace` 取前缀；跳转选择器使用 `[href*='xf_editor-fn-']`
 包含匹配，不能写死 `#xf_editor-fn-` 前缀。
 
+**实例与图表 ID**：`xfEditor._instanceSeq` 生成 `_uid`，`xfEditor._liveInstances` 记录存活实例，
+实例级全局事件一律带 `_uid` 后缀；对话框额外用 `_dialogSeq` 区分同实例多个弹窗。
+`flowchart.js` / `js-sequence-diagrams` 会生成 `st`、`op1` 等固定 SVG id，
+渲染后统一调用 `dom.namespaceDiagramIds(container)` 加 `xf-svg-<seq>-` 前缀，
+并同步改写 `url(#id)` / `href="#id"` / ARIA 引用；新增图表渲染路径必须复用该后处理。
+
+**资源加载**：`loadCSS` / `loadJS` 的去重键去掉查询串与哈希，CSS/JS 等待队列与失败记录
+（`pendingQueuesCSS/JS`、`failedCSS/JS`）分别维护——`codemirror.min` 等同名资源不能共用队列。
+加载失败的资源直接短路回调，避免每次渲染重复发起 404 拖慢预览；仍需保留 `xfEditor.loadFiles.failed` 供调用方感知。
+
 ## 同步滚动引擎
 
 - 连续型 `mdPos`（行号 + 行内高度比例）与像素双向互转，支持折行与不等高行。
@@ -54,7 +64,7 @@
 npm run build:scss    # sass 编译 scss → css，再 cleancss 生成 .min.css
 npm run build:js      # node build-inline-flowchart.js → xf_editor.min.js
 node build-preview.js # 拼接 lib + 主包 → xf_editor.preview.min.js
-npm test              # 浏览器冒烟：18 语法 + 9 XSS + API + 关键示例页
+npm test              # 浏览器冒烟：18 语法 + 12 XSS + 12 链接 + API/a11y/多实例/DOM id + 关键示例页（68 项）
 ```
 
 - `build-inline-flowchart.js` 用 uglify-js 压缩源码，`mangle: false`，并把 `lib/flowchart.bundle.min.js` 原样前置；不能直接用 uglify 压缩源码代替，否则丢失内联库。
@@ -67,4 +77,4 @@ npm test              # 浏览器冒烟：18 语法 + 9 XSS + API + 关键示例
 - `tests/run.cjs`：`npm test` 入口，起本地静态服务 + Playwright（自动探测系统 Chrome）。
 - `tests/test-runner.html` + `tests/micro-dom-api.test.js`：micro-DOM API 测试页，供人工在浏览器打开。
 - `tests/*_browser_test.mjs`：特定功能的 E2E 脚本（表格公式、链接渲染等）。
-- `examples/*.html`：67 个功能示例页，改造渲染逻辑后应做全量浏览器冒烟。
+- `examples/*.html`：68 个功能示例页，改造渲染逻辑后应做全量浏览器冒烟。

@@ -36,14 +36,19 @@ node --check xf_editor.min.js xf_editor.preview.min.js
 - `xfEditor.version`、`package.json`、`package-lock.json` 与构建产物版本头一致。
 - 无 NUL 字节、无脱敏工具注入的占位符残留、无旧版本号残留。
 - 语法渲染、XSS 过滤、导出自包含、多实例隔离与 `destroy()` 清理无回归。
-- 同页面多次渲染相同文档无重复 DOM id，每个实例的脚注 / TOC 锚点都能在自身容器内解析。
+- 同页面多次渲染相同文档无重复 DOM id，每个实例的脚注 / TOC 锚点都能在自身容器内解析；
+  流程图 / 时序图渲染后必须确认 `xf-svg-<seq>-` 前缀已覆盖节点 id 与 `#id` 引用。
+- 销毁一个实例后，其余实例的预览 ESC / 全屏 ESC / 草稿对话框 / 下拉 / 颜色面板仍正常响应。
 - 工具栏每个按钮在默认语言包与所有内置语言包中都有 `lang.toolbar` 文案；渲染时缺键回退按钮名，保证 `aria-label` 非空。
 - 任务列表 checkbox 带 `aria-label="任务状态"`；图片带 `alt`。
+- `document` / `window` 上的原生事件属性（如 `onmouseup`）不被 `destroy()` 清空。
 - `.ai/rules/` 不含变更记录、废弃特性与旧版兼容说明。
 
 ## 常见陷阱
 
-- `loadScript` / `loadCSS` 的去重键已去掉查询串；新增资源加载逻辑时不要破坏这一点。
+- `loadScript` / `loadCSS` 的去重键已去掉查询串；失败记录按类型分开（`failedCSS` / `failedJS`），
+  新增资源加载逻辑时不得把同名 CSS/JS 混用同一队列或失败列表。
+- 全局事件绑定必须带 `_uid` 命名空间；`destroy()` 只解绑自身，旧命名空间仅在最后一个实例销毁时清理。
 - `markdownToHTML()` 第一个参数是容器 ID，不是 Markdown 文本。
 - `xfEditor.dateFormat(format, [date])` 参数顺序不可颠倒。
 - 语言包注册用 `xfEditor.langs` 或 `xfEditor.registerLang()`；插件执行是实例方法 `editor.executePlugin()`。

@@ -1553,6 +1553,51 @@
                 }
             });
         };
+        // ★ js-sequence-diagrams 每次 drawSVG 都会生成 st/op1/sub1 等固定 id，
+        //   同页多个时序图（或同一文档多次渲染）会产生重复 DOM id，破坏
+        //   CSS/ARIA 引用与 a11y。这里在绘制后立即为 id 及 #id 引用加唯一前缀。
+        var svgIdSeq = 0;
+        function namespaceDiagramIds(rootEl) {
+            if (!rootEl || !rootEl.querySelectorAll) return;
+            var idNodes = rootEl.querySelectorAll("[id]");
+            if (!idNodes.length) return;
+            var prefix = "xf-svg-" + (++svgIdSeq) + "-";
+            var idMap = Object.create(null);
+            for (var i = 0; i < idNodes.length; i++) {
+                var oldId = idNodes[i].getAttribute("id");
+                if (!oldId) continue;
+                var newId = prefix + oldId;
+                idNodes[i].setAttribute("id", newId);
+                idMap[oldId] = newId;
+            }
+            var keys = Object.keys(idMap);
+            if (!keys.length) return;
+            var allNodes = rootEl.querySelectorAll("*");
+            for (var j = 0; j < allNodes.length; j++) {
+                var attrs = allNodes[j].attributes;
+                var updates = [];
+                for (var k = 0; k < attrs.length; k++) {
+                    var attrName = attrs[k].name;
+                    var attrValue = attrs[k].value;
+                    if (!attrValue) continue;
+                    var nextValue = attrValue;
+                    for (var m = 0; m < keys.length; m++) {
+                        nextValue = nextValue.split("#" + keys[m]).join("#" + idMap[keys[m]]);
+                    }
+                    if (attrName === "aria-labelledby" || attrName === "aria-describedby") {
+                        var tokens = nextValue.split(/\s+/);
+                        for (var t = 0; t < tokens.length; t++) {
+                            if (idMap[tokens[t]]) tokens[t] = idMap[tokens[t]];
+                        }
+                        nextValue = tokens.join(" ");
+                    }
+                    if (nextValue !== attrValue) updates.push([attrName, nextValue]);
+                }
+                for (var u = 0; u < updates.length; u++) {
+                    allNodes[j].setAttribute(updates[u][0], updates[u][1]);
+                }
+            }
+        }
         dom.fn.sequenceDiagram = function(options) {
             return this.each(function(i, el) {
                 var D = window.Diagram;
@@ -1561,9 +1606,12 @@
                 var diagram = D.parse(selfW.text());
                 selfW.html("");
                 diagram.drawSVG(el, options || {});
+                namespaceDiagramIds(el);
             });
         };
 
+        // 暴露给图表渲染流程复用（流程图与时序图都可能生成固定 id）
+        dom.namespaceDiagramIds = namespaceDiagramIds;
         return dom;
     })(window, document);
 
@@ -1584,6 +1632,9 @@
     xfEditor.title        = "xfEditor";
     xfEditor.version      = "2.1.2";          // ★ 全系统唯一版本号来源（展示时统一前缀 v）
     xfEditor._instanceSeq = 0;                 // 实例序号，供 _uid 使用（多实例事件隔离）
+    // 存活实例注册表：销毁实例时据此判断能否安全清理旧版无实例后缀的全局事件命名空间。
+    // 只要页面上还有其他实例，就不能移除那些旧命名空间，否则会误伤仍在工作的实例。
+    xfEditor._liveInstances = Object.create(null);
     xfEditor.homePage     = "https://github.com/zhaoxianfang/xfeditor";
     /**
      * 文件名安全化
@@ -1643,6 +1694,7 @@
 
     xfEditor.classPrefix  = "xf_editor-";
     xfEditor._echartsSeq  = 0;   // echarts 图表 id 稳定计数器（避免 Math.random 每次渲染漂移）
+    xfEditor._dialogSeq   = 0;   // 对话框 resize 监听命名空间序号（避免同实例多对话框互相覆盖）
     
     /**
      * HTML 实体转义工具函数
@@ -2322,6 +2374,7 @@
             this._allAsyncLoaded = false;    // onAllAsyncLoad 是否已触发
             // 实例唯一 ID，用于事件命名空间隔离；多个编辑器共存时互不干扰。
             this._uid = "xfed" + (++xfEditor._instanceSeq).toString(36);
+            xfEditor._liveInstances[this._uid] = true;
             // 章节同步引擎实例（延迟到首次渲染时创建）
             this._chapterSync = null;
             
@@ -3402,12 +3455,12 @@
                         menu.css({ right: "", left: "", "max-height": "", top: "", bottom: "" })
                              .removeClass(classPrefix + "dropdown-menu-right")
                              .removeClass(classPrefix + "dropdown-menu-up");
-                        dom(document).off("click.xf_editor-dropdown", closeDropdown);
+                        dom(document).off("click.xf_editor-dropdown_" + _this._uid, closeDropdown);
                     }
                 };
                 
                 if (dropdown.hasClass("open")) {
-                    dom(document).on("click.xf_editor-dropdown", closeDropdown);
+                    dom(document).on("click.xf_editor-dropdown_" + _this._uid, closeDropdown);
                 }
                 
                 return false;
@@ -3605,8 +3658,9 @@
 
 			_infoDialogPosition();
 
-			// 使用命名空间避免多次调用叠加 handler
-			dom(window).off("resize.xf_infoDialog").on("resize.xf_infoDialog", _infoDialogPosition);
+			// ★ 多实例隔离：命名空间带实例 _uid，避免关闭一个实例的对话框时解绑其他实例。
+			var _infoDialogNs = "resize.xf_infoDialog_" + this._uid;
+			dom(window).off(_infoDialogNs).on(_infoDialogNs, _infoDialogPosition);
             
             return this;
         },
@@ -3659,7 +3713,8 @@
             this.mask.hide();
             this.lockScreen(false);
             // ★ 加固：关闭关于对话框时解绑其 window resize 监听，避免泄漏（反复打开累计）
-            dom(window).off("resize.xf_infoDialog");
+            // ★ 多实例隔离：仅解绑本实例的命名空间，不影响其他实例的对话框定位。
+            dom(window).off("resize.xf_infoDialog_" + this._uid);
 
             return this;
         },
@@ -4307,9 +4362,11 @@
             if (document.readyState === "complete") {
                 settings.onPageAllLoad.call(_this);
             } else {
-                dom(window).on("load.xf_editor-pageload", function() {
-                    settings.onPageAllLoad.call(_this);
-                });
+                // ★ 多实例隔离：命名空间带实例 _uid，避免销毁一个实例时误伤其他实例的回调。
+                dom(window).off("load.xf_editor-pageload_" + _this._uid)
+                    .on("load.xf_editor-pageload_" + _this._uid, function() {
+                        settings.onPageAllLoad.call(_this);
+                    });
             }
             
             this.state.loaded = true;
@@ -6642,10 +6699,11 @@
                     dialog.remove();
                     mask.remove();
                 }
-                dom(document).off("keydown.xfEditorDraft");
-                dom(window).off("resize.xfEditorDraft");
+                dom(document).off("keydown.xfEditorDraft_" + _this._uid);
+                dom(window).off("resize.xfEditorDraft_" + _this._uid);
                 // ★ 加固：关闭对话框时解绑 window resize 居中监听，避免反复打开对话框累计泄漏
-                dom(window).off("resize.xf_editor-dialog");
+                // ★ 多实例隔离：仅解绑本实例的命名空间，不影响其他实例的对话框。
+                dom(window).off(".xf_editor-dialog." + _this._uid);
             };
 
             dialog.find(".xf_editor-dialog-close, .xf_editor-draft-cancel").on("click", function() {
@@ -6693,14 +6751,16 @@
                 closeDialog(true);
             });
 
-            dom(document).on("keydown.xfEditorDraft", function(e) {
-                if (e.keyCode === 27) {
-                    closeDialog(true);
-                }
-            });
+            dom(document).off("keydown.xfEditorDraft_" + _this._uid)
+                .on("keydown.xfEditorDraft_" + _this._uid, function(e) {
+                    if (e.keyCode === 27) {
+                        closeDialog(true);
+                    }
+                });
 
             // 窗口大小改变时重新居中
-            dom(window).on("resize.xfEditorDraft", function() {
+            dom(window).off("resize.xfEditorDraft_" + _this._uid)
+                .on("resize.xfEditorDraft_" + _this._uid, function() {
                 var newWindowWidth = dom(window).width();
                 var newWindowHeight = dom(window).height();
                 var newLeft = Math.max(20, (newWindowWidth - dialogWidth) / 2);
@@ -8826,12 +8886,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     settings.onpreviewing.call(this);
                 }
 
-                // 使用命名空间绑定 ESC 事件（Shift+ESC 退出预览模式）
-                dom(document).on("keyup.xf_editor-preview", function(event) {
-                    if (event.shiftKey && event.keyCode === 27) {
-                        _this.previewed();
-                    }
-                });
+                // ★ 多实例隔离：命名空间带实例 _uid，Shift+ESC 只退出本实例的预览模式。
+                dom(document).off("keyup.xf_editor-preview_" + _this._uid)
+                    .on("keyup.xf_editor-preview_" + _this._uid, function(event) {
+                        if (event.shiftKey && event.keyCode === 27) {
+                            _this.previewed();
+                        }
+                    });
             } 
             else 
             {
@@ -8857,8 +8918,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
             this.state.preview   = false;
 
-            // 移除 ESC 键监听（使用命名空间精确解绑）
-            dom(document).off("keyup.xf_editor-preview");
+            // 移除本实例的 ESC 键监听（不影响其他实例的预览模式）
+            dom(document).off("keyup.xf_editor-preview_" + this._uid);
             
             this.codeMirror.show();
             
@@ -8935,16 +8996,17 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     
                 settings.onfullscreen.call(this);
 
-                // 使用命名空间绑定 ESC 事件，便于精确解绑
-                dom(document).on("keyup.xf_editor-fs", function(event) {
-                    if (!event.shiftKey && event.keyCode === 27) 
-                    {
-                        if (_this.state.fullscreen)
+                // ★ 多实例隔离：命名空间带实例 _uid，ESC 只退出本实例的全屏模式。
+                dom(document).off("keyup.xf_editor-fs_" + _this._uid)
+                    .on("keyup.xf_editor-fs_" + _this._uid, function(event) {
+                        if (!event.shiftKey && event.keyCode === 27) 
                         {
-                            _this.fullscreenExit();
+                            if (_this.state.fullscreen)
+                            {
+                                _this.fullscreenExit();
+                            }
                         }
-                    }
-                });
+                    });
             }
             else
             {           
@@ -8970,8 +9032,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             
             this.state.fullscreen = false;
             
-            // 移除 ESC 键监听（使用命名空间精确解绑）
-            dom(document).off("keyup.xf_editor-fs");
+            // 移除本实例的 ESC 键监听（不影响其他实例的全屏状态）
+            dom(document).off("keyup.xf_editor-fs_" + this._uid);
             
             if (toolbar) {
                 toolbar.find(".fa[name=fullscreen]").parent().removeClass("active"); 
@@ -9332,10 +9394,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         showColorPicker : function(type) {
             var _this = this;
             var toolbar = this.toolbar;
+            // ★ 多实例隔离：面板与外部点击监听均绑定实例 _uid，避免多编辑器互相关闭/泄漏。
+            var _cpNs = "mousedown.xf_editor-colorpicker_" + _this._uid;
+            var _cpSelector = ".xf_editor-color-picker-panel[data-owner='" + _this._uid + "']";
             
-            // 移除已存在的颜色选择面板
-            dom(".xf_editor-color-picker-panel").remove();
-            dom(document).off("mousedown.xf_editor-colorpicker");
+            // 仅移除本实例已存在的颜色选择面板
+            dom(_cpSelector).remove();
+            dom(document).off(_cpNs);
             
             // 常用颜色：2行×4列，前7个为预设颜色，第8个为自定义选择器
             var commonColors = [
@@ -9346,7 +9411,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var typeLabel = (type === "color") ? "文字颜色" : "背景颜色";
             
             var panelHTML = [
-                '<div class="xf_editor-color-picker-panel">',
+                '<div class="xf_editor-color-picker-panel" data-owner="' + _this._uid + '">',
                 '<div class="xf_editor-color-picker-title">' + typeLabel + '</div>',
                 '<div class="xf_editor-color-picker-grid">'
             ];
@@ -9407,7 +9472,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var color = dom(this).data("color");
                 _this.applyColor(color);
                 panel.remove();
-                dom(document).off("mousedown.xf_editor-colorpicker");
+                dom(document).off(_cpNs);
             });
             
             // 自定义颜色选择器点击
@@ -9450,17 +9515,17 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 if (hexVal.length === 4 || hexVal.length === 7) {
                     _this.applyColor(hexVal);
                     panel.remove();
-                    dom(document).off("mousedown.xf_editor-colorpicker");
+                    dom(document).off(_cpNs);
                 }
             });
             
             // 点击面板外部时关闭
             setTimeout(function() {
-                dom(document).on("mousedown.xf_editor-colorpicker", function(e) {
+                dom(document).off(_cpNs).on(_cpNs, function(e) {
                     if (!dom(e.target).closest(".xf_editor-color-picker-panel").length &&
                         !dom(e.target).closest("." + _this.classPrefix + "menu > li > a").length) {
                         panel.remove();
-                        dom(document).off("mousedown.xf_editor-colorpicker");
+                        dom(document).off(_cpNs);
                     }
                 });
             }, 50);
@@ -9519,62 +9584,82 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 this._chapterSync = null;
             }
 
-            // 2. 解绑所有文档级事件（xfEditor 命名空间）
-            dom(document).off("click.xf_editor-table");
-            dom(document).off("mousemove.xf_editor-img_" + this._uid + " mouseup.xf_editor-img_" + this._uid); // ★ 仅解绑本实例
-            dom(document).off("mousemove.xf_editor-img mouseup.xf_editor-img"); // 兼容清理旧版遗留绑定
-            dom(document).off("keydown.xfEditorDraft");
-            dom(document).off(".xf_editor-split_" + this._uid);
-            dom(document).off("mousedown.xf_editor-colorpicker");
-            dom(document).off("keyup.xf_editor-fs keyup.xf_editor-preview");
+            // ★ 多实例隔离：先注销本实例；仅当页面已无其他存活实例时，才清理旧版无实例后缀命名空间。
+            //   否则销毁 A 会把 B 仍在使用的全局监听一并移除（预览 ESC、全屏 ESC、草稿对话框等）。
+            delete xfEditor._liveInstances[this._uid];
+            var _noLiveInstances = Object.keys(xfEditor._liveInstances).length === 0;
+            var _uidNs = "_" + this._uid;
 
-            // 3. 解绑所有窗口事件（使用命名空间批量清理）
-            dom(window).off("load.xf_editor-pageload");
-            dom(window).off("resize.xf_editor-resize");   // 兼容旧命名空间
-            dom(window).off("resize.xf_editor-resize_" + this._uid); // ★ 修复：loadedDisplay 实际使用实例后缀命名空间
-            dom(window).off(".xf_editor-echarts");  // 匹配所有子命名空间如 resize.xf_editor-echarts.xxx
-            dom(window).off("resize.xf_editor-echarts-md");
-            dom(window).off("resize.xfEditorDraft");
-            dom(window).off("scroll.xf_editor-autofixed_" + this._uid); // ★ 仅解绑本实例，避免误伤其他实例的吸顶滚动
-            dom(window).off("scroll.xf_editor-autofixed"); // 兼容清理旧版本遗留的无实例后缀绑定
-            dom(window).off("keydown.xf_editor-fkeys_" + this._uid); // ★ 仅解绑本实例功能键
-            dom(window).off("keydown.xf_editor-fkeys"); // 兼容清理旧版遗留绑定
-            dom(window).off("resize.xf_editor-dialog");
+            // 2. 解绑本实例的文档级事件
+            dom(document).off("mousemove.xf_editor-img" + _uidNs + " mouseup.xf_editor-img" + _uidNs);
+            dom(document).off(".xf_editor-split" + _uidNs);
+            dom(document).off("keydown.xfEditorDraft" + _uidNs);
+            dom(document).off("mousedown.xf_editor-colorpicker" + _uidNs);
+            dom(document).off("keyup.xf_editor-fs" + _uidNs + " keyup.xf_editor-preview" + _uidNs);
+            dom(document).off("click.xf_editor-dropdown" + _uidNs);
+
+            // 3. 解绑本实例的窗口事件
+            dom(window).off("load.xf_editor-pageload" + _uidNs);
+            dom(window).off("resize.xf_editor-resize" + _uidNs);
+            dom(window).off("scroll.xf_editor-autofixed" + _uidNs);
+            dom(window).off("keydown.xf_editor-fkeys" + _uidNs);
+            dom(window).off("resize.xfEditorDraft" + _uidNs);
+            dom(window).off(".xf_editor-dialog." + this._uid); // 匹配所有本实例对话框的 resize 监听
             dom(window).off(".xf_editor-auto");  // 匹配 xf_editor-auto 命名空间的元素级事件
 
-            // 3b. 销毁所有 ECharts 实例并解绑其 resize 事件
+            // 3a. 旧版无实例后缀命名空间：仅在最后一个实例销毁时清理，避免误伤其他实例。
+            if (_noLiveInstances) {
+                dom(document).off("click.xf_editor-table");
+                dom(document).off("mousemove.xf_editor-img mouseup.xf_editor-img");
+                dom(document).off("keydown.xfEditorDraft");
+                dom(document).off("mousedown.xf_editor-colorpicker");
+                dom(document).off("keyup.xf_editor-fs keyup.xf_editor-preview");
+                dom(document).off("click.xf_editor-dropdown");
+                dom(document).off("click.tooltip keydown.tooltip");
+                dom(window).off("load.xf_editor-pageload");
+                dom(window).off("resize.xf_editor-resize");
+                dom(window).off("scroll.xf_editor-autofixed");
+                dom(window).off("keydown.xf_editor-fkeys");
+                dom(window).off("resize.xfEditorDraft");
+                dom(window).off("resize.xf_editor-dialog");
+                dom(window).off("resize.xf_editor-echarts-md");
+            }
+
+            // 3b. 销毁本实例的 ECharts 实例并解绑其 resize 事件
             // 修复 _echarts_instance 属性名不匹配导致 dispose 不生效
-            if (this.previewContainer && typeof echarts !== "undefined") {
-                this.previewContainer.find(".xf_editor-echarts").each(function() {
-                    // 先断开 ResizeObserver 再 dispose（避免内存泄漏）
-                    if (this._ro && this._ro.disconnect) { this._ro.disconnect(); this._ro = null; }
-                    // echarts 4.x 在 DOM 上存储实例的属性为 _echarts_instance_（尾下划线）
-                    if (echarts.getInstanceByDom && echarts.getInstanceByDom(this)) {
-                        try { echarts.dispose(this); } catch(ex) {}
-                    }
-                });
+            // ★ 多实例隔离：按图表 id 精确解绑，原先用 off(".xf_editor-echarts") 会清掉其他实例的图表监听。
+            if (this.previewContainer) {
+                if (typeof echarts !== "undefined") {
+                    this.previewContainer.find(".xf_editor-echarts").each(function() {
+                        var chartNode = this;
+                        // 先断开 ResizeObserver 再 dispose（避免内存泄漏）
+                        if (chartNode._ro && chartNode._ro.disconnect) { chartNode._ro.disconnect(); chartNode._ro = null; }
+                        // echarts 4.x 在 DOM 上存储实例的属性为 _echarts_instance_（尾下划线）
+                        if (echarts.getInstanceByDom && echarts.getInstanceByDom(chartNode)) {
+                            try { echarts.dispose(chartNode); } catch(ex) {}
+                        }
+                        var chartId = chartNode.id;
+                        if (chartId) dom(window).off("resize.xf_editor-echarts." + chartId);
+                    });
+                } else {
+                    // echarts 未加载时仍需清理已渲染占位节点上的 resize 监听
+                    this.previewContainer.find(".xf_editor-echarts").each(function() {
+                        if (this.id) dom(window).off("resize.xf_editor-echarts." + this.id);
+                    });
+                }
             }
 
-            // 解绑未命名空间的全局文档事件
-            dom(document).off("click.xf_editor-dropdown");
-            dom(document).off("click.tooltip keydown.tooltip");
-
-            // 3c. 解绑对话框拖拽命名空间监听（防止中断拖拽残留）
-            dom(document).off(".xf_editor-dialogdrag");
-            dom(window).off(".xf_editor-dialogdrag");
-            // 兜底：清理可能残留的整页文本选择禁用状态（避免编辑器之外元素无法选中文本）
+            // 3c. 解绑本实例的对话框拖拽监听（防止中断拖拽残留）
+            dom(document).off(".xf_editor-dialogdrag." + this._uid);
+            dom(window).off(".xf_editor-dialogdrag." + this._uid);
+            // 兜底：只解绑本实例对话框设置的 selectstart，绝不触碰宿主页面注册的原生事件属性。
+            // 旧实现直接清空 document.onmousemove/onmouseup/onselectstart，会破坏宿主页面其他模块。
             try {
-                document.onselectstart = null;
-                dom("body").removeClass(classPrefix + "user-unselect").removeClass("xf_editor-splitting").off("selectstart");
+                dom("body").off("selectstart.xf_editor-dialogdrag." + this._uid);
+                if (_noLiveInstances) {
+                    dom("body").removeClass(classPrefix + "user-unselect").removeClass("xf_editor-splitting");
+                }
             } catch (ex) {}
-            
-            // 清理对话框拖拽残留（防止幽灵拖拽）
-            if (document.onmousemove) {
-                // 检查是否是 xfEditor 对话框的拖拽处理器
-                try { document.onmousemove = null; } catch(ex) {}
-            }
-            try { document.onmouseup = null; } catch(ex) {}
-            try { document.onselectstart = null; } catch(ex) {}
             
             // 4. 如果处于全屏状态则退出全屏
             if (this.state.fullscreen) {
@@ -9635,15 +9720,17 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // 9. 清除容器上缓存的实例引用，使后续可正常重新初始化（幂等守卫失效）
             try { editor.removeData("xfEditorInstance"); } catch (e) {}
 
-            // 9. 清理所有悬浮提示 popup 元素及其 Blob URL
-            dom("body").children(".xf_editor-tooltip-popup").each(function() {
-                var popup = dom(this);
-                var blobUrl = popup.attr("data-blob-url");
-                if (blobUrl) {
-                    try { (window.URL || window.webkitURL).revokeObjectURL(blobUrl); } catch(ex) {}
-                }
-                popup.remove();
-            });
+            // 9. 清理悬浮提示 popup 及其 Blob URL（popup 挂在 body 上无实例归属，仅最后实例销毁时清理）
+            if (_noLiveInstances) {
+                dom("body").children(".xf_editor-tooltip-popup").each(function() {
+                    var popup = dom(this);
+                    var blobUrl = popup.attr("data-blob-url");
+                    if (blobUrl) {
+                        try { (window.URL || window.webkitURL).revokeObjectURL(blobUrl); } catch(ex) {}
+                    }
+                    popup.remove();
+                });
+            }
 
             // 10. 清除引用以辅助垃圾回收
             this.toolbar         = null;
@@ -12972,10 +13059,22 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 // 图片 URL 与普通链接同样编码，不跳过。
                 // tooltip 用私用区占位符，保证内容原样展示；其它链接编码为 %28/%29。
                 var protectedUrl = url;
+                var isTooltipUrl = /^tooltip:/i.test(url);
+                // ★ Markdown 允许用 <...> 包裹含空格的 URL（如 [X](<https://a.com/a b>)）。
+                //   marked 会原样输出裸空格，不同浏览器/下游解析器对它的处理不一致，
+                //   统一把定界符内部的空白与引号编码为百分号序列，保证 href 稳定可解析。
+                if (!isTooltipUrl && protectedUrl.charAt(0) === "<" &&
+                    protectedUrl.charAt(protectedUrl.length - 1) === ">") {
+                    var innerUrl = protectedUrl.slice(1, -1);
+                    protectedUrl = "<" + innerUrl.replace(/[\s"<>]/g, function(invalidChar) {
+                        var hexCode = invalidChar.charCodeAt(0).toString(16).toUpperCase();
+                        return "%" + ("0" + hexCode).slice(-2);
+                    }) + ">";
+                }
                 if (seenParen) {
-                    protectedUrl = /^tooltip:/i.test(url)
-                        ? url.replace(/\(/g, "\uE100").replace(/\)/g, "\uE101")
-                        : url.replace(/\(/g, "%28").replace(/\)/g, "%29");
+                    protectedUrl = isTooltipUrl
+                        ? protectedUrl.replace(/\(/g, "\uE100").replace(/\)/g, "\uE101")
+                        : protectedUrl.replace(/\(/g, "%28").replace(/\)/g, "%29");
                 }
                 result += text.slice(cursor, found.index) + "[" + linkText + "](" + protectedUrl + ")";
 
@@ -17762,6 +17861,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var fcRenderFlowChart = function() {
                 try {
                     fc.flowChart();
+                    // ★ flowchart.js 为每个节点生成 st/op1/sub1 等固定 id，
+                    //   同页多图（或多实例）会产生重复 DOM id；统一加唯一前缀。
+                    if (dom.namespaceDiagramIds) dom.namespaceDiagramIds(fc[0]);
 
                     // 后处理扁平 SVG（shape 与 text 均为 <svg> 直系子节点）：
                     //   ① 确保每个节点 shape 有可见描边（部分主题/flowstate 下 stroke 可能为空）
@@ -18690,6 +18792,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
     // 待加载队列，防止同步重复调用未完成时的竞争条件
     xfEditor.loadFiles.pendingCSS = [];
     xfEditor.loadFiles.pendingJS  = [];
+    // ★ CSS/JS 可能存在同名资源（如 codemirror.min.css 与 codemirror.min.js），
+    //   失败记录必须按类型分开，否则一种类型失败会误短路另一种类型的加载。
+    xfEditor.loadFiles.failedCSS  = [];
+    xfEditor.loadFiles.failedJS   = [];
     // CSS 与 JS 必须使用独立的等待队列——
     //   同一资源可能同时以 .css 与 .js 两种形式被请求（如 codemirror/codemirror.min），
     //   若共用一个队列，CSS 先加载完成会提前冲掉 JS 排队的回调（CodeMirror 尚未定义就回调）。
@@ -18720,6 +18826,12 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var normalizedName = (fileName || "").replace(/^\.\//, "").replace(/[?#].*$/, "");
         
         if (xfEditor.loadFiles.css.indexOf(normalizedName) >= 0) {
+            callback();
+            return;
+        }
+        // ★ 加载失败的资源不再反复请求：缺失的静态库重试无意义，
+        //   每次渲染都重新发起 404 会明显拖慢预览（尤其 KaTeX/插件缺失时）。
+        if (xfEditor.loadFiles.failedCSS.indexOf(normalizedName) >= 0) {
             callback();
             return;
         }
@@ -18761,6 +18873,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 xfEditor.loadFiles.failed = [];
             }
             xfEditor.loadFiles.failed.push(normalizedName);
+            if (xfEditor.loadFiles.failedCSS.indexOf(normalizedName) < 0) {
+                xfEditor.loadFiles.failedCSS.push(normalizedName);
+            }
             if (typeof console !== "undefined" && console.warn) {
                 console.warn("[xfEditor] Failed to load css: " + normalizedName);
             }
@@ -18800,6 +18915,11 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             callback();
             return;
         }
+        // ★ 加载失败的资源不再反复请求，避免缺失依赖时每次渲染都触发 404。
+        if (xfEditor.loadFiles.failedJS.indexOf(normalizedName) >= 0) {
+            callback();
+            return;
+        }
         
         // 已在加载中（同步调用尚未完成 onload/onerror）→ 排队等待，加载完成后统一回调
         //   避免资源加载完成前回调（如两处 markdownToHTML 同时启用 tex 时 katex 尚未定义）。
@@ -18830,6 +18950,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 xfEditor.loadFiles.failed = [];
             }
             xfEditor.loadFiles.failed.push(normalizedName);
+            if (xfEditor.loadFiles.failedJS.indexOf(normalizedName) < 0) {
+                xfEditor.loadFiles.failedJS.push(normalizedName);
+            }
             if (typeof console !== "undefined" && console.warn) {
                 console.warn("[xfEditor] Failed to load script: " + normalizedName);
             }
@@ -19116,11 +19239,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
         dialogPosition();
 
-        dom(window).on("resize.xf_editor-dialog", dialogPosition);
+        // ★ 多实例隔离 + 泄漏修复：每个对话框使用唯一命名空间，关闭时精确解绑。
+        var dialogNs = "resize.xf_editor-dialog." + self._uid + "." + (++xfEditor._dialogSeq);
+        dom(window).off(dialogNs).on(dialogNs, dialogPosition);
 
         var closeDialog = function(e) {
             e.preventDefault();
             e.stopPropagation();
+            dom(window).off(dialogNs);
             dialog.hide().lockScreen(false).hideMask();
         };
         dialog.children("." + classPrefix + "dialog-close").on(mouseOrTouch("click", "touchend"), closeDialog).on("keydown", function(e) {
@@ -19161,13 +19287,15 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             }
 
             var _xfDragging = false;
+            // ★ 多实例隔离：拖拽监听使用本对话框唯一命名空间，避免 A 的鼠标抬起中断 B 的拖拽。
+            var dragNs = dialogNs.replace(/^resize\./, "xf_editor-dialogdrag.");
             var _xfEndDrag = function() {
                 _xfDragging = false;
                 userCanSelect(dom("body"));
                 userCanSelect(dialog);
-                // ★ 加固：仅移除本编辑器命名空间监听，绝不触碰宿主页面或其它库的全局 mouseup/mousemove
-                dom(document).off("mousemove.xf_editor-dialogdrag mouseup.xf_editor-dialogdrag");
-                dom(window).off("blur.xf_editor-dialogdrag");
+                // ★ 加固：仅移除本对话框命名空间监听，绝不触碰宿主页面或其它库的全局 mouseup/mousemove
+                dom(document).off("mousemove." + dragNs + " mouseup." + dragNs);
+                dom(window).off("blur." + dragNs);
             };
 
             dialogHeader.mousedown(function(e) {
@@ -19177,18 +19305,18 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 posY = e.clientY - parseInt(dialog[0].style.top);
                 _xfDragging = true;
                 // ★ 加固：使用命名空间监听，避免污染/覆盖宿主页面或其它库的全局 onmousemove/onmouseup
-                dom(document).off("mousemove.xf_editor-dialogdrag mouseup.xf_editor-dialogdrag")
-                             .on("mousemove.xf_editor-dialogdrag", moveAction)
-                             .on("mouseup.xf_editor-dialogdrag", _xfEndDrag);
-                dom(window).off("blur.xf_editor-dialogdrag").on("blur.xf_editor-dialogdrag", _xfEndDrag);
+                dom(document).off("mousemove." + dragNs + " mouseup." + dragNs)
+                             .on("mousemove." + dragNs, moveAction)
+                             .on("mouseup." + dragNs, _xfEndDrag);
+                dom(window).off("blur." + dragNs).on("blur." + dragNs, _xfEndDrag);
             });
 
             var userCanSelect = function (obj) {
-                obj.removeClass(classPrefix + "user-unselect").off("selectstart");
+                obj.removeClass(classPrefix + "user-unselect").off("selectstart." + dragNs);
             };
 
             var userUnselect = function (obj) {
-                obj.addClass(classPrefix + "user-unselect").on("selectstart", function(event) { // selectstart for IE                        
+                obj.addClass(classPrefix + "user-unselect").on("selectstart." + dragNs, function(event) { // selectstart for IE
                     return false;
                 });
             };

@@ -73,7 +73,10 @@ const xssCases = [
     ['iframe', '<iframe src="https://evil.com"></iframe>', /<iframe/i],
     ['srcset', '<img srcset="x onerror=alert(1)">', /srcset/i],
     ['CSS 表达式', '<div style="width:expression(alert(1))">x</div>', /expression\s*\(/i],
-    ['data:text/html', '<a href="data:text/html;base64,PHNjcmlwdD4=">x</a>', /data:text\/html/i]
+    ['data:text/html', '<a href="data:text/html;base64,PHNjcmlwdD4=">x</a>', /data:text\/html/i],
+    ['实体编码协议', '<a href="java&#x09;script:alert(1)">x</a>', /javascript:alert/i],
+    ['data SVG 图片', '<img src="data:image/svg+xml;base64,PHN2Zz48c2NyaXB0Pg==">', /data:image\/svg/i],
+    ['事件通配过滤', '<div onpointerover="alert(1)">x</div>', /onpointerover\s*=/i]
 ];
 
 // 超链接协议回归：自定义 scheme 必须放行，危险协议仍须拦截为 javascript:void(0)。
@@ -88,7 +91,8 @@ const linkCases = [
     ['javascript 拦截', '<a href="javascript:alert(1)">x</a>', 'javascript:void(0);'],
     ['blob 拦截', '<a href="blob:https://x.com/u">x</a>', 'javascript:void(0);'],
     ['file 拦截', '<a href="file:///etc/passwd">x</a>', 'javascript:void(0);'],
-    ['jar 拦截', '<a href="jar:https://x/a.jar!/b">x</a>', 'javascript:void(0);']
+    ['jar 拦截', '<a href="jar:https://x/a.jar!/b">x</a>', 'javascript:void(0);'],
+    ['尖括号空格 URL', '[X](<https://a.com/a b>)', 'https://a.com/a%20b']
 ];
 
 (async () => {
@@ -111,7 +115,7 @@ const linkCases = [
     await page.goto('http://127.0.0.1:' + port + '/examples/all-features.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
     await page.waitForTimeout(1800);
 
-    const checks = await page.evaluate(({ syntaxCases, xssCases, linkCases }) => {
+    const checks = await page.evaluate(async ({ syntaxCases, xssCases, linkCases }) => {
         const xf = window.xfEditor;
         const expectedVersion = '2.1.2';
         const opts = { toc: true, taskList: true, tex: true, tabs: true, columns: true, grid: true,
@@ -150,6 +154,16 @@ const linkCases = [
                 .filter(el => !el.getAttribute('aria-label') && !el.getAttribute('title') && !el.textContent.trim()).length,
             // a11y：任务列表 checkbox 必须带 aria-label
             a11yCheckbox: /type="checkbox"[^>]*aria-label=/.test(render('- [x] 完成')),
+            // a11y/DOM：同页不得出现重复 id（流程图/时序图库默认会生成固定 id）
+            duplicateIds: (function() {
+                var seen = Object.create(null);
+                var duplicates = 0;
+                [].forEach.call(document.querySelectorAll('[id]'), function(element) {
+                    if (seen[element.id]) duplicates++;
+                    seen[element.id] = 1;
+                });
+                return duplicates;
+            })(),
             // 多实例 ID 命名空间：3 个容器渲染相同文档，内部锚点 id 必须全局唯一且各自可解析
             idNamespace: (function() {
                 const md = '# 相同标题\n\n正文[^1]\n\n[^1]: 注释';
@@ -180,6 +194,41 @@ const linkCases = [
                 });
                 hosts.forEach(host => host.remove());
                 return unique && selfResolve;
+            })(),
+            // 多实例事件隔离：销毁 A 后，B 的全屏 ESC 监听必须仍然有效；
+            // 同时 destroy 不得清空宿主页面注册的 document.onmouseup。
+            multiInstance: await (async function() {
+                try {
+                    function makeInstance(suffix) {
+                        var textarea = document.createElement('textarea');
+                        textarea.id = 'xf-mi-' + suffix;
+                        document.body.appendChild(textarea);
+                        // 测试页位于 /examples/，依赖库位于上一级目录，显式指定避免误报 404。
+                        return xf(textarea.id, {
+                            watch: false, autoLoadKaTeX: false, toolbar: false,
+                            path: '../lib/', pluginPath: '../plugins/'
+                        });
+                    }
+                    var first = makeInstance('first');
+                    var second = makeInstance('second');
+                    await new Promise(resolve => setTimeout(resolve, 600));
+                    var nativeHandler = function() {};
+                    document.onmouseup = nativeHandler;
+                    second.fullscreen();
+                    var before = second.state.fullscreen === true;
+                    first.destroy();
+                    var escapeEvent = document.createEvent('Event');
+                    escapeEvent.initEvent('keyup', true, true);
+                    Object.defineProperty(escapeEvent, 'keyCode', { value: 27 });
+                    Object.defineProperty(escapeEvent, 'shiftKey', { value: false });
+                    document.dispatchEvent(escapeEvent);
+                    var after = second.state.fullscreen === false;
+                    var nativeKept = document.onmouseup === nativeHandler;
+                    second.destroy();
+                    return before && after && nativeKept;
+                } catch (multiErr) {
+                    return false;
+                }
             })()
         };
     }, { syntaxCases, xssCases, linkCases });
@@ -192,7 +241,9 @@ const linkCases = [
     checks.toggles.forEach(name => failures.push('开关失效: ' + name));
     if (checks.a11yToolbar > 0) failures.push('工具栏存在 ' + checks.a11yToolbar + ' 个无可访问名称的按钮');
     if (!checks.a11yCheckbox) failures.push('任务列表 checkbox 缺少 aria-label');
+    if (checks.duplicateIds > 0) failures.push('页面存在 ' + checks.duplicateIds + ' 个重复 DOM id');
     if (!checks.idNamespace) failures.push('多实例渲染产生重复 DOM id 或锚点无法在自身容器内解析');
+    if (!checks.multiInstance) failures.push('多实例销毁后事件隔离失败或宿主原生事件被清空');
 
     for (const pageName of ['simple.html', 'full-preview.html', 'api-reference.html']) {
         await page.goto('http://127.0.0.1:' + port + '/examples/' + pageName, { waitUntil: 'domcontentloaded', timeout: 20000 });
@@ -202,7 +253,7 @@ const linkCases = [
     await browser.close();
     server.close();
 
-    const extraChecks = 2 + 11 + 3 + 2 + 1; // 版本+API+开关 11 + 固定项 3 + a11y 2 + ID 命名空间 1
+    const extraChecks = 2 + 11 + 3 + 3 + 1 + 1; // 版本+API+开关 11 + 固定项 3 + a11y 3 + ID 命名空间 1 + 多实例事件隔离 1
     const passed = syntaxCases.length + xssCases.length + linkCases.length + extraChecks - failures.length;
     const total = syntaxCases.length + xssCases.length + linkCases.length + extraChecks;
     console.log('xfEditor 冒烟测试：' + (passed > 0 ? passed : 0) + '/' + total + ' 通过');
