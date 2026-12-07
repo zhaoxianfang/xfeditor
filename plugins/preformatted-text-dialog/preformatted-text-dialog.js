@@ -3,7 +3,7 @@
  *
  * @file        preformatted-text-dialog.js
  * @author zhaoxianfang
- * @version     1.2.0
+ * @version     2.1.2
  * @updateTime  2015-03-07
  * {@link       https://github.com/zhaoxianfang/xfeditor}
  * @license     MIT

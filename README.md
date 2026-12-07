@@ -4,13 +4,24 @@
 
 </p>
 
-# xfEditor 编辑器 v2.1.1
+# xfEditor 编辑器 v2.1.2
 
 > **xfEditor 是一款更适合教育、教学、网页演示、数据呈现、内容排版的现代化 Markdown 开源在线编辑器。** 基于 [pandao/editor.md](https://github.com/pandao/editor.md) 深度改进，在原有基础上进行了系统性优化、Bug 修复和新功能拓展。
 
 **xfEditor** 是一款开源可嵌入的 Markdown 在线编辑器组件，基于 CodeMirror 和 marked 构建，**零外部 DOM 库依赖**（内置轻量 micro-DOM）。**完全离线可用**，不依赖任何外部 CDN 资源。
 
-## v2.1.1 版本核心变更
+## 版本变更记录
+
+### v2.1.2
+- **🔖 版本统一**：`xfEditor.version`、`package.json`、`package-lock.json`、源码、插件 `@version`、语言包、PHP 示例、构建产物头与全部示例文档统一为 `2.1.2`。
+- **🧠 AI 知识体系**：新增 `.ai/rules/`，收录当前版本的语法、配置、API、事件、安全与构建规范；已纳入 git 跟踪，AI 编辑器工作前先读取该目录即可掌握全貌。
+- **🐛 文档污染清理**：移除 README 与源码注释中被脱敏工具注入的占位符残留，修复 `markdownToHTML()` JSDoc 重复 `@param` 与竖线乱码。
+- **🔧 资源加载接口修复**：`loadCSS()` / `loadScript()` 正确识别带 `?v=` / `#` 的 URL，并将查询串从去重键中归一化，避免同一资源重复加载。
+- **⚡ 包体积优化**：修正「Raphael/Underscore 未内联」的错误注释；经浏览器实测主包已暴露三个全局库，从预览包与两个示例中移除重复打包的 `raphael.min.js` / `underscore.min.js` / `flowchart.min.js`。
+- **🧪 测试入口可用**：`npm test` 由占位失败命令改为真实浏览器冒烟测试，覆盖 18 项语法渲染、9 类 XSS 载荷、公开 API 与关键示例页。
+- **🌐 离线完整性**：视频示例移除失效的外部 HTTP 视频地址，改为相对路径占位说明，不再产生外部网络请求。
+
+### v2.1.1
 - **🔖 版本统一**：全量版本号统一收敛为 `v2.1.1`（含 `xfEditor.version`、`package.json`、各构建产物头、插件 `@version` 注释）。
 - **🎨 上传组件统一美化**：图片/视频/附件上传对话框的「本地上传」重构为协调一致的渐变按钮 + 文件名回显组件，修复原生按钮样式割裂问题。
 - **🚫 上传地址门控**：未配置对应上传地址时，视频/音频/附件的本地上传入口被禁用（不保存文件到前端）；图片为唯一例外，无地址时自动转为 base64 内联。
@@ -23,7 +34,7 @@
   - 目录导航期间**暂停章节同步**，避免编辑区与预览区双向同步互相覆盖把预览区拉离目标数千像素；用户下一次滚轮/触摸/点击时自动恢复双向同步。
   - 针对 KaTeX / ECharts 等异步渲染导致目标标题在滚动期间继续下移，滚动停止后执行**二次校准**，确保落点稳定在目标章节顶部 12px。
 - **🔗 超链接渲染与跳转修复**：Markdown 链接中的 `&` 不再被二次编码（`?a=1&amp;amp;b=2` → 正确的 `?a=1&b=2`）；页内锚点链接改为 `target="_self"` 当前窗口跳转，修复 iframe / 预览面板中点击无法定位；URL 中的平衡括号编码为 `%28/%29`，修复 `https://x.com/a_(b)/c` 被截断成 `a_(b` 且正文多出 `/c)` 的异常；协议检查改为实体解码后执行，封堵编码绕过。
-- **🛡 XSS 过滤统一**：取消 `<pre>/<code>` 字符串占位保护，所有内容走同一过滤链路；统一使用浏览器实体解码做协议白名单，堵住 `javascript&colon;`、`&#x03A;`、`<img/onerror=...><!-- 安全提示：此处存在安全风险，已用占位符替代；实际使用时请替换为你自己的内容 -->` 等绕过；含空格的 `href/src` 不再被截断；tooltip iframe 仅允许 http(s) 并启用 sandbox。
+- **🛡 XSS 过滤统一**：取消 `<pre>/<code>` 字符串占位保护，所有内容走同一过滤链路；统一使用浏览器实体解码做协议白名单，堵住 `javascript&colon;`、`&#x03A;`、斜杠分隔的事件属性等绕过；含空格的 `href/src` 不再被截断；tooltip iframe 仅允许 http(s) 并启用 sandbox。
 - **✏️ 横竖字帖 🆕**：新增 `[[copybook layout="horizontal|vertical" row="auto|N" column="auto|N"]]` 语法，米字格横竖双模式、行列自动/指定布局、`【居中】`/`【居右】`/`【缩进N】` 行前缀、标点占格、列优先降级；与拼音格一样支持 `[^name]` 脚注嵌入，工具栏「字帖」分组可直接插入。
 - **✏️ 拼音格与弹窗修正**：拼音格四线三格与汉字格边框 `rect` 改用正确的 `x/y` 属性；`html-selector` 悬浮框与导出脚本不再丢失最大化/关闭按钮。
 - **⚡ 渲染性能优化**：扩展块扫描增加 `[[` 门禁与正则缓存；XSS 危险标签正则预编译复用；章节标题配对由 O(E×P) 降为索引表查找，显著降低大文档编辑与滚动卡顿。
@@ -52,7 +63,7 @@
 - **🔐 安全加固**：XSS 过滤新增协议白名单（http/https/mailto/tel/ftp + 安全 data 图片），危险协议黑名单双保险；上传文件名采用 Markdown 结构转义；fetch Promise 统一防 unhandled rejection；编辑器自生成的字帖 SVG 辅助线经严格白名单校验后保留，用户手写 SVG 仍按危险标签移除。
 - **⚡ 性能提升**：章节模型仅在内容/尺寸变化时重建，滚动热路径只读缓存；实例级状态隔离，多编辑器互不干扰。
 - **🧹 资源清理**：destroy 完整解绑章节同步/拖拽/字体加载监听与动画帧，杜绝内存泄漏。
-- **📚 文档与示例**：全部接口文档与 demo 更新至 v2.1.1，内容与实际实现一致。
+- **📚 文档与示例**：全部接口文档与 demo 更新至 v2.1.2，内容与实际实现一致。
 
 
 ## 📐 完整语法与功能速览
@@ -233,7 +244,7 @@ xfEditor.dom(function(){
 
 **直接下载**：将 `css/` `xf_editor.min.js` `lib/` `fonts/` `images/` `languages/` `plugins/` 部署到 Web 服务器。
 
-**构建产物**：v2.1.1 仅提供浏览器全局脚本（`xf_editor.js`、`xf_editor.min.js`、`xf_editor.preview.min.js`）。插件与语言包通过 `window.xfEditor` 注册，无需模块加载器。
+**构建产物**：v2.1.2 仅提供浏览器全局脚本（`xf_editor.js`、`xf_editor.min.js`、`xf_editor.preview.min.js`）。插件与语言包通过 `window.xfEditor` 注册，无需模块加载器。
 
 **npm**：`npm install xf_editor`
 
@@ -530,7 +541,7 @@ xfEditor.markdownToHTML("preview-container", {
 | `xfEditor.marked` | marked 解析器实例 |
 | `xfEditor.defaults` | 全局默认配置对象 |
 | `xfEditor.toolbarModes` | 工具栏预设模式 |
-| `xfEditor.version` | 版本号字符串（`"2.1.1"`） |
+| `xfEditor.version` | 版本号字符串（`"2.1.2"`） |
 | `xfEditor.safeFileName(name)` | 文件名安全化（去 Markdown 残留与非法字符） |
 | `xfEditor.firstHeading(markdown)` | 提取首个标题文本 |
 | `xfEditor.base64Encode(str)` / `xfEditor.base64Decode(str)` | Base64 编解码（UTF-8 安全） |
@@ -540,7 +551,7 @@ xfEditor.markdownToHTML("preview-container", {
 | `xfEditor.loadPlugin(url, cb)` / `xfEditor.loadCSS(url)` / `xfEditor.loadScript(url)` | 资源加载 |
 | `xfEditor.loadKaTeX([basePath], [callback])` | 按需加载 KaTeX（可选基路径与回调） |
 | `xfEditor.notify(msg, type)` | 全局通知 |
-| `xfEditor.dateFormat(date, format)` | 日期格式化 |
+| `xfEditor.dateFormat(format, [date])` | 日期格式化；`format` 为类 PHP 格式串，`date` 可选（Date / 时间戳 / 日期字符串），省略时取当前时间 |
 
 ---
 
@@ -1021,7 +1032,7 @@ editor.setPreviewTheme("default");
 
 ```javascript
 (function() {
-    xfEditor.lang["en"] = {
+    xfEditor.langs["en"] = {
         name: "en", description: "Open source online Markdown editor.",
         tocTitle: "Table of Contents",
         toolbar: { bold: "Bold (Ctrl+B)", /* ... */ },
@@ -1060,8 +1071,8 @@ editor.setPreviewTheme("default");
     xfEditor.loadPlugin("./plugins/my-plugin.js", function() {
         // 插件已就绪
     });
-    // 方式二：执行已注册的内置插件
-    xfEditor.executePlugin("my-plugin");
+    // 方式二：通过编辑器实例执行已注册的插件
+    editor.executePlugin("my-plugin");
 })();
 ```
 
@@ -1136,8 +1147,8 @@ var factory = function (exports) {
 
 ---
 
-**最后更新**: 2026-11-27
-**版本**: v2.1.1
+**最后更新**: 2026-12-07
+**版本**: v2.1.2
 
 ---
 

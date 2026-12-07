@@ -3,7 +3,7 @@
  *
  * @file        link-dialog.js
  * @author zhaoxianfang
- * @version     1.3.0
+ * @version     2.1.2
  * @updateTime  2026-06-24
  * {@link       https://github.com/zhaoxianfang/xfeditor}
  * @license     MIT

@@ -1,0 +1,108 @@
+# 语法全集（2.1.2）
+
+本文件只列当前支持的语法。所有扩展语法均有对应配置开关，未开启时按普通 Markdown 处理。
+
+## 一、Markdown 基础语法
+
+| 写法 | 说明 |
+|------|------|
+| `# H1` ~ `###### H6` | 六级标题，自动生成稳定唯一锚点（保留中文） |
+| `**粗体**`、`*斜体*`、`~~删除线~~` | 文本样式 |
+| `` `行内代码` `` | 行内代码 |
+| `[文本](url)` | 超链接，自动补 `rel="noopener noreferrer"`；页内锚点用当前窗口跳转 |
+| `> 引用` | 引用块 |
+| `-` / `1.` | 无序 / 有序列表 |
+| `---` | 分隔线（链接行后紧跟 `---` 不会误判为 setext 标题） |
+| `![alt](url)` | 图片 |
+
+## 二、代码与图表
+
+| 写法 | 说明 | 开关 |
+|------|------|------|
+| ` ```lang ` | 30+ 语言代码高亮（JetBrains 风格） | 默认 |
+| ` ```(.className) ` | 给 `pre` 设置 class | 默认 |
+| ` ```(#idName) ` | 给 `pre` 设置 id | 默认 |
+| ` ```(hidden) ` | 隐藏代码块，配合 tooltip 悬浮预览 | 默认 |
+| ` ```(.cls#id) ` / ` ```(hidden.cls#id) ` | 组合写法 | 默认 |
+| ` ```echarts ` | ECharts 图表：bar / line / pie / radar / funnel / tree | `echarts: true` |
+| ` ```flow ` | 流程图 | `flowChart: true` |
+| ` ```seq ` | 时序图 | `sequenceDiagram: true` |
+| `$公式$` / `$$公式$$` | KaTeX 行内 / 块级公式 | `tex: true` |
+
+ECharts 配置示例（树图支持 `theme: "dark"|"light"`、`height`、折叠展开）：
+
+```markdown
+```echarts
+{"type":"tree","height":500,"series":[{"type":"tree","data":[{"name":"CEO","children":[{"name":"CTO"}]}],"layout":"orthogonal","orient":"LR","initialTreeDepth":2}]}
+```
+```
+
+## 三、扩展语法
+
+| 写法 | 说明 | 开关 |
+|------|------|------|
+| `[TOC]` / `[TOCM]` | 平铺目录 / 下拉目录 | `toc: true` / `tocm: true` |
+| `- [x]` / `- [ ]` | GFM 任务列表 | `taskList: true` |
+| `@username` | @提及链接 | `atLink: true` |
+| `<a@b.com>` | 邮箱自动链接，输出 `mailto:` | `emailLink: true` |
+| `[========]` | 打印分页符 | `pageBreak: true` |
+| `[文本](url){target=_blank}` | 指定链接跳转方式 | 默认 |
+| `[[video]]url[[/video]]` | 视频嵌入 | 默认 |
+| `[[file]]url\|名称[[/file]]` | 附件链接 | `fileUpload: true` |
+| `[文本](url)` 指向 `.mp4` | 自动识别为视频播放器 | 默认 |
+| `[文本](url)` 指向音频后缀 | 输出 `<audio controls>` | 默认 |
+
+## 四、版面布局
+
+| 写法 | 说明 | 开关 |
+|------|------|------|
+| `[[columns:N]]...[[/columns]]` | N 栏排版（2–6） | `columns: true` |
+| `[[tabs]] [[tab:标题]]...[[/tab]] [[/tabs]]` | 标签页，支持嵌套 | `tabs: true` |
+| `[[row]] [[col:N]]...[[/col]] [[/row]]` | 10 栏栅格，`N` 为份数 | `grid: true` |
+| `[[page:A4]]...[[/page]]` | 纸张页面：A0–A8 / AN / LETTER / LEGAL，超出页高自动分页 | `pageBlock: true` |
+| `⁑居中⁑` / `⠪右对齐⠪` | Unicode 行内对齐 | `textAlign: true` |
+
+## 五、文本增强
+
+| 写法 | 说明 |
+|------|------|
+| `{汉字 \| pīn yīn}` | 拼音标注 |
+| `^上标^` | 上标 |
+| `^^下标^^` | 下标 |
+| `<<下标>^<上标>>` | 上下标组合 |
+| `!32 文字!` | 字体大小（8–200px） |
+| `[^注解名]` + `[^注解名]: 内容` | 脚注系统，自动汇总并支持点击跳转 |
+
+## 六、悬浮提示 Tooltip
+
+统一开关 `tooltip: true`。
+
+| 写法 | 说明 |
+|------|------|
+| `[文本](tooltip:text:内容)` | 文本提示 |
+| `[文本](tooltip:image:url)<宽,高>` | 图片提示，按 `object-fit: contain` 缩放 |
+| `[文本](tooltip:iframe:url)<宽,高>` | 页面提示，仅允许 http(s) 且带 sandbox |
+| `[文本](tooltip:html:#id)` | DOM 元素提示 |
+| `[文本](tooltip:iframe:pre#id)` | 代码块内容提示 |
+
+固定宽高时内容超出自动出现滚动条；image / iframe / html / html-selector 类型弹窗右上角有最大化与关闭按钮。
+
+## 七、字帖与教育
+
+统一开关 `copybook: true`。
+
+| 写法 | 说明 |
+|------|------|
+| `[[copybook layout="horizontal\|vertical" row="auto\|N" column="auto\|N"]]...[[/copybook]]` | 米字格横竖字帖，行列自动或指定 |
+| `[[copybookPinyin]]...[[/copybookPinyin]]` | 拼音格字帖 |
+| `(!width:NNN)` | 行级宽度参数，两端对齐 |
+| `【居中】` / `【居右】` / `【缩进N】` | 行前缀排版指令 |
+| `[^name]` | 两种字帖均支持脚注嵌入 |
+
+字帖 SVG 辅助线由编辑器生成并经严格白名单校验；用户手写的 SVG 会被安全过滤移除。
+
+## 八、表格
+
+- 标准 GFM 表格，`thead` 列数决定 `tbody` 补齐基准（最后一列为空不会丢单元格）。
+- 单元格内支持行内代码、KaTeX 公式、拼音 `|` 字符；切分逻辑会跳过代码占位符、数学模式与转义 `\|`。
+- 预览区点击单元格可插入/删除行列（`tableEdit: true`）。

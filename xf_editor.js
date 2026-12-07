@@ -1582,7 +1582,7 @@
     };
     
     xfEditor.title        = "xfEditor";
-    xfEditor.version      = "2.1.1";          // ★ 全系统唯一版本号来源（展示时统一前缀 v）
+    xfEditor.version      = "2.1.2";          // ★ 全系统唯一版本号来源（展示时统一前缀 v）
     xfEditor._instanceSeq = 0;                 // 实例序号，供 _uid 使用（多实例事件隔离）
     xfEditor.homePage     = "https://github.com/zhaoxianfang/xfeditor";
     /**
@@ -16587,7 +16587,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var xssProtectNonce = "x" + Math.random().toString(36).slice(2, 10);
 
         // ★ HTML 属性分隔符规范化。浏览器允许 '/' 充当属性名之间的分隔符，
-        //   <img/onerror=...><!-- 安全提示：此处存在安全风险，已用占位符替代；实际使用时请替换为你自己的内容 --> 会被解析为带 onerror 的标签，
+        //   形如「img 后紧跟斜杠再写事件属性」的标签，会被浏览器解析为带该事件属性的元素，
         //   但 \s+on[a-z]+ 无法命中；统一收敛为标准空格分隔后再进入后续过滤。
         html = html.replace(/<([a-z][a-z0-9-]*)\s*\//gi, "<$1 ");
 
@@ -18264,9 +18264,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
      * 将Markdown文档解析为HTML用于前台显示
      * Parse Markdown to HTML for Font-end preview.
      * 
-     * @param   {String}   id            用于显示HTML的对象ID
+     * @param   {String}   id            用于显示 HTML 的目标元素 ID
      * @param   {Object}   [options={}]  配置选项，可选
-     * @param   {Object}   [options={}]  配置选项，可选   │ │ * @returns {Object}   div           返回XfDom对象
+     * @returns  {Object}   div           返回 XfDom 对象
      */
     
     xfEditor.markdownToHTML = function(id, options) {
@@ -18607,7 +18607,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         callback   = callback || function() {};
         
         // 路径归一化用于去重检测
-        var normalizedName = (fileName || "").replace(/^\.\//, "");
+        // 去掉查询串/哈希，确保 a.js?v=1 与 a.js?v=2 归一为同一资源，避免重复加载
+        var normalizedName = (fileName || "").replace(/^\.\//, "").replace(/[?#].*$/, "");
         
         if (xfEditor.loadFiles.css.indexOf(normalizedName) >= 0) {
             callback();
@@ -18643,7 +18644,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             xfEditor._flushLoadQueue(xfEditor.loadFiles.pendingQueuesCSS, normalizedName);
         };
 
-        css.href   = (/\.css$/i.test(fileName)) ? fileName : (fileName + ".css");
+        css.href   = (/\.css(?:[?#]|$)/i.test(fileName)) ? fileName : (fileName + ".css");
 
         // 优雅处理 CSS 加载失败（避免静默失败且便于排查 404）
         css.onerror = function() {
@@ -18683,7 +18684,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         callback      = callback || function() {};
         
         // 路径归一化用于去重检测，避免 "./lib/a.js" 和 "lib/a.js" 被重复加载
-        var normalizedName = (fileName || "").replace(/^\.\//, "");
+        // 去掉查询串/哈希，确保 a.js?v=1 与 a.js?v=2 归一为同一资源，避免重复加载
+        var normalizedName = (fileName || "").replace(/^\.\//, "").replace(/[?#].*$/, "");
         
         if (xfEditor.loadFiles.js.indexOf(normalizedName) >= 0) {
             callback();
@@ -18703,7 +18705,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         script        = document.createElement("script");
         script.id     = normalizedName.replace(/[\./]+/g, "-");
         script.type   = "text/javascript";        
-        script.src    = (/\.js$/i.test(fileName)) ? fileName : (fileName + ".js");
+        script.src    = (/\.js(?:[?#]|$)/i.test(fileName)) ? fileName : (fileName + ".js");
         
         script.onload = function() {
             xfEditor.loadFiles.js.push(normalizedName);

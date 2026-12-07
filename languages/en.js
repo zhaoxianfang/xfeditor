@@ -3,7 +3,7 @@
  * 
  * @file        en.js
  * @description English language pack
- * @version     1.0.0
+ * @version     2.1.2
  * @license     MIT License
  * @updateTime  2026-06-04
  */

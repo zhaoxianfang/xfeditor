@@ -13,13 +13,11 @@ var previewFiles = [
     { path: 'lib/marked.min.js',             required: true },
     { path: 'lib/prettify.min.js',           required: false },
     { path: 'lib/echarts.min.js',            required: false },
-    // ★ xf_editor.min.js 已内联 flowchart bundle（flowchart v1.18 绘制逻辑），
-    //   但 Raphael 矢量库与 underscore（_.extend 工具）并未内联，需单独引入；
-    //   sequence-diagram.min.js 依赖全局 Raphael（new Raphael()）与 underscore（_.extend），
-    //   必须放在 raphael/underscore/xf_editor 三者之后，确保三者均已提供全局 Raphael 与 _。
-    { path: 'lib/raphael.min.js',           required: true },
-    { path: 'lib/underscore.min.js',        required: true },
+    // ★ xf_editor.min.js 已内联自包含 flowchart bundle（Raphael + Underscore + flowchart v1.18）。
+    //   浏览器实测：单独加载主包即暴露 window.Raphael / window._ / window.flowchart。
+    //   因此不再重复打包 raphael.min.js 与 underscore.min.js（减少约 109 KB 传输体积）。
     { path: 'xf_editor.min.js',             required: true },
+    // sequence-diagram.min.js 依赖全局 Raphael 与 _，必须放在主包之后。
     { path: 'lib/sequence-diagram.min.js',  required: false },
 ];
 

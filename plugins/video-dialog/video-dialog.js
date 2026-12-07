@@ -3,7 +3,7 @@
  *
  * @file        video-dialog.js
  * @author      xf_editor
- * @version     1.7.0
+ * @version     2.1.2
  * @updateTime  2026-06-03
  * {@link       https://github.com/zhaoxianfang/xfeditor}
  * @license     MIT

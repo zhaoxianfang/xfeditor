@@ -3,7 +3,7 @@
  * 
  * @file        zh-cn.js
  * @description 简体中文 (Simplified Chinese) 语言包
- * @version     1.0.0
+ * @version     2.1.2
  * @license     MIT License
  * @updateTime  2026-06-04
  */

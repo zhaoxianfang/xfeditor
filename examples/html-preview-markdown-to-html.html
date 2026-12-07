@@ -58,7 +58,7 @@ body{background:red;}
 alert("script");
 &lt;/script&gt;
 
-&lt;iframe height=498 width=510 src="http://vjs.zencdn.net/v/oceans.mp4" frameborder=0 allowfullscreen&gt;&lt;/iframe&gt;
+&lt;iframe height=498 width=510 src="./media/demo.mp4" frameborder=0 allowfullscreen&gt;&lt;/iframe&gt;
 ```
 
 #####Style
@@ -84,11 +84,9 @@ alert("script");
         </div>
         <script src="../lib/marked.min.js"></script>
         <script src="../lib/prettify.min.js"></script>
-        <script src="../lib/raphael.min.js"></script>
-        <script src="../lib/underscore.min.js"></script>
-        <script src="../lib/sequence-diagram.min.js"></script>
-        <script src="../lib/flowchart.min.js"></script>
+        <!-- 主包已内联 Raphael / Underscore / flowchart v1.18，无需重复加载 -->
         <script src="../xf_editor.min.js"></script>
+        <script src="../lib/sequence-diagram.min.js"></script>
         <script type="text/javascript">            var dom = (window.xfEditor && window.xfEditor.dom) ? window.xfEditor.dom : null; // 内置 micro-DOM（零依赖，无全局 $）
             
             dom(function() {

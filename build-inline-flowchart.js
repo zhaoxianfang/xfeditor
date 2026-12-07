@@ -1,13 +1,17 @@
 /**
- * 构建 xf_editor.min.js 主包，并将 flowchart 自包含 bundle（Raphael + Underscore +
- * flowchart.js v1.18）内联到文件开头，使主包完全自包含、零外部 flowchart 版本依赖。
+ * 构建 xf_editor.min.js 主包，并将自包含 bundle（Raphael + Underscore + flowchart.js v1.18）
+ * 内联到文件开头，使主包完全自包含、零外部 flowchart 版本依赖。
+ *
+ * 已用浏览器实测：单独加载 xf_editor.min.js 即会暴露 window.Raphael、window._、
+ * window.flowchart 三个全局变量。因此引用主包的页面无需再加载 lib/flowchart.min.js、
+ * lib/raphael.min.js、lib/underscore.min.js。
  *
  * 这样无论外部 lib/flowchart.min.js 是否陈旧（v1.3.4 会导致 "a.shiftX is not a function"
  * / "Cannot set properties of undefined (setting 'yes')"），编辑器流程图渲染都使用内置 v1.18。
  *
- * 内联位置：bundle 放在 xf_editor.js 源码之前，作为 IIFE 前缀。bundle 内部会设置
- * window.Raphael / window._ / window.flowchart，并（在运行时）由 xfEditor 的 loadScript
- * 逻辑缓存到 xfEditor._flowchart。
+ * 内联位置：bundle 放在 xf_editor.js 源码之前，作为 IIFE 前缀，由 bundle 设置
+ * window.Raphael / window._ / window.flowchart，并在运行时由 xfEditor 的脚本加载逻辑
+ * 缓存到 xfEditor._flowchart。
  */
 const fs = require('fs');
 const path = require('path');

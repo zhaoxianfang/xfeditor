@@ -3,7 +3,7 @@
  *
  * @file        html-entities-dialog.js
  * @author zhaoxianfang
- * @version     1.2.0
+ * @version     2.1.2
  * @updateTime  2015-03-08
  * {@link       https://github.com/zhaoxianfang/xfeditor}
  * @license     MIT
