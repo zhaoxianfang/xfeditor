@@ -50,6 +50,8 @@ const syntaxCases = [
     ['下标', '^^下标^^', /<sub/i],
     ['字体大小', '!32 大字!', /font-size/i],
     ['脚注', '正文[^a]\n\n[^a]: 注释内容', /xf_editor-footnote/i],
+    ['@提及', '你好 @someone', /at-link/],
+    ['邮箱自动链接', '联系 a@example.com', /href="mailto:a@example.com"/],
     ['拼音', '{汉字 | hàn zì}', /xf_editor-pinyin/i],
     ['目录', '[TOC]\n\n# 一', /markdown-toc/i],
     ['标签页', '[[tabs]]\n内容\n[[/tabs]]', /xf_editor-tabs/i],
@@ -69,6 +71,21 @@ const xssCases = [
     ['srcset', '<img srcset="x onerror=alert(1)">', /srcset/i],
     ['CSS 表达式', '<div style="width:expression(alert(1))">x</div>', /expression\s*\(/i],
     ['data:text/html', '<a href="data:text/html;base64,PHNjcmlwdD4=">x</a>', /data:text\/html/i]
+];
+
+// 超链接协议回归：自定义 scheme 必须放行，危险协议仍须拦截为 javascript:void(0)。
+const linkCases = [
+    ['自定义协议', '[YOC](yoc://hello){target=_blank}', 'yoc://hello'],
+    ['自定义协议编码', '[X](yoc&#58;//hello)', 'yoc://hello'],
+    ['自定义协议括号', '[X](yoc://hello/p_(1)/c)', 'yoc://hello/p_%281%29/c'],
+    ['mailto 括号', '[X](mailto:a(b)@c.com)', 'mailto:a%28b%29@c.com'],
+    ['大写自定义协议', '[X](YOC://HELLO)', 'YOC://HELLO'],
+    ['a 标签自定义协议', '<a href="yoc://hello" target="_blank">Y</a>', 'yoc://hello'],
+    ['a 标签 https', '<a href="https://demo.com/a" target="_blank">Y</a>', 'https://demo.com/a'],
+    ['javascript 拦截', '<a href="javascript:alert(1)">x</a>', 'javascript:void(0);'],
+    ['blob 拦截', '<a href="blob:https://x.com/u">x</a>', 'javascript:void(0);'],
+    ['file 拦截', '<a href="file:///etc/passwd">x</a>', 'javascript:void(0);'],
+    ['jar 拦截', '<a href="jar:https://x/a.jar!/b">x</a>', 'javascript:void(0);']
 ];
 
 (async () => {
@@ -91,7 +108,7 @@ const xssCases = [
     await page.goto('http://127.0.0.1:' + port + '/examples/all-features.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
     await page.waitForTimeout(1800);
 
-    const checks = await page.evaluate(({ syntaxCases, xssCases }) => {
+    const checks = await page.evaluate(({ syntaxCases, xssCases, linkCases }) => {
         const xf = window.xfEditor;
         const expectedVersion = '2.1.2';
         const opts = { toc: true, taskList: true, tex: true, tabs: true, columns: true, grid: true,
@@ -111,14 +128,20 @@ const xssCases = [
                 'dateFormat', 'bindTocNavigation', 'registerLang', 'loadScript', 'loadCSS']
                 .filter(name => typeof xf[name] !== 'function'),
             syntax: syntaxCases.filter(([, markdown, pattern]) => !pattern.test(render(markdown) || '')).map(([name]) => name),
-            xss: xssCases.filter(([, payload, pattern]) => pattern.test(xf.filterHTMLTags(payload) || '')).map(([name]) => name)
+            xss: xssCases.filter(([, payload, pattern]) => pattern.test(xf.filterHTMLTags(payload) || '')).map(([name]) => name),
+            link: linkCases.filter(([, markdown, expected]) => {
+                const html = render(markdown) || '';
+                const match = html.match(/<a\b[^>]*href="([^"]*)"/i);
+                return !match || match[1].replace(/&amp;/g, '&') !== expected;
+            }).map(([name]) => name)
         };
-    }, { syntaxCases, xssCases });
+    }, { syntaxCases, xssCases, linkCases });
 
     if (!checks.version) failures.push('版本号与 package.json 不一致（期望 2.1.2）');
     checks.api.forEach(name => failures.push('缺失 API: ' + name));
     checks.syntax.forEach(name => failures.push('语法渲染失败: ' + name));
     checks.xss.forEach(name => failures.push('XSS 过滤失败: ' + name));
+    checks.link.forEach(name => failures.push('超链接协议失败: ' + name));
 
     for (const pageName of ['simple.html', 'full-preview.html', 'api-reference.html']) {
         await page.goto('http://127.0.0.1:' + port + '/examples/' + pageName, { waitUntil: 'domcontentloaded', timeout: 20000 });
@@ -128,8 +151,8 @@ const xssCases = [
     await browser.close();
     server.close();
 
-    const passed = syntaxCases.length + xssCases.length + 11 + 3 - failures.length;
-    const total = syntaxCases.length + xssCases.length + 11 + 3;
+    const passed = syntaxCases.length + xssCases.length + linkCases.length + 11 + 3 - failures.length;
+    const total = syntaxCases.length + xssCases.length + linkCases.length + 11 + 3;
     console.log('xfEditor 冒烟测试：' + (passed > 0 ? passed : 0) + '/' + total + ' 通过');
     failures.slice(0, 20).forEach(message => console.error('  ✗ ' + message.replace(/\s+/g, ' ').slice(0, 180)));
     process.exitCode = failures.length ? 1 : 0;

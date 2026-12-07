@@ -7,10 +7,10 @@
 - 取消 `<pre>` / `<code>` 占位豁免，所有内容走同一过滤链；仅严格校验通过的编辑器自生成字帖 SVG 会占位保护。
 - 危险标签整体移除：`script`、`style`、`iframe`、`frame`、`frameset`、`object`、`embed`、`applet`、`base`、`basefont`、`link`、`meta`、`noscript`、`template`、`form` 及表单控件、`svg`、`math`、`foreignobject`。
 - 任意 `on[a-z]+` 事件属性通配移除（含 `/` 作为属性分隔符的写法）。
-- `href` / `src` 按引号完整捕获，实体解码后做协议判断：
-  - 黑名单：`javascript:`、`vbscript:`、`data:text/html`、`data:image/svg`、`mocha:`、`livescript:`；
-  - 白名单：`http`、`https`、`mailto`、`tel`、`ftp`，以及安全位图 `data:image/(png|jpeg|gif|webp|avif|bmp)`；
-  - 命中危险协议时替换为 `javascript:void(0);`。
+- `href` / `src` 按引号完整捕获，实体解码后做协议判断（危险协议黑名单 + 自定义 scheme 放行）：
+  - 危险协议：`javascript`、`vbscript`、`mocha`、`livescript`、`jar`、`blob`、`file`、`about`、`chrome`、`chrome-extension`、`edge`、`resource`、`filesystem`，以及 `data:text/html`、`data:image/svg`；命中即替换为 `javascript:void(0);`。
+  - 安全位图 `data:image/(png|jpeg|gif|webp|avif|bmp)` 放行。
+  - 其余符合 RFC 3986 的自定义协议（`yoc://`、`weixin://`、`sms:`、`geo:` 等 APP deeplink）放行——浏览器仅唤起外部应用、不执行页面脚本；业务跳转不得被误杀。
 - 危险属性额外移除：`srcdoc`、`formaction`、`srcset`、`poster`、`background`、`xlink:href`、`autofocus`、`is`。
 - `style` 属性过滤 `expression()`、`behavior:`、`-ms-behavior:`、`binding:`、`url(javascript:...)`、`@import` 等 CSS 载荷。
 - 实体解码使用浏览器 DOM 解析器，含 `&#xNN;`、`&#NN;`、`&colon;`、`&Tab;`、`&NewLine;` 等；解码后删除控制字符再判断，避免 `javascr&#x09;ipt:` 绕过。

@@ -12917,9 +12917,12 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         // 2.2) ★ 编码 Markdown 链接 URL 中的平衡括号。
         //      marked v0.3.3 在第一个 ')' 处截断 URL，[x](https://a.com/p_(1)/c)
         //      会渲染成 href="https://a.com/p_(1" 且正文多出 "/c)"，链接地址错误。
-        //      仅处理 http(s) 且括号成对出现的普通链接，不影响 tooltip:/target= 扩展语法。
+        //      ★ 修复：原实现只匹配 http(s)，导致 yoc:// / mailto: / tel: 等
+        //        自定义协议与标准协议同样在 ')' 处被截断（如 yoc://a/p_(1)/c）。
+        //        统一改为匹配任意非空白、非括号开头的 scheme，覆盖全部协议。
+        //        只处理括号成对出现的 URL，不影响 tooltip:/target= 扩展语法（后者无括号）。
         markdown = markdown.replace(
-            /\[([^\]\n]*)\]\((https?:\/\/[^\s() ]*(?:\([^()\s]*\)[^\s() ]*)*)\)/g,
+            /\[([^\]\n]*)\]\(([a-z][a-z0-9+.-]*:[^\s()]*?(?:\([^()\s]*\)[^\s()]*?)*)\)/gi,
             function(match, linkText, url) {
                 if (url.indexOf("(") < 0) return match;
                 return "[" + linkText + "](" + url.replace(/\(/g, "%28").replace(/\)/g, "%29") + ")";
@@ -15215,34 +15218,53 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var pageBreakReg    = regexs.pageBreak;
 
         markedRenderer.atLink = function(text) {
+            // ★ 先占位保护已渲染的 HTML 标签（<a>/<img> 等），再处理正文 @。
+            //   历史实现对「整段文本」直接做 atLinkReg/emailLinkReg 替换，而 marked 在
+            //   渲染行内链接后，link renderer 产出的 <a href="mailto:a@b.com"> 会整体
+            //   进入本 renderer 的 text：URL 中的 @ 被误判为 @提及/邮箱，导致
+            //   href 被二次插入 <a>、链接结构彻底破坏（mailto 含 @ 或参数含 @ 均触发）。
+            //   任何 URL 含 @ 的链接（http 查询串 ?u=a@b.com 同样受影响）都曾中招。
+            var atLinkProtected = [];
+            var atLinkNonce = "xfa" + Math.random().toString(36).slice(2, 9);
+            var protectedText = String(text == null ? "" : text).replace(
+                /<\/?[a-z][a-z0-9-]*\b[^>]*>/gi,
+                function(match) {
+                    var token = "\u0001" + atLinkNonce + (atLinkProtected.length) + "\u0001";
+                    atLinkProtected.push(match);
+                    return token;
+                }
+            );
+
             // 重置 atLinkReg 的 lastIndex，避免全局正则的状态残留问题
             atLinkReg.lastIndex = 0;
-            
-            if (atLinkReg.test(text))
-            { 
+
+            if (atLinkReg.test(protectedText))
+            {
                 atLinkReg.lastIndex = 0;
-                if (settings.atLink) 
+                if (settings.atLink)
                 {
-                    text = text.replace(emailReg, function($1, $2, $3, $4) {
+                    protectedText = protectedText.replace(emailReg, function($1) {
                         return $1.replace(/@/g, "_#_&#64;_#_");
                     });
 
-                    text = text.replace(atLinkReg, function($1, $2) {
+                    protectedText = protectedText.replace(atLinkReg, function($1, $2) {
                         return "<a href=\"" + xfEditor.urls.atLinkBase + "" + $2 + "\" title=\"&#64;" + $2 + "\" class=\"at-link\">" + $1 + "</a>";
                     }).replace(/_#_&#64;_#_/g, "@");
                 }
-                
+
                 if (settings.emailLink)
                 {
-                    text = text.replace(emailLinkReg, function($1, $2, $3, $4, $5) {
+                    protectedText = protectedText.replace(emailLinkReg, function($1, $2, $3, $4, $5) {
                         return (!$2 && "jpg|jpeg|png|gif|webp|ico|icon|pdf".split("|").indexOf($5) < 0) ? "<a href=\"mailto:" + $1 + "\">"+$1+"</a>" : $1;
                     });
                 }
-
-                return text;
             }
 
-            return text;
+            // 还原被保护的 HTML 标签
+            for (var api = 0; api < atLinkProtected.length; api++) {
+                protectedText = protectedText.split("\u0001" + atLinkNonce + api + "\u0001").join(atLinkProtected[api]);
+            }
+            return protectedText;
         };
         
         markedRenderer.pinyin = function(text) {
@@ -15445,8 +15467,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             if (href)  href  = decodeLinkEntities(href);
             if (title) title = decodeLinkEntities(title);
 
-            // 安全检查：防止 javascript: 和 data: 等危险协议注入（必须在实体解码之后判断）
-            if (href && /^\s*(?:javascript|data|vbscript|jar|mocha|livescript)\s*:/i.test(href.trim())) {
+            // 安全检查：防止 javascript: 和 data: 等危险协议注入（必须在实体解码之后判断）。
+            // ★ 与 filterHTMLTags 的危险协议黑名单保持一致；自定义 scheme（yoc:// 等）放行。
+            if (href && /^\s*(?:javascript|data|vbscript|jar|mocha|livescript|blob|file|about|chrome|chrome-extension|edge|resource|filesystem)\s*:/i.test(href.trim())) {
                 return xfEditor.escapeHtml(text || href);
             }
             
@@ -16566,7 +16589,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 'details': ['open'],
                 'time': ['datetime']
             },
-            allowedSchemes: ['http', 'https', 'mailto', 'tel', 'ftp'],
+            // ★ 协议安全策略：危险协议黑名单 + 符合 RFC 3986 的自定义 scheme 放行。
+            //   APP deeplink（yoc://、weixin:// 等）仅唤起外部应用、不执行页面脚本，
+            //   必须放行；只拦截已知可执行脚本 / 访问本地或浏览器内部资源的协议。
+            dangerousSchemes: ['javascript', 'vbscript', 'mocha', 'livescript', 'jar', 'blob', 'file', 'about', 'chrome', 'chrome-extension', 'edge', 'resource', 'filesystem'],
             dangerousAttributes: ['onerror', 'onload', 'onclick', 'onmouseover', 'onmouseout', 'onfocus', 'onblur', 'onchange', 'onsubmit', 'onkeydown', 'onkeyup', 'onkeypress', 'ondblclick', 'onmousedown', 'onmouseup', 'onmousemove', 'onmouseenter', 'onmouseleave', 'ontouchstart', 'ontouchend', 'ontouchmove', 'onscroll', 'onresize', 'onselect', 'onreset', 'onformchange', 'onforminput', 'ondrag', 'ondragend', 'ondragenter', 'ondragleave', 'ondragover', 'ondragstart', 'ondrop', 'onabort', 'oncanplay', 'oncanplaythrough', 'oncontextmenu', 'oncuechange', 'ondurationchange', 'onemptied', 'onended', 'oninput', 'oninvalid', 'onpause', 'onplay', 'onplaying', 'onprogress', 'onratechange', 'onreadystatechange', 'onseeked', 'onseeking', 'onstalled', 'onsuspend', 'ontimeupdate', 'onvolumechange', 'onwaiting', 'onwheel', 'oncopy', 'oncut', 'onpaste', 'onanimationend', 'onanimationiteration', 'onanimationstart', 'ontransitionend', 'srcdoc', 'formaction',
             // ★ 加固：新增 XSS 向量属性 —— formaction 可劫持表单提交目标；
             // srcset/poster/background/xlink:href 可承载 javascript:/data:text-html 载荷绕过既有过滤。
@@ -16697,20 +16723,23 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 sanitizedUrl.indexOf("livescript:") === 0) {
                 return attr + '="javascript:void(0);"';
             }
-            // 协议白名单兜底 —— 黑名单无法穷尽 jar: / x-xrsp: 等陌生协议。
-            // 注意：decoded 保留分号（不删除 ';'），data:image/png;base64 才能正确放行。
+            // ★ 协议白名单改为「危险协议黑名单 + 自定义 scheme 放行」。
+            //   历史实现只放行 http/https/mailto/tel/ftp，导致 yoc:// 等 APP deeplink
+            //   被误判为 javascript:void(0)，业务跳转全部失效。自定义 scheme 在浏览器中
+            //   只唤起外部应用、不执行页面脚本，因此安全地放行；仅拦截危险协议。
+            //   注意：decoded 保留分号（不删除 ';'），data:image/png;base64 才能正确放行。
             var schemeMatch = /^([a-z][a-z0-9+.-]*):/i.exec(sanitizedUrl);
             if (schemeMatch) {
                 var scheme = schemeMatch[1].toLowerCase();
-                var isAllowed = false;
-                for (var asi = 0; asi < xssWhitelist.allowedSchemes.length; asi++) {
-                    if (scheme === xssWhitelist.allowedSchemes[asi]) { isAllowed = true; break; }
+                var isDangerous = false;
+                for (var dsi = 0; dsi < xssWhitelist.dangerousSchemes.length; dsi++) {
+                    if (scheme === xssWhitelist.dangerousSchemes[dsi]) { isDangerous = true; break; }
                 }
                 // data: 仅放行安全的位图格式，严禁 text/html 与 svg
-                if (!isAllowed && scheme === "data") {
-                    isAllowed = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-ms-bmp)[;,]/i.test(sanitizedUrl);
+                if (scheme === "data") {
+                    isDangerous = !/^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-ms-bmp)[;,]/i.test(sanitizedUrl);
                 }
-                if (!isAllowed) return attr + '="javascript:void(0);"';
+                if (isDangerous) return attr + '="javascript:void(0);"';
             }
             // 统一双引号输出；对无引号原值中的裸双引号做实体转义，避免破坏属性结构。
             return attr + '="' + url.replace(/"/g, "&quot;") + '"';
