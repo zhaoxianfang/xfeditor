@@ -2049,6 +2049,7 @@
                 link             : "链接",
                 "reference-link" : "引用链接",
                 image            : "添加图片",
+                video            : "添加视频",
                 file             : "上传文件",
                 code             : "行内代码",
                 "preformatted-text" : "预格式文本 / 代码块（缩进风格）",
@@ -3132,7 +3133,10 @@
             
             if (!state.fullscreen && !state.preview && settings.toolbar && settings.toolbarAutoFixed)
             {
-                dom(window).on("scroll.xf_editor-autofixed", autoFixedHandle);
+                // ★ 多实例隔离：命名空间带实例 _uid，避免 A 实例重复 setToolbar 累积 handler，
+                //   也避免销毁任一实例时解绑其他实例的吸顶滚动。绑定前先按同名命名空间解绑。
+                var _autoFixedNs = "scroll.xf_editor-autofixed_" + this._uid;
+                dom(window).off(_autoFixedNs).on(_autoFixedNs, autoFixedHandle);
             }
 
             return this;
@@ -3259,7 +3263,9 @@
                     var iconTexts = settings.toolbarIconTexts[index];
                     var iconClass = settings.toolbarIconsClass[index];
                     
-                    title     = (typeof title     === "undefined") ? "" : title;
+                    // ★ a11y 兜底：语言包缺失该按钮文案时回退到按钮名，避免 aria-label/title 为空。
+                    //   用户自定义局部 lang.toolbar 或第三方语言包漏键时仍保证按钮可访问。
+                    title     = (typeof title     === "undefined" || title === "") ? index : title;
                     iconTexts = (typeof iconTexts === "undefined") ? "" : iconTexts;
                     iconClass = (typeof iconClass === "undefined") ? "" : iconClass;
 
@@ -3825,7 +3831,10 @@
                     }
                 }
                 
-                dom(window).off("keydown.xf_editor-fkeys").on("keydown.xf_editor-fkeys", function(event) {
+                // ★ 多实例隔离：命名空间带实例 _uid，避免销毁一个实例解绑其他实例的功能键，
+                //   也避免多实例互相 off().on() 覆盖对方的快捷键处理。
+                var _fkeysNs = "keydown.xf_editor-fkeys_" + _this._uid;
+                dom(window).off(_fkeysNs).on(_fkeysNs, function(event) {
                     // ★ 加固：仅当焦点位于编辑器内部时才拦截功能键，避免劫持宿主页面（编辑器之外元素）的 F9/F10/F11
                     var _root = _this.editor && _this.editor[0];
                     var _t = event.target;
@@ -5563,13 +5572,15 @@
             var cm = this.cm;
             
             // 冲突 prevention — 防止重复绑定文档级事件
-            dom(document).off("mousemove.xf_editor-img").off("mouseup.xf_editor-img");
+            // ★ 多实例隔离：命名空间带实例 _uid，避免多实例图片缩放事件互相覆盖/误删。
+            var _imgNs = ".xf_editor-img_" + _this._uid;
+            dom(document).off("mousemove" + _imgNs).off("mouseup" + _imgNs);
             
             var srcOccurrenceCounter = {};
             var _resizeState = null; // { img, wrapper, startX, startY, startWidth, startHeight, imgSrc }
             
             // 全局文档级事件 — 只绑定一次（避免 .each 循环内累积）
-            dom(document).on("mousemove.xf_editor-img", function(e) {
+            dom(document).on("mousemove" + _imgNs, function(e) {
                 // ★ 加固：若按键已松开或拖拽状态异常，自动复位，避免卡住全局 mousemove 影响页面其它交互
                 if (e.buttons !== undefined && e.buttons === 0) { _resizeState = null; return; }
                 if (!_resizeState) return;
@@ -5586,7 +5597,7 @@
                 if (newHeight > 20) s.img.css("height", newHeight + "px");
             });
             
-            dom(document).on("mouseup.xf_editor-img", function(e) {
+            dom(document).on("mouseup" + _imgNs, function(e) {
                 if (!_resizeState) return;
                 var s = _resizeState;
                 _resizeState = null;
@@ -9510,7 +9521,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
             // 2. 解绑所有文档级事件（xfEditor 命名空间）
             dom(document).off("click.xf_editor-table");
-            dom(document).off("mousemove.xf_editor-img mouseup.xf_editor-img");
+            dom(document).off("mousemove.xf_editor-img_" + this._uid + " mouseup.xf_editor-img_" + this._uid); // ★ 仅解绑本实例
+            dom(document).off("mousemove.xf_editor-img mouseup.xf_editor-img"); // 兼容清理旧版遗留绑定
             dom(document).off("keydown.xfEditorDraft");
             dom(document).off(".xf_editor-split_" + this._uid);
             dom(document).off("mousedown.xf_editor-colorpicker");
@@ -9523,8 +9535,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             dom(window).off(".xf_editor-echarts");  // 匹配所有子命名空间如 resize.xf_editor-echarts.xxx
             dom(window).off("resize.xf_editor-echarts-md");
             dom(window).off("resize.xfEditorDraft");
-            dom(window).off("scroll.xf_editor-autofixed");
-            dom(window).off("keydown.xf_editor-fkeys");
+            dom(window).off("scroll.xf_editor-autofixed_" + this._uid); // ★ 仅解绑本实例，避免误伤其他实例的吸顶滚动
+            dom(window).off("scroll.xf_editor-autofixed"); // 兼容清理旧版本遗留的无实例后缀绑定
+            dom(window).off("keydown.xf_editor-fkeys_" + this._uid); // ★ 仅解绑本实例功能键
+            dom(window).off("keydown.xf_editor-fkeys"); // 兼容清理旧版遗留绑定
             dom(window).off("resize.xf_editor-dialog");
             dom(window).off(".xf_editor-auto");  // 匹配 xf_editor-auto 命名空间的元素级事件
 
@@ -12848,25 +12862,25 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         // Pattern 1: <li>[ ] rest     → task-list-item with unchecked checkbox
         html = html.replace(
             /<li>\s*\[\s\]\s+/g,
-            '<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" /> '
+            '<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" aria-label="任务状态" /> '
         );
 
         // Pattern 2: <li>[x] rest     → task-list-item with checked checkbox
         html = html.replace(
             /<li>\s*\[x\]\s+/gi,
-            '<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" checked disabled /> '
+            '<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" aria-label="任务状态" checked disabled /> '
         );
 
         // Pattern 3: <li><p>[ ] rest  → task-list-item with <p> and unchecked checkbox
         html = html.replace(
             /<li>\s*<p>\s*\[\s\]\s+/g,
-            '<li class="task-list-item"><p><input type="checkbox" class="task-list-item-checkbox" /> '
+            '<li class="task-list-item"><p><input type="checkbox" class="task-list-item-checkbox" aria-label="任务状态" /> '
         );
 
         // Pattern 4: <li><p>[x] rest  → task-list-item with <p> and checked checkbox
         html = html.replace(
             /<li>\s*<p>\s*\[x\]\s+/gi,
-            '<li class="task-list-item"><p><input type="checkbox" class="task-list-item-checkbox" checked disabled /> '
+            '<li class="task-list-item"><p><input type="checkbox" class="task-list-item-checkbox" aria-label="任务状态" checked disabled /> '
         );
 
         return html;
@@ -16038,8 +16052,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var stripped = text.replace(/<\/?p>/g, '').trim();
                 if (/^\[([x\s])\]/.test(stripped))
                 {
-                    stripped = stripped.replace(/^\[\s\]\s*/, '<input type="checkbox" class="task-list-item-checkbox" /> ')
-                                       .replace(/^\[x\]\s*/,  '<input type="checkbox" class="task-list-item-checkbox" checked disabled /> ');
+                    stripped = stripped.replace(/^\[\s\]\s*/, '<input type="checkbox" class="task-list-item-checkbox" aria-label="任务状态" /> ')
+                                       .replace(/^\[x\]\s*/,  '<input type="checkbox" class="task-list-item-checkbox" aria-label="任务状态" checked disabled /> ');
                     return "<li class=\"task-list-item\">" + this.postProcessInline(this.atLink(stripped)) + "</li>";
                 }
             }

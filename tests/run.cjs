@@ -144,7 +144,12 @@ const linkCases = [
             ].filter(([, markdown, key, pattern]) => {
                 const html = render(markdown, { [key]: false }) || '';
                 return pattern.test(html);
-            }).map(([name]) => name)
+            }).map(([name]) => name),
+            // a11y：工具栏每个可点击按钮都必须有可访问名称（aria-label/title/文本）
+            a11yToolbar: [...document.querySelectorAll('.xf_editor-toolbar a[role="button"], .xf_editor-toolbar button')]
+                .filter(el => !el.getAttribute('aria-label') && !el.getAttribute('title') && !el.textContent.trim()).length,
+            // a11y：任务列表 checkbox 必须带 aria-label
+            a11yCheckbox: /type="checkbox"[^>]*aria-label=/.test(render('- [x] 完成'))
         };
     }, { syntaxCases, xssCases, linkCases });
 
@@ -154,6 +159,8 @@ const linkCases = [
     checks.xss.forEach(name => failures.push('XSS 过滤失败: ' + name));
     checks.link.forEach(name => failures.push('超链接协议失败: ' + name));
     checks.toggles.forEach(name => failures.push('开关失效: ' + name));
+    if (checks.a11yToolbar > 0) failures.push('工具栏存在 ' + checks.a11yToolbar + ' 个无可访问名称的按钮');
+    if (!checks.a11yCheckbox) failures.push('任务列表 checkbox 缺少 aria-label');
 
     for (const pageName of ['simple.html', 'full-preview.html', 'api-reference.html']) {
         await page.goto('http://127.0.0.1:' + port + '/examples/' + pageName, { waitUntil: 'domcontentloaded', timeout: 20000 });
@@ -163,8 +170,9 @@ const linkCases = [
     await browser.close();
     server.close();
 
-    const passed = syntaxCases.length + xssCases.length + linkCases.length + 2 + 11 + 3 - failures.length;
-    const total = syntaxCases.length + xssCases.length + linkCases.length + 2 + 11 + 3;
+    const extraChecks = 2 + 11 + 3 + 2; // 版本+API+开关 11 + 固定项 3 + a11y 2
+    const passed = syntaxCases.length + xssCases.length + linkCases.length + extraChecks - failures.length;
+    const total = syntaxCases.length + xssCases.length + linkCases.length + extraChecks;
     console.log('xfEditor 冒烟测试：' + (passed > 0 ? passed : 0) + '/' + total + ' 通过');
     failures.slice(0, 20).forEach(message => console.error('  ✗ ' + message.replace(/\s+/g, ' ').slice(0, 180)));
     process.exitCode = failures.length ? 1 : 0;

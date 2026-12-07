@@ -16,6 +16,12 @@ editor.off("onchange");
 
 多实例的事件通过实例序号隔离，互不串扰；`destroy()` 会解绑该实例全部监听。
 
+**全局事件隔离约定**：绑定到 `window` / `document` 的常驻事件，命名空间必须带实例后缀
+（`".xf_editor-xxx_" + this._uid`），绑定前先按同名命名空间 `off`，`destroy()` 时按同一后缀精确解绑。
+涉及吸顶滚动（`scroll.xf_editor-autofixed_<uid>`）、功能键（`keydown.xf_editor-fkeys_<uid>`）、
+图片缩放（`mousemove/mouseup.xf_editor-img_<uid>`）。否则销毁任一实例会连带解绑其他实例的监听，
+或重复调用 `setToolbar()` 导致同一实例累积多个处理器。
+
 ## 编辑器生命周期与内容事件
 
 | 事件 | 触发时机 |
