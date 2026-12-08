@@ -17,6 +17,9 @@
 
 ---
 
+[APP](yoc://open?source=web "APP")
+[APP](yoc://open?source=web "APP"){target=_self}
+
 ## 一、📋 语法特性总览（v2.1.3 最新版）
 
 下表按最新版编辑器实际支持的语法整理，是本文档的唯一权威索引。表中「开关」为初始化配置项，默认关闭的语法需显式开启。

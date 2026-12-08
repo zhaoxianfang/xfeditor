@@ -46,7 +46,7 @@ ECharts 配置示例（树图支持 `theme: "dark"|"light"`、`height`、折叠�
 | `@username` | @提及链接 | `atLink: true` |
 | `<a@b.com>` | 邮箱自动链接，输出 `mailto:` | `emailLink: true` |
 | `[========]` | 打印分页符 | `pageBreak: true` |
-| `[文本](url){target=_blank}` | 指定链接跳转方式，仅接受 `_blank` / `_self` / `_parent` / `_top`（非法值静默忽略，不拼装属性）；`url` 支持 http(s)、相对路径、锚点及 APP 自定义协议（`yoc://`、`weixin://` 等），危险协议会被拦截 | 默认 |
+| `[文本](url){target=_blank}` | 指定链接跳转方式，仅接受 `_blank` / `_self` / `_parent` / `_top`（非法值静默忽略，不拼装属性）；可与已有 title 共存：`[文本](url "提示"){target=_self}` 保留 `title="提示"` 且正确设置 `target`（`download` 指令亦可组合）；`url` 支持 http(s)、相对路径、锚点及 APP 自定义协议（`yoc://`、`weixin://` 等），危险协议会被拦截 | 默认 |
 | `[[video]]url[[/video]]` | 视频嵌入 | 默认 |
 | `[[file]]url\|名称[[/file]]` | 附件链接 | `fileUpload: true` |
 | `[文本](url)` 指向 `.mp4` | 自动识别为视频播放器 | 默认 |

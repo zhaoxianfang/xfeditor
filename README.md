@@ -110,7 +110,7 @@ xfEditor 支持 **40+ 种语法和功能**，远超标准 Markdown。以下为�
 | `- [x]` / `- [ ]` | GFM 任务列表 | `taskList: true` |
 | `@username` | @链接提及 | `atLink: true` |
 | `[========]` | 打印分页符 | `pageBreak: true` |
-| `[text](url){target=_blank}` | 链接跳转方式（新页面/当前页面/父窗口） | 默认 |
+| `[text](url){target=_blank}` | 链接跳转方式（新页面/当前页面/父窗口）；可与 title 共存：`[text](url "提示"){target=_self}` | 默认 |
 
 ### 📐 版面布局
 | 语法 | 说明 | 配置 |

@@ -13114,8 +13114,27 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 if (!/^_(?:blank|self|parent|top)$/i.test(cleanTarget)) {
                     return before + "[" + text + "](" + url.trim() + ")";
                 }
-                // 将 target 放入 title 位置（标准 Markdown 语法）
-                return before + "[" + text + "](" + url.trim() + " \"target=" + cleanTarget.toLowerCase() + "\")";
+                // ★ 分离 URL 与已有 title（marked 实际支持 "..." / '...' 引号写法；
+                //   (...) 括号写法会被步骤 2.2 编码，此处保留分支以兼容未来解析器）。
+                //   历史实现把 "target=xxx" 当作第二个 title 直接追加，marked 会将两段合并为
+                //   `原title" "target=xxx`：既污染 tooltip，又让 target 指令彻底失效。
+                //   现改为用私用区字符 U+E102 作分隔符，把 target 指令与原 title 合并在同一个
+                //   title 内，渲染器解析后还原原始 title。
+                var urlAndTitle = url.trim();
+                var baseUrl = urlAndTitle;
+                var existingTitle = "";
+                var titleMatch = urlAndTitle.match(
+                    /^(<[^>\n]*>|[^\s]+)\s+(?:"([^"\n]*)"|'([^'\n]*)'|\(([^)\n]*)\))$/
+                );
+                if (titleMatch) {
+                    baseUrl = titleMatch[1];
+                    existingTitle = titleMatch[2] !== undefined ? titleMatch[2]
+                        : (titleMatch[3] !== undefined ? titleMatch[3]
+                        : (titleMatch[4] !== undefined ? titleMatch[4] : ""));
+                }
+                var combinedTitle = "target=" + cleanTarget.toLowerCase()
+                    + (existingTitle ? "\uE102" + existingTitle : "");
+                return before + "[" + text + "](" + baseUrl + " \"" + combinedTitle + "\")";
             }
         );
         
@@ -15760,14 +15779,18 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var isDownloadLink = false;
 
             if (linkTitle) {
-                var targetMatch = linkTitle.match(/^target=(_blank|_self|_parent|_top)$/i);
+                // ★ 预处理阶段用 U+E102 分隔 target 指令与用户原始 title（见 preprocessLinkTarget），
+                //   既保留 tooltip，又让指令生效；无分隔符的历史写法同样兼容。
+                var targetMatch = linkTitle.match(/^target=(_blank|_self|_parent|_top)(?:\uE102([\s\S]*))?$/i);
                 if (targetMatch) {
                     linkTarget = targetMatch[1].toLowerCase();
-                    linkTitle = ""; // 这是 target 指令，不是真正的 title
+                    linkTitle = targetMatch[2] || ""; // 还原用户原始 title
                     if (linkTarget === "_self") {
                         linkRel = ""; // 当前页面打开不需要 noopener
                     }
-                } else {
+                }
+                // ★ target 还原后的剩余 title 仍可能是 download 指令，支持组合写法。
+                if (linkTitle) {
                     var downloadMatch = linkTitle.match(/^download(?::([^\x00-\x1f"<>]*))?$/i);
                     if (downloadMatch) {
                         isDownloadLink = true;
