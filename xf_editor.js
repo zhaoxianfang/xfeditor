@@ -2617,6 +2617,7 @@
         
         setTheme : function(theme) {
             var editor      = this.editor;
+            if (this._destroyed || !editor || !editor.length) return this;
             var oldTheme    = this.settings.theme;
             var themePrefix = this.classPrefix + "theme-";
             
@@ -2659,6 +2660,7 @@
         
         setEditorTheme : function(theme) {  
             var settings   = this.settings;  
+            if (this._destroyed || !settings) return this;
             settings.editorTheme = theme;  
             
             if (theme !== "default")
@@ -2681,7 +2683,7 @@
         
         setPreviewTheme : function(theme) {  
             var preview     = this.preview;
-            if (!preview) return this;
+            if (this._destroyed || !preview) return this;
             
             var oldTheme    = this.settings.previewTheme;
             var themePrefix = this.classPrefix + "preview-theme-";
@@ -3038,8 +3040,9 @@
             this.settings = settings;
 
             // ★ 仅当编辑器已加载完成时才重建；未初始化时仅保存配置，待 init 时生效，
-            //   避免对尚不存在的 DOM/CodeMirror 执行 recreate 导致崩溃
-            if (this.cm && this.state && this.state.loaded) {
+            //   避免对尚不存在的 DOM/CodeMirror 执行 recreate 导致崩溃。
+            //   销毁后（this._destroyed）不再重建，避免已销毁实例被 config 复活并泄漏监听。
+            if (!this._destroyed && this.cm && this.state && this.state.loaded) {
                 this.recreate();
             }
             
@@ -3148,6 +3151,7 @@
             var editor   = this.editor;
             var toolbar  = this.toolbar;
             var settings = this.settings;
+            if (this._destroyed || !editor || !editor.length) return this;
             
             if (typeof fixed !== "undefined")
             {
@@ -3209,7 +3213,7 @@
         setToolbar : function() {
             var settings    = this.settings;  
             
-            if(settings.readOnly) {
+            if (this._destroyed || !settings || settings.readOnly) {
                 return this;
             }
             
@@ -3259,14 +3263,17 @@
                 }
                 else if (isDropdown && Array.isArray(dropdownItems))
                 {
-                    var dTitle = settings.lang.toolbar[dropdownName] || dropdownName;
-                    var dIconClass = settings.toolbarIconsClass[dropdownName] || settings.toolbarIconsClass[dropdownItems[0]] || "";
-                    var dIconTexts = settings.toolbarIconTexts[dropdownName] || "";
-                    var dIsHeader = (/h(\d)/.test(dropdownName));
+                    var dTitle = xfEditor.escapeHtml(
+                        (settings.toolbarTitles && settings.toolbarTitles[dropdownName]) ||
+                        settings.lang.toolbar[dropdownName] || dropdownName);
+                    var dIconClass = xfEditor.escapeHtml(settings.toolbarIconsClass[dropdownName] || settings.toolbarIconsClass[dropdownItems[0]] || "");
+                    var dIconTexts = xfEditor.escapeHtml(settings.toolbarIconTexts[dropdownName] || "");
+                    var dIsHeader = (/^h(\d)$/.test(dropdownName));
+                    var safeDropdownName = xfEditor.escapeHtml(String(dropdownName));
 
                     var dropdownHTML = pullRight ? "<li class=\"pull-right xf_editor-toolbar-dropdown\">" : "<li class=\"xf_editor-toolbar-dropdown\">";
-                    dropdownHTML += "<a href=\"javascript:;\" title=\"" + dTitle + "\" unselectable=\"on\" class=\"xf_editor-dropdown-toggle\">";
-                    dropdownHTML += "<i class=\"fa " + dIconClass + "\" name=\""+dropdownName+"\" unselectable=\"on\">"+((dIsHeader) ? dropdownName.toUpperCase() : ( (dIconClass === "") ? dIconTexts : "") ) + "</i>";
+                    dropdownHTML += "<a href=\"javascript:;\" role=\"button\" aria-label=\"" + dTitle + "\" title=\"" + dTitle + "\" unselectable=\"on\" class=\"xf_editor-dropdown-toggle\">";
+                    dropdownHTML += "<i class=\"fa " + dIconClass + "\" name=\""+safeDropdownName+"\" unselectable=\"on\">"+((dIsHeader) ? safeDropdownName.toUpperCase() : ( (dIconClass === "") ? dIconTexts : "") ) + "</i>";
                     dropdownHTML += " <span class=\"fa fa-caret-down\"></span>";
                     dropdownHTML += "</a>";
                     dropdownHTML += "<ul class=\"xf_editor-dropdown-menu\">";
@@ -3279,9 +3286,12 @@
                         if (subName === "watch" && !settings.watch) {
                             subIndex = "unwatch";
                         }
-                        var subTitle = settings.lang.toolbar[subIndex] || subName;
-                        var subIconClass = settings.toolbarIconsClass[subIndex] || "";
-                        var subIconTexts = settings.toolbarIconTexts[subIndex] || "";
+                        var subTitle = xfEditor.escapeHtml(
+                            (settings.toolbarTitles && settings.toolbarTitles[subIndex]) ||
+                            settings.lang.toolbar[subIndex] || subName);
+                        var subIconClass = xfEditor.escapeHtml(settings.toolbarIconsClass[subIndex] || "");
+                        var subIconTexts = xfEditor.escapeHtml(settings.toolbarIconTexts[subIndex] || "");
+                        var safeSubName = xfEditor.escapeHtml(String(subName));
                         
                         dropdownHTML += "<li>";
                         if (typeof settings.toolbarCustomIcons[subName] !== "undefined" && typeof settings.toolbarCustomIcons[subName] !== "function")
@@ -3290,14 +3300,14 @@
                         }
                         else
                         {
-                            dropdownHTML += "<a href=\"javascript:;\" title=\"" + subTitle + "\" unselectable=\"on\">";
+                            dropdownHTML += "<a href=\"javascript:;\" role=\"button\" title=\"" + subTitle + "\" unselectable=\"on\">";
                             if (subIsHeader)
                             {
-                                dropdownHTML += "<i class=\"fa " + subIconClass + "\" name=\""+subName+"\" unselectable=\"on\">" + subName.toUpperCase() + "</i> " + subTitle;
+                                dropdownHTML += "<i class=\"fa " + subIconClass + "\" name=\""+safeSubName+"\" unselectable=\"on\">" + safeSubName.toUpperCase() + "</i> " + subTitle;
                             }
                             else
                             {
-                                dropdownHTML += "<i class=\"fa " + subIconClass + "\" name=\""+subName+"\" unselectable=\"on\"></i> " + subTitle;
+                                dropdownHTML += "<i class=\"fa " + subIconClass + "\" name=\""+safeSubName+"\" unselectable=\"on\"></i> " + subTitle;
                             }
                             dropdownHTML += "</a>";
                         }
@@ -3316,7 +3326,8 @@
                         index = "unwatch";
                     }
                     
-                    var title     = settings.lang.toolbar[index];
+                    // ★ toolbarTitles 配置项优先级高于语言包文案（此前该配置声明了但从未被读取）
+                    var title     = (settings.toolbarTitles && settings.toolbarTitles[index]) || settings.lang.toolbar[index];
                     var iconTexts = settings.toolbarIconTexts[index];
                     var iconClass = settings.toolbarIconsClass[index];
                     
@@ -3325,6 +3336,11 @@
                     title     = (typeof title     === "undefined" || title === "") ? index : title;
                     iconTexts = (typeof iconTexts === "undefined") ? "" : iconTexts;
                     iconClass = (typeof iconClass === "undefined") ? "" : iconClass;
+                    // ★ 安全：语言包文案 / 图标类名 / 按钮名均可来自外部配置，写入属性前必须转义，防止属性注入
+                    var safeTitle = xfEditor.escapeHtml(String(title));
+                    var safeIconClass = xfEditor.escapeHtml(String(iconClass));
+                    var safeName = xfEditor.escapeHtml(String(name));
+                    var safeIconTexts = xfEditor.escapeHtml(String(iconTexts || ""));
 
                     var menuItem = pullRight ? "<li class=\"pull-right\">" : "<li>";
                     
@@ -3335,8 +3351,8 @@
                     else 
                     {
                         // ★ role=button + aria-label，屏幕阅读器可识别为按钮
-                        menuItem += "<a href=\"javascript:;\" role=\"button\" tabindex=\"0\" aria-label=\"" + title + "\" title=\"" + title + "\" unselectable=\"on\">";
-                        menuItem += "<i class=\"fa " + iconClass + "\" name=\""+name+"\" unselectable=\"on\">"+((isHeader) ? name.toUpperCase() : ( (iconClass === "") ? iconTexts : "") ) + "</i>";
+                        menuItem += "<a href=\"javascript:;\" role=\"button\" tabindex=\"0\" aria-label=\"" + safeTitle + "\" title=\"" + safeTitle + "\" unselectable=\"on\">";
+                        menuItem += "<i class=\"fa " + safeIconClass + "\" name=\""+safeName+"\" unselectable=\"on\">"+((isHeader) ? safeName.toUpperCase() : ( (iconClass === "") ? safeIconTexts : "") ) + "</i>";
                         menuItem += "</a>";
                     }
 
@@ -3348,8 +3364,8 @@
 
             toolbarMenu.html(menu);
             
-            toolbarMenu.find(".fa[name=lowercase]").closest("a").attr("title", settings.lang.toolbar.lowercase);
-            toolbarMenu.find(".fa[name=ucwords]").closest("a").attr("title", settings.lang.toolbar.ucwords);
+            toolbarMenu.find(".fa[name=lowercase]").closest("a").attr("title", xfEditor.escapeHtml(String((settings.toolbarTitles && settings.toolbarTitles.lowercase) || settings.lang.toolbar.lowercase || "lowercase")));
+            toolbarMenu.find(".fa[name=ucwords]").closest("a").attr("title", xfEditor.escapeHtml(String((settings.toolbarTitles && settings.toolbarTitles.ucwords) || settings.lang.toolbar.ucwords || "ucwords")));
             
             this.setToolbarHandler();
             this.setToolbarAutoFixed();
@@ -3611,11 +3627,11 @@
                 "<div class=\"" + classPrefix + "dialog-container\">",
                 (function() {
                     var logoHTML = (settings.logoURL && String(settings.logoURL).trim() !== "")
-                        ? "<img class=\"" + classPrefix + "logo-img\" src=\"" + settings.logoURL + "\" alt=\"logo\" />"
+                        ? "<img class=\"" + classPrefix + "logo-img\" src=\"" + xfEditor.escapeHtml(String(settings.logoURL)) + "\" alt=\"logo\" />"
                         : "<i class=\"xf_editor-logo xf_editor-logo-lg xf_editor-logo-color\"></i>";
                     return "<h1>" + logoHTML + " " + xfEditor.title + "<small>v" + xfEditor.version + "</small></h1>";
                 })(),
-                "<p>" + (lang.description || "") + "</p>",
+                "<p>" + xfEditor.escapeHtml(String(lang.description || "")) + "</p>",
                 "<p style=\"margin: 10px 0 20px 0;\">仓库地址：<a href=\"" + xfEditor.homePage + "\" target=\"_blank\">" + xfEditor.homePage + " <i class=\"fa fa-external-link\"></i></a></p>",
                 "<div style=\"background:#f6f8fa;border-radius:6px;padding:12px 16px;margin:12px 0;font-size:13px;line-height:1.7;\">",
                 "<strong>声明</strong><br>",
@@ -3652,6 +3668,7 @@
         
         infoDialogPosition : function() {
             var infoDialog = this.infoDialog;
+            if (!infoDialog || !infoDialog.length) return this;
             
 			var _infoDialogPosition = function() {
 				infoDialog.css({
@@ -3678,10 +3695,10 @@
         
         showInfoDialog : function() {
 
-            dom("html,body").css("overflow-x", "hidden");
-            
             var _this       = this;
 			var editor      = this.editor;
+            if (this._destroyed || !editor || !editor.length) return this;
+            dom("html,body").css("overflow-x", "hidden");
             var settings    = this.settings;         
 			var infoDialog  = this.infoDialog = editor.children("." + this.classPrefix + "dialog-info");
             
@@ -3712,6 +3729,7 @@
          */
         
         hideInfoDialog : function() {            
+            if (!this.infoDialog || !this.infoDialog.length) return this;
             dom("html,body").css("overflow-x", "");
             this.infoDialog.hide();
             this.mask.hide();
@@ -4333,12 +4351,27 @@
             // 因此不会与任何监听 data-theme 的 MutationObserver 形成反馈环（不会导致页面卡死）。
             // 这样所有使用 xfEditor 的页面在初始化后即可自动跟随整页主题切换，页面无需任何补丁。
             (function (self) {
+                // ★ 宿主主题跟随策略：只有当配置**未显式指定** theme / previewTheme / editorTheme 时才跟随宿主；
+                //   用户显式设置 theme:'dark' 等时必须保留（旧实现无条件 setTheme，把显式配置覆盖成 default）。
                 function applyHostTheme() {
                     var hostDark = (typeof document !== 'undefined' &&
                         document.documentElement.getAttribute('data-theme') === 'dark');
+                    var originalTheme = self._xfOriginalTheme;
+                    if (originalTheme) {
+                        // 显式配置了主题：永远保持配置，仅在宿主变化时记录但不覆盖
+                        return;
+                    }
                     self.setTheme(hostDark ? 'dark' : 'default');
                 }
-                // 先按当前宿主主题对齐一次
+                // 记录初始化时的显式主题配置（为空 / default 视为未指定）
+                if (settings.theme && settings.theme !== 'default') {
+                    self._xfOriginalTheme = settings.theme;
+                } else if (settings.previewTheme && settings.previewTheme !== 'default') {
+                    self._xfOriginalTheme = settings.previewTheme;
+                } else if (settings.editorTheme && settings.editorTheme !== 'default') {
+                    self._xfOriginalTheme = settings.editorTheme;
+                }
+                // 先按当前宿主主题对齐一次（仅在未显式指定主题时生效）
                 try { applyHostTheme(); } catch (e) {}
                 // 再监听后续主题切换
                 // ★ observer 存实例属性，重建前先断开；
@@ -4447,7 +4480,7 @@
             var codeMirror = this.codeMirror;
             
             // ★ 空守卫：CodeMirror 未就绪（尚未初始化或已销毁）时不执行布局计算，避免崩溃
-            if (!codeMirror) {
+            if (!codeMirror || this._destroyed) {
                 return this;
             }
             
@@ -4733,6 +4766,7 @@
             var _this            = this;
             var state            = this.state;
             var settings         = this.settings;
+            if (this._destroyed || !state || !settings) return this;
 
             if (this.timer === null && !(!settings.watch && state.preview))
             {
@@ -5648,9 +5682,9 @@
                 var s = _resizeState;
                 var newWidth = s.startWidth + (e.clientX - s.startX);
                 var newHeight = s.startHeight + (e.clientY - s.startY);
-                var ratio = s.startWidth / s.startHeight;
+                var ratio = (s.startHeight > 0) ? (s.startWidth / s.startHeight) : 1;
                 
-                if (e.shiftKey) {
+                if (e.shiftKey && ratio > 0) {
                     newHeight = newWidth / ratio;
                 }
                 
@@ -5668,6 +5702,7 @@
                 
                 var finalWidth = Math.round(s.img.width());
                 var finalHeight = Math.round(s.img.height());
+                if (!finalWidth || !finalHeight) return;
                 var occIdx = parseInt(s.wrapper.attr("data-image-occurrence"), 10) || 1;
                 _this.modifyImageSizeInMarkdown(s.imgSrc, s.img.attr("alt"), finalWidth, finalHeight, occIdx);
             });
@@ -5721,17 +5756,22 @@
                     e.stopPropagation();
                 });
                 
-                // 双击图片可编辑尺寸
+                // 双击图片可编辑尺寸（支持输入非正整数时回退当前值，取消任一步即放弃）
                 img.off("dblclick.xf_editor-img").on("dblclick.xf_editor-img", function(e) {
                     e.stopPropagation();
-                    var currentWidth = img.width();
-                    var currentHeight = img.height();
-                    var newWidth = prompt("输入宽度 (px):", currentWidth);
-                    var newHeight = prompt("输入高度 (px):", currentHeight);
-                    if (newWidth !== null && newHeight !== null) {
-                        var occIdx2 = parseInt(wrapper.attr("data-image-occurrence"), 10) || 1;
-                        _this.modifyImageSizeInMarkdown(imgSrc, img.attr("alt"), parseInt(newWidth) || currentWidth, parseInt(newHeight) || currentHeight, occIdx2);
-                    }
+                    var currentWidth = Math.round(img.width());
+                    var currentHeight = Math.round(img.height());
+                    if (!currentWidth || !currentHeight) return;
+                    var newWidthRaw = prompt("输入宽度 (px):", currentWidth);
+                    if (newWidthRaw === null) return;
+                    var newHeightRaw = prompt("输入高度 (px):", currentHeight);
+                    if (newHeightRaw === null) return;
+                    var parsedWidth = parseInt(newWidthRaw, 10);
+                    var parsedHeight = parseInt(newHeightRaw, 10);
+                    var finalWidth = (isFinite(parsedWidth) && parsedWidth > 0) ? parsedWidth : currentWidth;
+                    var finalHeight = (isFinite(parsedHeight) && parsedHeight > 0) ? parsedHeight : currentHeight;
+                    var occIdx2 = parseInt(wrapper.attr("data-image-occurrence"), 10) || 1;
+                    _this.modifyImageSizeInMarkdown(imgSrc, img.attr("alt"), finalWidth, finalHeight, occIdx2);
                 });
             });
         },
@@ -5759,41 +5799,55 @@
             // - (?:\s+"[^"]*")? 可选匹配标题部分
             // - (?:<(\d+),\s*(\d+)>)? 可选匹配尺寸后缀
             
-            var urlMatches = function(mUrl, srcUrl) {
-                // 去除尺寸后缀和查询参数
+            // ★ 匹配分级：先精确匹配（忽略尺寸后缀与查询串），命中数不足再降级为路径后缀匹配，
+            //   最后才使用文件名匹配。历史实现把三级匹配混在同一次扫描里，
+            //   当文档中同时存在 /a/logo.png 与 /b/logo.png 时，按文件名会把另一张图错改尺寸。
+            var urlMatchLayers = function(mUrl, srcUrl) {
                 var clean1 = mUrl.replace(/\s*=\s*\d+x\d+/, "").replace(/\?.*$/, "").trim();
                 var clean2 = srcUrl.replace(/\s*=\s*\d+x\d+/, "").replace(/\?.*$/, "").trim();
-                
-                // 1. 完全匹配
-                if (clean1 === clean2) return true;
-                
-                // 2. 路径后缀匹配（处理 ../ 相对路径）
-                if (clean1.endsWith(clean2) || clean2.endsWith(clean1)) return true;
-                
-                // 3. 文件名匹配（最后手段，可能有误匹配风险）
+                if (clean1 === clean2) return 1;                                   // 精确
+                if (clean1.endsWith(clean2) || clean2.endsWith(clean1)) return 2;  // 路径后缀
                 var file1 = clean1.split('/').pop();
                 var file2 = clean2.split('/').pop();
-                if (file1 && file2 && file1 === file2) return true;
-                
-                return false;
+                if (file1 && file2 && file1 === file2) return 3;                   // 文件名
+                return 0;
             };
-            
-            var matchCount = 0;
-            var newMarkdown = markdown.replace(
-                /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)(?:<(\d+),\s*(\d+)>)?/g,
-                function(match, mAlt, mUrl, mW, mH) {
-                            if (urlMatches(mUrl, src)) {
-                        matchCount++;
-                        if (matchCount === occurrence) {
-                            return "![" + (alt || mAlt) + "](" + mUrl + ")" + sizeStr;
-                        }
+            // 先统计各层级候选数，按「精确 > 后缀 > 文件名」选择当前 occurrence 对应的那一张
+            var candidateList = [];
+            var imgRe = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)(?:<(\d+),\s*(\d+)>)?/g;
+            var imgMatch;
+            while ((imgMatch = imgRe.exec(markdown)) !== null) {
+                var layer = urlMatchLayers(imgMatch[2], src);
+                if (layer > 0) candidateList.push({ index: imgMatch.index, length: imgMatch[0].length, layer: layer });
+            }
+            var candidate = null;
+            if (candidateList.length) {
+                var layerOrder = [1, 2, 3];
+                for (var li2 = 0; li2 < layerOrder.length && !candidate; li2++) {
+                    var layerPicked = [];
+                    for (var ci2 = 0; ci2 < candidateList.length; ci2++) {
+                        if (candidateList[ci2].layer === layerOrder[li2]) layerPicked.push(candidateList[ci2]);
                     }
-                    return match;
+                    if (layerPicked.length >= occurrence) candidate = layerPicked[occurrence - 1];
                 }
-            );
+                if (!candidate) candidate = candidateList[Math.min(occurrence, candidateList.length) - 1];
+            }
+            var newMarkdown = markdown;
+            if (candidate) {
+                var originalSegment = markdown.substr(candidate.index, candidate.length);
+                var altMatch = /^!\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)(?:<(\d+),\s*(\d+)>)?/.exec(originalSegment);
+                if (altMatch) {
+                    var keepAlt = alt || altMatch[1];
+                    var keepUrl = altMatch[2];
+                    var keepTitlePart = altMatch[3] || "";
+                    newMarkdown = markdown.substring(0, candidate.index)
+                        + "![" + keepAlt + "](" + keepUrl + keepTitlePart + ")" + sizeStr
+                        + markdown.substring(candidate.index + candidate.length);
+                }
+            }
 
             if (newMarkdown !== markdown) {
-                    if (this.timer && this.timer !== 0) { clearTimeout(this.timer); this.timer = null; }
+                if (this.timer && this.timer !== 0) { clearTimeout(this.timer); this.timer = null; }
                 
                 // 暂停双向同步滚动，防止内容更新触发滚动跳转
                 if (this.suspendSyncScroll) this.suspendSyncScroll();
@@ -5802,8 +5856,6 @@
                 var previewScroll = this.preview.scrollTop();
                 
                 cm.setValue(newMarkdown);
-                
-                    if (this.timer && this.timer !== 0) { clearTimeout(this.timer); this.timer = null; }
                 
                 // 保存编辑器滚动位置（需在 save 前恢复）
                 cm.scrollTo(editorScroll.left, editorScroll.top);
@@ -6112,16 +6164,24 @@
                 } else {
                     pdfDoc += printCss;
                 }
-                var pw = window.open("", "_blank");
-                if (!pw) {
+                var pw = null;
+                try { pw = window.open("", "_blank"); } catch (openErr) { pw = null; }
+                if (!pw || !pw.document) {
                     // 弹窗被拦截时降级：下载同名 HTML 供用户自行打印/转 PDF
                     triggerDownload(pdfDoc, "text/html", "html");
                     return this;
                 }
-                pw.document.open();
-                pw.document.write(pdfDoc);
-                pw.document.close();
-                try { pw.document.title = filename; } catch (e2) {}
+                try {
+                    pw.document.open();
+                    pw.document.write(pdfDoc);
+                    pw.document.close();
+                    try { pw.document.title = filename; } catch (e2) {}
+                } catch (writeErr) {
+                    // 写入新窗口失败（被拦截/跨域限制）时降级为 HTML 下载，避免静默失败
+                    try { pw.close(); } catch (closeErr) {}
+                    triggerDownload(pdfDoc, "text/html", "html");
+                    return this;
+                }
                 // 等待子系统资源（echarts/图表等）渲染完成后再唤起打印
                 setTimeout(function() {
                     try { pw.focus(); pw.print(); } catch (e3) {}
@@ -6378,8 +6438,9 @@
             // 与 regexs 中 superscript/subscript/supsub 保持一致，避免旧写法 ~...~ 误判
             r.supsub = /\^[\^]?[^\^\n\r]+\^[\^]?/.test(md) || /<<[^>\n]+>\^<[^>\n]+>>/.test(md);
 
-            // 文字对齐：-> / <- / 行首控制标记
-            r.textAlign = /^[ \t]*(->|<-)/m.test(md);
+            // 文字对齐：Unicode 标记（⁑居中⁑ / ⁑⁖左对齐⁖⁑ / ⠪右对齐⠪）
+            // 历史实现误检 "->" / "<-"（从未支持的语法），导致使用了对齐语法时返回 false
+            r.textAlign = /⁑(⁖)?[^\n]+?(⁖)?⁑|⠪[^\n]+?⠪/.test(md);
 
             // Badge 标签：%badge:...%
             r.badge = /%badge\s*:[^%]+%/.test(md);
@@ -6638,19 +6699,23 @@
             dom("body").append(mask);
 
             var lang = _this.settings.lang;
+            var safeRestoreDraftTitle = xfEditor.escapeHtml(String(lang.toolbar.restoreDraft || "恢复草稿"));
+            var safeDraftRestoreTip  = xfEditor.escapeHtml(String(lang.toolbar.draftRestoreTip || "检测到以下自动保存的草稿，点击任意草稿可恢复到编辑器："));
+            var safeDraftClearBtn    = xfEditor.escapeHtml(String(lang.toolbar.draftClearBtn || "清除所有"));
+            var safeDraftCancelBtn   = xfEditor.escapeHtml(String(lang.toolbar.draftCancelBtn || "暂不恢复"));
             // ★ 对话框语义 + 可访问名
             var dialogHtml = '<div id="' + dialogId + '" role="dialog" aria-modal="true" aria-labelledby="' + dialogId + '-title" class="xf_editor-dialog xf_editor-draft-dialog" style="display:block;opacity:0;transform:scale(0.9) translate(-50%, -50%);transition:all 300ms cubic-bezier(0.34, 1.56, 0.64, 1);">' +
                 '<div class="xf_editor-dialog-header">' +
-                '<strong id="' + dialogId + '-title" class="xf_editor-dialog-title">' + (lang.toolbar.restoreDraft || "恢复草稿") + ' <span style="font-size:12px;font-weight:normal;opacity:0.8;">(' + draftCount + ')</span></strong>' +
+                '<strong id="' + dialogId + '-title" class="xf_editor-dialog-title">' + safeRestoreDraftTitle + ' <span style="font-size:12px;font-weight:normal;opacity:0.8;">(' + draftCount + ')</span></strong>' +
                 '<a href="javascript:;" role="button" aria-label="关闭" tabindex="0" class="xf_editor-dialog-close" title="关闭">&times;</a>' +
                 '</div>' +
                 '<div class="xf_editor-dialog-content">' +
-                '<p class="xf_editor-draft-tip">' + (lang.toolbar.draftRestoreTip || "检测到以下自动保存的草稿，点击任意草稿可恢复到编辑器：") + '</p>' +
+                '<p class="xf_editor-draft-tip">' + safeDraftRestoreTip + '</p>' +
                 '<div class="xf_editor-draft-list">' + listHtml + '</div>' +
                 '</div>' +
                 '<div class="xf_editor-dialog-footer">' +
-                '<button type="button" class="xf_editor-draft-clear" title="清除所有保存的草稿">' + (lang.toolbar.draftClearBtn || "清除所有") + '</button>' +
-                '<button type="button" class="xf_editor-draft-cancel" title="关闭此对话框">' + (lang.toolbar.draftCancelBtn || "暂不恢复") + '</button>' +
+                '<button type="button" class="xf_editor-draft-clear" title="清除所有保存的草稿">' + safeDraftClearBtn + '</button>' +
+                '<button type="button" class="xf_editor-draft-cancel" title="关闭此对话框">' + safeDraftCancelBtn + '</button>' +
                 '</div>' +
                 '</div>';
 
@@ -8008,6 +8073,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('          if(next)addEvt(next,"click",function(e){e.preventDefault();e.stopPropagation();goTo(index+1);play();});');
             s.push('          var dots=$dom(".xf_editor-banner-dot",bn);');
             s.push('          for(var d=0;d<dots.length;d++){(function(dot){addEvt(dot,"click",function(e){e.preventDefault();e.stopPropagation();goTo(parseInt(getAttr(dot,"data-index"),10)||0);play();});})(dots[d]);}');
+            s.push('          var keyNav=function(el,fn){addEvt(el,"keydown",function(e){var k=e.key||"";var c=e.keyCode;if(k==="Enter"||k===" "||c===13||c===32){e.preventDefault();e.stopPropagation();fn();}});};');
+            s.push('          if(prev)keyNav(prev,function(){goTo(index-1);play();});');
+            s.push('          if(next)keyNav(next,function(){goTo(index+1);play();});');
+            s.push('          for(var dk=0;dk<dots.length;dk++){(function(dot){keyNav(dot,function(){goTo(parseInt(getAttr(dot,"data-index"),10)||0);play();});})(dots[dk]);}');
             s.push('          addEvt(bn,"mouseenter",stop);');
             s.push('          addEvt(bn,"mouseleave",play);');
             s.push('          var startX=0;');
@@ -8565,6 +8634,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // 统一清理编辑器运行时内部标记（两条路径共用，避免行为不一致）。
             //   这些属性仅用于编辑器内部状态，导出后既无意义又暴露实现细节。
             rawHTML = xfEditor._cleanRuntimeMarkers(rawHTML);
+            // ★ 与 getHTML 保持一致：剥离编辑器运行时注入的「代码复制」按钮，
+            //   否则裸片段/自包含导出会残留内部控件（独立页面会再次初始化自己的按钮）
+            rawHTML = rawHTML.replace(/<span\b[^>]*?\bxf_editor-code-copy-btn\b[^>]*>[^]*?<\/span>/gi, '');
 
             // 默认路径：返回清理后的预览 HTML，不做任何包裹
             // ★ 只有当「未开启任何增强项」时才走此路径；一旦显式指定 theme 也算增强。
@@ -8797,6 +8869,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         show : function(callback) {
             callback  = callback || function() {};
+            if (this._destroyed || !this.editor || !this.editor.length) return this;
             
             var _this = this;
             this.editor.show(0, function() {
@@ -8816,6 +8889,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         
         hide : function(callback) {
             callback  = callback || function() {};
+            if (this._destroyed || !this.editor || !this.editor.length) return this;
             
             var _this = this;
             this.editor.hide(0, function() {
@@ -8842,6 +8916,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var codeMirror       = this.codeMirror;
             var previewContainer = this.previewContainer;
             
+            if (this._destroyed || !codeMirror || !previewContainer || !editor || !editor.length) return this;
             if (["gfm", "markdown"].indexOf(settings.mode) < 0) {
                 return this;
             }
@@ -8978,6 +9053,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var preview          = this.preview;
             var toolbar          = this.toolbar;
             var settings         = this.settings;
+            if (this._destroyed || !editor || !editor.length) return this;
             var fullscreenClass  = this.classPrefix + "fullscreen";
             
             if (toolbar) {
@@ -9032,6 +9108,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var editor            = this.editor;
             var settings          = this.settings;
             var toolbar           = this.toolbar;
+            if (this._destroyed || !editor || !editor.length) return this;
             var fullscreenClass   = this.classPrefix + "fullscreen";  
             
             this.state.fullscreen = false;
@@ -9077,6 +9154,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var cm          = this.cm;
             var editor      = this.editor;
             var settings    = this.settings;
+            // ★ 空守卫：CodeMirror 未就绪 / 已销毁时直接返回，避免 "Cannot read properties of null"
+            if (!cm || !editor) return this;
             var selection   = cm.getSelection();
             var lang        = this.lang;
             var linkLang    = lang.dialog.link;
@@ -9120,6 +9199,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var cursor = cm.getCursor();
 
                 dialog = this.createDialog({
+                    name       : dialogName,
                     title      : linkLang.title,
                     width      : 380,
                     height     : 300,
@@ -9186,6 +9266,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var lang        = this.lang;
             var editor      = this.editor;
             var settings    = this.settings;
+            // ★ 空守卫：CodeMirror 未就绪 / 已销毁时直接返回
+            if (!cm || !editor) return this;
             var cursor      = cm.getCursor();
             var selection   = cm.getSelection();
             var dialogLang  = lang.dialog.referenceLink;
@@ -9716,6 +9798,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             this._dragBound = false;
 
             // 8. 重置编辑器状态
+            this._destroyed        = true;
             this.state.watching    = false;
             this.state.loaded      = false;
             this.state.preview     = false;
@@ -9803,6 +9886,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var _this = this;
             var editor = this;
             var settings = this.settings;
+            // ★ 空守卫：编辑器未初始化 / 已销毁时直接返回
+            if (this._destroyed || !settings || !this.editor || !this.editor.length) return this;
 
             // 避免同名对话框在 DOM 中累积，导致后续打开定位到旧的（空白）对话框
             if (this.editor && this.editor.find(".canvas-graffiti-dialog").length) {
@@ -12077,8 +12162,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var cm          = this.cm;
             var settings     = this.settings;
             var lang        = settings.lang;
-            var cursor      = cm.getCursor();
             var classPrefix = this.classPrefix;
+
+            // ★ 空守卫：CodeMirror 未就绪 / 已销毁时直接返回，避免对 null 调用 getCursor
+            if (!cm || this._destroyed) return this;
 
             if (!xfEditor.kaTeXLoaded) {
                 if (settings.autoLoadModules) {
@@ -12367,13 +12454,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 lockScreen : true,
                 mask       : true,
                 drag       : true,
-                buttons    : false,
-                overlay    : {
-                    show        : true,
-                    color       : "#fff",
-                    opacity     : 0.1
-                }
+                buttons    : false
             });
+            // 弹窗可聚焦且标记为对话框角色，便于屏幕阅读器识别
+            dialog.attr({ role : "dialog", "aria-modal" : "true", tabindex : "-1" });
             var formulaItems = dialog.find("." + classPrefix + "formula-item");
             var customInput = dialog.find("." + classPrefix + "formula-custom-input");
             var customBtn = dialog.find("." + classPrefix + "formula-custom-btn");
@@ -13252,23 +13336,34 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return cells;
         }
 
+        // ★ 代码占位符延迟渲染缓存：同一占位符在多个单元格/多次调用时只渲染一次，
+        //   避免每个单元格都重新 marked 解析所有代码块（表格含代码时的主要性能热点）。
+        var codeHtmlCache = {};
+        function getCodeHtml(cp, cellOpts) {
+            if (!cp || !cp.id) return "";
+            if (codeHtmlCache.hasOwnProperty(cp.id)) return codeHtmlCache[cp.id];
+            var codeHtml = xfEditor.marked(cp.html || "", cellOpts);
+            codeHtml = codeHtml.replace(/^<p(\s[^>]*)?>/, "").replace(/<\/p>\s*$/, "");
+            codeHtmlCache[cp.id] = codeHtml;
+            return codeHtml;
+        }
+
         function renderCell(content, cellOpts) {
             if (content === "") return "";
             var html = xfEditor.marked(content, cellOpts);
             // 单元格为行内内容，剥离 marked 自动包裹的 <p>
             html = html.replace(/^<p(\s[^>]*)?>/, "").replace(/<\/p>\s*$/, "");
             // 还原单元格内被保护的代码占位符（如 `a | b`）。
-            // 注意：此处必须将代码占位符「渲染为 HTML」（而非还原为原始 Markdown），
-            // 因为单元格已经过 marked 渲染，主流程的 restorePlaceholders 不会再二次解析；
-            // 若仅还原为原始 Markdown，代码会作为字面反引号文本输出，无法渲染为 <code>/<pre>。
-            if (codeProtection && codeProtection.placeholders && codeProtection.placeholders.length) {
+            // ★ 仅当 html 中确实包含占位符注释时才处理，普通单元格直接返回，
+            //   避免 O(单元格数 × 代码块数) 的无效 split/join。
+            if (html.indexOf("<!--xf_editor-cb-") >= 0 &&
+                codeProtection && codeProtection.placeholders && codeProtection.placeholders.length) {
                 for (var p = 0; p < codeProtection.placeholders.length; p++) {
                     var cp = codeProtection.placeholders[p];
-                    if (cp && cp.id) {
-                        var codeHtml = xfEditor.marked(cp.html || "", cellOpts);
-                        codeHtml = codeHtml.replace(/^<p(\s[^>]*)?>/, "").replace(/<\/p>\s*$/, "");
-                        html = html.split("<!--" + cp.id + "-->").join(codeHtml);
-                    }
+                    if (!cp || !cp.id) continue;
+                    if (html.indexOf("<!--" + cp.id + "-->") === -1) continue;
+                    var codeHtml = getCodeHtml(cp, cellOpts);
+                    html = html.split("<!--" + cp.id + "-->").join(codeHtml);
                 }
             }
             return html;
@@ -13937,7 +14032,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 var content = block.content;
                 var originalEnd = block.end;
                 var tabHtml = '<div class="xf_editor-tabs">';
-                var tabHeaders = '<ul class="xf_editor-tab-nav">';
+                var tabHeaders = '<ul class="xf_editor-tab-nav" role="tablist">';
                 var tabBodies = '<div class="xf_editor-tab-body">';
                 var tabIndex = 0;
                 var hasTabs = false;
@@ -14083,10 +14178,11 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         var tabContentHtml = xfEditor.marked(preprocessed.markdown, tabMarkedOptions);
                         tabContentHtml = xfEditor.restorePlaceholders(tabContentHtml, preprocessed.placeholders);
 
+                        // ★ a11y：tab 项可键盘聚焦（role=tab + aria-selected + tabindex），面板 role=tabpanel
                         var activeClass = (tabIndex === 0) ? ' class="active"' : '';
                         var activeBodyClass = (tabIndex === 0) ? ' class="xf_editor-tab-panel active"' : ' class="xf_editor-tab-panel"';
-                        tabHeaders += '<li' + activeClass + ' data-index="' + tabIndex + '">' + tabTitle + '</li>';
-                        tabBodies += '<div' + activeBodyClass + ' data-index="' + tabIndex + '">' + tabContentHtml + '</div>';
+                        tabHeaders += '<li role="tab" aria-selected="' + (tabIndex === 0 ? 'true' : 'false') + '" tabindex="' + (tabIndex === 0 ? '0' : '-1') + '"' + activeClass + ' data-index="' + tabIndex + '">' + tabTitle + '</li>';
+                        tabBodies += '<div role="tabpanel"' + activeBodyClass + ' data-index="' + tabIndex + '">' + tabContentHtml + '</div>';
                         tabIndex++;
                     }
 
@@ -14096,8 +14192,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         var preprocessed2 = xfEditor.preprocessMarkdownBlocks(contentRestored, options);
                         var defaultHtml = xfEditor.marked(preprocessed2.markdown, tabMarkedOptions);
                         defaultHtml = xfEditor.restorePlaceholders(defaultHtml, preprocessed2.placeholders);
-                        tabHeaders += '<li class="active" data-index="0">Tab1</li>';
-                        tabBodies += '<div class="xf_editor-tab-panel active" data-index="0">' + defaultHtml + '</div>';
+                        tabHeaders += '<li role="tab" aria-selected="true" tabindex="0" class="active" data-index="0">Tab1</li>';
+                        tabBodies += '<div role="tabpanel" class="xf_editor-tab-panel active" data-index="0">' + defaultHtml + '</div>';
                     }
 
                     tabHeaders += '</ul>';
@@ -15178,7 +15274,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                             bResultHtml += '<span class="xf_editor-banner-arrow xf_editor-banner-next" role="button" tabindex="0" aria-label="下一张">&#10095;</span>';
                             bResultHtml += '<div class="xf_editor-banner-dots">';
                             for (var bdi = 0; bdi < bItems.length; bdi++) {
-                                bResultHtml += '<span class="xf_editor-banner-dot' + (bdi === 0 ? ' active' : '') + '" data-index="' + bdi + '"></span>';
+                                bResultHtml += '<span role="button" tabindex="0" aria-label="第 ' + (bdi + 1) + ' 张" class="xf_editor-banner-dot' + (bdi === 0 ? ' active' : '') + '" data-index="' + bdi + '"></span>';
                             }
                             bResultHtml += '</div>';
                         }
@@ -15409,6 +15505,26 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var emailLinkReg    = regexs.emailLink;
         var pageBreakReg    = regexs.pageBreak;
 
+        // ★ 统一 TeX 内联渲染：$$...$$ 块级公式 + $...$ 行内公式，供 paragraph / tablecell / listitem / heading 共用。
+        //   历史实现只在 paragraph 与 tablecell 两处内联，导致列表项、标题、图片 alt、任务列表等上下文中的公式
+        //   完全不渲染（源码原样输出）。抽成单一函数后所有上下文一致。
+        markedRenderer.texInline = function(text) {
+            if (!settings.tex || !text) return text;
+            var restoreTeXBreaks = function(texText) {
+                return String(texText).replace(/<br\s*\/?>\s*/gi, " ");
+            };
+            var texHtml = text;
+            // $$...$$ 块级公式（行内块级）
+            texHtml = texHtml.replace(/\$\$([^$]+?)\$\$/g, function(match, content) {
+                return '<span class="' + xfEditor.classNames.tex + '" style="display:block;text-align:center;">' + restoreTeXBreaks(content.trim()) + '</span>';
+            });
+            // $...$ 行内公式
+            texHtml = texHtml.replace(/\$(?!\$)([^$]+?)\$(?!\$)/g, function(match, content) {
+                return '<span class="' + xfEditor.classNames.tex + '">' + restoreTeXBreaks(content) + '</span>';
+            });
+            return texHtml;
+        };
+
         markedRenderer.atLink = function(text) {
             // ★ 先占位保护已渲染的 HTML 标签（<a>/<img> 等），再处理正文 @。
             //   历史实现对「整段文本」直接做 atLinkReg/emailLinkReg 替换，而 marked 在
@@ -15617,6 +15733,16 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 });
             }
             
+            // ★ 内联徽章标签：%badge:文本% 或 %badge:类型:文本%（类型：new / info / warning / danger）
+            //   getUseTypes() 与 api-reference 文档已声明该语法且样式已预置，但渲染管线此前缺失实现，
+            //   导致 %badge:...% 原样输出。类型值限定白名单，文本做 HTML 转义防注入。
+            text = text.replace(/%badge(?:\s*:\s*([a-zA-Z]+))?\s*:\s*([^%\n]+)%/g, function(match, badgeType, badgeText) {
+                var allowedBadgeTypes = { "new": 1, "info": 1, "warning": 1, "danger": 1 };
+                var lowerBadgeType = badgeType ? String(badgeType).toLowerCase() : "";
+                var classSuffix = allowedBadgeTypes[lowerBadgeType] ? " badge-" + lowerBadgeType : "";
+                return '<span class="badge' + classSuffix + '">' + xfEditor.escapeHtml(String(badgeText).trim()) + '</span>';
+            });
+            
             return text;
         };
         
@@ -15694,12 +15820,31 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     tooltipType = typeMatch[1];
                     tooltipContent = tooltipBody.substring(typeMatch[0].length);
                     
-                            if (tooltipType === "image" || tooltipType === "iframe") {
+                    if (tooltipType === "image" || tooltipType === "iframe") {
                         // 图片和 iframe 类型：支持引号包围的 URL
                         if (tooltipContent.match(/^["']/) && tooltipContent.match(/["']$/)) {
                             tooltipContent = tooltipContent.replace(/^["']|["']$/g, '');
                         }
-                    } else if (tooltipType === "html") {
+                    }
+                    // ★ tooltip image / iframe 类型 URL 协议白名单校验：
+                    //   image 仅允许 http(s) / 协议相对 / 相对路径 / data:image 位图 base64（拒绝 svg / text/html / javascript）
+                    //   iframe 运行时已限定 http(s)（已在构建 tooltipHtml 时兜底为 about:blank），此处同步剔除危险协议
+                    //   避免 data-tooltip 属性里残留可执行 URL，也防止含引号/尖括号的值破坏属性结构
+                    if (tooltipType === "image" || tooltipType === "iframe") {
+                        var rawTipUrl = String(tooltipContent || "").trim();
+                        var tipUrlLower = rawTipUrl.toLowerCase().replace(/[\u0000-\u0020\u007f]+/g, "");
+                        var tipUrlDangerous = /^(javascript|vbscript|mocha|livescript|blob|file|jar|about|chrome|resource|filesystem):/.test(tipUrlLower)
+                            || /^data:/.test(tipUrlLower) && !/^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-ms-bmp);base64,/.test(tipUrlLower);
+                        if (tooltipType === "iframe" && !/^https?:\/\//i.test(rawTipUrl) && !tipUrlDangerous) {
+                            // iframe 仅支持 http(s)，其他一律置空（运行时也会兜底 about:blank）
+                            tooltipContent = "";
+                        } else if (tipUrlDangerous) {
+                            tooltipContent = "";
+                        } else {
+                            tooltipContent = rawTipUrl;
+                        }
+                    }
+                    if (tooltipType === "html") {
                         // HTML 类型：仅支持CSS选择器格式
                         var selector = tooltipContent;
                         
@@ -15933,6 +16078,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 .replace(/⁖⁑/g, "")             // 移除左对齐结束标记
                 .replace(/⠪/g, "")              // 移除右对齐标记
                 .replace(/~~/g, "")             // 移除删除线标记
+                // ★ 标题含公式时，protectTeXSyntax 会把 ^ / \ 替换为内部占位符；
+                //   TOC 文案与锚点 slug 不应泄漏占位符字符串，这里还原为可读符号
+                .replace(/EDITORMDCARETPLACEHOLDER9E4B/g, "^")
+                .replace(/EDITORMDBSLHPLACEHOLDER7F3A/g, "\\")
                 .replace(/<\/?[^>]+>/g, "");    // 移除 HTML 标签（span, em, strong 等）
             tocText = trim(tocText);
             // 若过滤后为空，回退到原始文本
@@ -15983,6 +16132,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             //   破坏 HTML 结构。修复：含链接时跳过 atLink（链接文本已由 marked 的 link renderer 处理），
             //   仅对纯文本标题调用 atLink。
             var displayText = (hasLinkReg.test(linkText)) ? text : this.atLink(text);
+            // 标题内公式同样渲染（历史实现遗漏，导致 # 标题 $a^2$ 原样输出）
+            if (settings.tex) displayText = this.texInline(displayText);
             headingHTML    += this.postProcessInline(displayText);
             headingHTML    += "</h" + level + ">";
 
@@ -16021,15 +16172,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     return "<p class=\"" + xfEditor.classNames.tex + "\" style=\"text-align:center;\">" + text + "</p>\n";
                 }
                 
-                // 段落内混合公式处理
-                // Step 1: 先处理 $$...$$ 块级公式（行内块级）
-                text = text.replace(/\$\$([^$]+?)\$\$/g, function(match, content) {
-                    return '<span class="' + xfEditor.classNames.tex + '" style="display:block;text-align:center;">' + restoreTeXBreaks(content.trim()) + '</span>';
-                });
-                // Step 2: 再处理 $...$ 行内公式（单美元符）
-                text = text.replace(/\$(?!\$)([^$]+?)\$(?!\$)/g, function(match, content) {
-                    return '<span class="' + xfEditor.classNames.tex + '">' + restoreTeXBreaks(content) + '</span>';
-                });
+                // 段落内混合公式处理（统一交由 texInline 处理，避免与其它上下文规则漂移）
+                text = this.texInline(text);
             }
             
             var tocHTML = "<div class=\"markdown-toc xf_editor-markdown-toc\">" + text + "</div>";
@@ -16171,22 +16315,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // 单元格内联语法补全 —— 与 paragraph 渲染器对齐，支持公式($..$ / $$..$$)渲染。
             // 注：接管表格渲染后(xfEditor._processTables)单元格已逐格走完整内联管线，
             // 此处作为兜底，确保任何未走接管路径的表格（如直接 marked 调用）也能渲染公式。
-            if (settings.tex) {
-                var restoreTeXBreaks = function(texText) {
-                    return texText.replace(/<br\s*\/?>\s*/gi, " ");
-                };
-                content = content.replace(/\$\$([^$]+?)\$\$/g, function(match, c) {
-                    return '<span class="' + xfEditor.classNames.tex + '" style="display:block;text-align:center;">' + restoreTeXBreaks(c.trim()) + '</span>';
-                });
-                content = content.replace(/\$(?!\$)([^$]+?)\$(?!\$)/g, function(match, c) {
-                    return '<span class="' + xfEditor.classNames.tex + '">' + restoreTeXBreaks(c) + '</span>';
-                });
-            }
+            if (settings.tex) content = this.texInline(content);
 
             return tag + this.postProcessInline(this.atLink(content)) + "</" + type + ">\n";
         };
 
         markedRenderer.listitem = function(text) {
+            // 列表项内的行内公式同样需要渲染（历史实现遗漏，列表内 $..$ 原样输出）
+            if (settings.tex) text = this.texInline(text);
             if (settings.taskList) 
             {
                 // Handle task list markers: [ ] (unchecked) and [x] (checked)
@@ -16770,6 +16906,154 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
      * @returns {String}   html          返回过滤的HTML
      */
     
+    /**
+     * 将「标签名后紧跟 /」规范化为空格（仅处理真正的标签起始位置）。
+     *
+     * 背景：浏览器解析 HTML5 时把 `/` 当作属性分隔符（<img/onerror=1> 等价于 <img onerror=1>），
+     * 后续基于 \s+on[a-z]+ 的事件属性正则检测不到。但该规范化只能在「标签起始」处做，
+     * 若对整个 HTML 字符串做全局替换，会把 `data-tooltip="&lt;svg/onload=1&gt;"` 这类
+     * 属性值内部的文本也改坏（导致属性值被截断，产生属性注入面）。
+     *
+     * @param   {String} html 待规范化的 HTML
+     * @returns {String}      规范化后的 HTML（属性值内部原样保留）
+     */
+    /**
+     * 把标签内部的引号属性值临时替换为占位符，防止后续的全局 HTML 正则
+     * （事件属性 / style / href 清洗等）误伤属性值中的文本内容。
+     * 例如 `data-tooltip="&lt;svg/onload=1&gt;"` 中的 `onload=` 是属性值文本，
+     * 不应被 `on[a-z]+=` 事件属性正则删除。返回 { html, values }，还原用 restoreAttrValues。
+     *
+     * @param   {String} html 已规范化的 HTML
+     * @returns {Object}      { html:骨架串, values:属性值数组 }
+     */
+    function protectAttributeValues(html) {
+        if (typeof html !== "string" || html.indexOf("=") === -1) return { html: html, values: [] };
+        var values = [];
+        var tokenPrefix = "\u0002XFAV";
+        var out = "";
+        var index = 0;
+        var length = html.length;
+        while (index < length) {
+            var lt = html.indexOf("<", index);
+            if (lt === -1) { out += html.slice(index); break; }
+            out += html.slice(index, lt);
+            if (html.substr(lt, 4) === "<!--") {
+                var commentEnd = html.indexOf("-->", lt + 4);
+                if (commentEnd === -1) { out += html.slice(lt); break; }
+                out += html.slice(lt, commentEnd + 3);
+                index = commentEnd + 3;
+                continue;
+            }
+            var tagMatch = /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.substr(lt, 64));
+            if (html.charAt(lt + 1) === "/" || html.charAt(lt + 1) === "!" || html.charAt(lt + 1) === "?" || !tagMatch) {
+                // 跳过非开标签：拷贝到最近 '>'（简单结构）
+                var simpleEnd = html.indexOf(">", lt + 1);
+                if (simpleEnd === -1) { out += html.slice(lt); break; }
+                out += html.slice(lt, simpleEnd + 1);
+                index = simpleEnd + 1;
+                continue;
+            }
+            var scan = lt + 1 + tagMatch[1].length;
+            var quote = "";
+            while (scan < length) {
+                var currentChar = html.charAt(scan);
+                if (quote) {
+                    if (currentChar === quote) quote = "";
+                    scan++;
+                    continue;
+                }
+                if (currentChar === '"' || currentChar === "'") { quote = currentChar; scan++; continue; }
+                if (currentChar === ">") break;
+                scan++;
+            }
+            if (scan >= length) { out += html.slice(lt); break; }
+            var rawTag = html.slice(lt, scan + 1);
+            // 在标签内部把 = "..." / = '...' 的值替换为占位符；占位符本身不含引号/尖括号/空格
+            var tagOut = rawTag.replace(/=\s*("[^"]*"|'[^']*')/g, function(wholeMatch, quotedValue) {
+                values.push(quotedValue);
+                return "=" + tokenPrefix + (values.length - 1) + "\u0002";
+            });
+            out += tagOut;
+            index = scan + 1;
+        }
+        return { html: out, values: values };
+    }
+
+    /**
+     * 还原 protectAttributeValues 生成的属性值占位符。
+     *
+     * @param   {String} html      处理后的骨架串
+     * @param   {Array}  values    占位符对应的原始引号值
+     * @returns {String}           还原后的 HTML
+     */
+    function restoreAttributeValues(html, values) {
+        if (!html || !values || !values.length) return html;
+        return html.replace(/\u0002XFAV(\d+)\u0002/g, function(all, indexStr) {
+            var val = values[parseInt(indexStr, 10)];
+            return val === undefined ? "" : val;
+        });
+    }
+
+    function normalizeTagSlashSpacing(html) {
+        if (typeof html !== "string" || html.indexOf("/") === -1) return html;
+        var out = "";
+        var index = 0;
+        var length = html.length;
+        while (index < length) {
+            var lt = html.indexOf("<", index);
+            if (lt === -1) { out += html.slice(index); break; }
+            out += html.slice(index, lt);
+            // 注释 / CDATA / DOCTYPE 原样输出到对应结束
+            if (html.substr(lt, 4) === "<!--") {
+                var commentEnd = html.indexOf("-->", lt + 4);
+                if (commentEnd === -1) { out += html.slice(lt); break; }
+                out += html.slice(lt, commentEnd + 3);
+                index = commentEnd + 3;
+                continue;
+            }
+            if (html.charAt(lt + 1) === "!" || html.charAt(lt + 1) === "?") {
+                var declEnd = html.indexOf(">", lt + 2);
+                if (declEnd === -1) { out += html.slice(lt); break; }
+                out += html.slice(lt, declEnd + 1);
+                index = declEnd + 1;
+                continue;
+            }
+            // 闭合标签 </x> 原样输出
+            if (html.charAt(lt + 1) === "/") {
+                var closeEnd = html.indexOf(">", lt + 2);
+                if (closeEnd === -1) { out += html.slice(lt); break; }
+                out += html.slice(lt, closeEnd + 1);
+                index = closeEnd + 1;
+                continue;
+            }
+            // 标签起始：<tag ...>
+            var tagNameMatch = /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.substr(lt, 64));
+            if (!tagNameMatch) { out += "<"; index = lt + 1; continue; }
+            var tagName = tagNameMatch[1];
+            var scan = lt + 1 + tagName.length;
+            var quote = "";
+            // 扫描到标签结束的 '>'
+            while (scan < length) {
+                var currentChar = html.charAt(scan);
+                if (quote) {
+                    if (currentChar === quote) quote = "";
+                    scan++;
+                    continue;
+                }
+                if (currentChar === '"' || currentChar === "'") { quote = currentChar; scan++; continue; }
+                if (currentChar === ">") break;
+                scan++;
+            }
+            if (scan >= length) { out += html.slice(lt); break; }
+            var rawTag = html.slice(lt, scan + 1);
+            // 只对「标签名后紧跟 /」一处做空格替换，保留其余属性与引号内容
+            rawTag = rawTag.replace(new RegExp("^<" + tagName + "/+"), "<" + tagName + " ");
+            out += rawTag;
+            index = scan + 1;
+        }
+        return out;
+    }
+
     xfEditor.filterHTMLTags = function(html, filters) {
         
         if (typeof html !== "string") {
@@ -16821,7 +17105,15 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         // ★ HTML 属性分隔符规范化。浏览器允许 '/' 充当属性名之间的分隔符，
         //   形如「img 后紧跟斜杠再写事件属性」的标签，会被浏览器解析为带该事件属性的元素，
         //   但 \s+on[a-z]+ 无法命中；统一收敛为标准空格分隔后再进入后续过滤。
-        html = html.replace(/<([a-z][a-z0-9-]*)\s*\//gi, "<$1 ");
+        // ★ 必须按「标签位置」处理，不能全局替换 —— 否则会把属性值内部的文本
+        //   （如 data-tooltip="<svg/onload=1>"）误当成标签分隔符而破坏属性值。
+        html = normalizeTagSlashSpacing(html);
+        // ★ 属性值占位保护：后续的全局正则（on* 事件属性 / style / href 清洗等）只应作用于
+        //   真实属性名，不得误伤属性值文本（如 data-tooltip="&lt;svg/onload=1&gt;" 中的 onload=）。
+        //   href/src 清洗需要读取原始 URL 值做协议判断，因此单独处理：先还原后再做 href/src 清洗。
+        var attrValueGuard = protectAttributeValues(html);
+        html = attrValueGuard.html;
+        var attrValueGuardApplied = attrValueGuard.values.length > 0;
 
         /** 实体解码：优先使用浏览器 DOM 解码器保证与渲染端一致，沙箱回退到扩展正则。 */
         var entityDecoder = null;
@@ -16908,6 +17200,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             html = html.replace(xfEditor._dangerTagRules[dt].self, "");
         }
         
+        // ★ 先还原属性值占位符，下面 href/src 清洗需要读取并重写属性值；
+        //   处理完 href/src 后再重新保护，避免后续的 style 等正则误伤属性值。
+        if (attrValueGuardApplied) {
+            html = restoreAttributeValues(html, attrValueGuard.values);
+            attrValueGuardApplied = false;
+        }
+
         // ★ 清洗 href/src。按引号类型完整捕获属性值（含空格，修复
         //   `<img src="my photo.png">` 被截断为 `src="my" photo.png` 的误伤），
         //   并用与浏览器一致的实体解码结果统一做黑名单与协议白名单判断，
@@ -16951,27 +17250,12 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return attr + '="' + url.replace(/"/g, "&quot;") + '"';
         });
         
-        // 移除危险的事件属性（始终执行）
-        for (var da = 0; da < xssWhitelist.dangerousAttributes.length; da++) {
-            var dAttr = xssWhitelist.dangerousAttributes[da];
-            var dAttrReg = new RegExp("[\\s\\/]+" + dAttr + "\\s*=\\s*['\"][^'\"]*['\"]", "gi");
-            html = html.replace(dAttrReg, "");
-            // 处理不带引号的属性值
-            var dAttrReg2 = new RegExp("[\\s\\/]+" + dAttr + "\\s*=\\s*[^\\s>]*", "gi");
-            html = html.replace(dAttrReg2, "");
-        }
-
-        // ★ 枚举黑名单无法穷尽所有事件属性（onpointerover / ontoggle /
-        //   onfocusin / onanimationcancel ... 层出不穷）。这里按 ^on[a-z]+ 通配兜底，
-        //   一次性移除任意事件处理器，彻底堵死事件属性 XSS 通道。
-        //   同时匹配带引号 / 不带引号 / 单引号三种属性值形式。
-        // ★ '/' 也是合法的属性分隔符，必须一并纳入事件属性匹配。
-        html = html.replace(/[\s\/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-        
         // 移除 style 属性中的 expression 和 behavior（IE 特有的 XSS 向量，始终执行）
         // ★ 加固：新增 url(javascript:)、url(data:text/html)、@import 等 CSS 载荷过滤。
         //   这些写法可让 CSS 在解析阶段触发脚本/外链加载，常被用于绕过纯标签黑名单。
         // ★ 覆盖无引号 style 属性，并补 data:image/svg 载荷。
+        // 注：此处作用于「已还原属性值」的 HTML（二次保护尚未应用），
+        //     style 属性名与值都能被匹配；随后下面的 on* 删除走骨架保护态。
         html = html.replace(/\bstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, function(match) {
             var sanitized = match.replace(/expression\s*\(/gi, "expr-invalid(");
             sanitized = sanitized.replace(/behavior\s*:/gi, "behavior-invalid:");
@@ -16989,6 +17273,33 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             return sanitized;
         });
 
+        // ★ href/src 清洗完成，重新对属性值占位保护，避免下面的 on* 全局正则误伤属性值文本
+        var attrValueGuard2 = protectAttributeValues(html);
+        html = attrValueGuard2.html;
+        var attrValueGuard2Applied = attrValueGuard2.values.length > 0;
+
+        // 移除危险的事件属性（始终执行）
+        for (var da = 0; da < xssWhitelist.dangerousAttributes.length; da++) {
+            var dAttr = xssWhitelist.dangerousAttributes[da];
+            var dAttrReg = new RegExp("[\\s\\/]+" + dAttr + "\\s*=\\s*['\"][^'\"]*['\"]", "gi");
+            html = html.replace(dAttrReg, "");
+            // 处理不带引号的属性值
+            var dAttrReg2 = new RegExp("[\\s\\/]+" + dAttr + "\\s*=\\s*[^\\s>]*", "gi");
+            html = html.replace(dAttrReg2, "");
+        }
+
+        // ★ 枚举黑名单无法穷尽所有事件属性（onpointerover / ontoggle /
+        //   onfocusin / onanimationcancel ... 层出不穷）。这里按 ^on[a-z]+ 通配兜底，
+        //   一次性移除任意事件处理器，彻底堵死事件属性 XSS 通道。
+        //   同时匹配带引号 / 不带引号 / 单引号三种属性值形式。
+        // ★ '/' 也是合法的属性分隔符，必须一并纳入事件属性匹配。
+        html = html.replace(/[\s\/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+        
+        // ★ 还原第二处属性值占位符（在事件属性 / style 清洗之后）
+        if (attrValueGuard2Applied) {
+            html = restoreAttributeValues(html, attrValueGuard2.values);
+            attrValueGuard2Applied = false;
+        }
         // ★ 还原被保护的 <pre>/<code> 块必须在早期返回之前（而不是之后）
         // 否则 htmlDecode: true/false（typeof !== "string"）时会跳过还原，导致代码块消失！
         for (var xpi = 0; xpi < xssProtectedBlocks.length; xpi++) {
@@ -17778,6 +18089,20 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 clearTimeout(trigger.data("tooltip-timer"));
             });
             trigger.on("focus", showTooltip).on("blur", hideTooltip);
+            // ★ 键盘 ESC 关闭（鼠标悬停触发的弹窗也可用）
+            tooltip.on("keydown", function(e) {
+                if (e.key === "Escape" || e.keyCode === 27) {
+                    clearTimeout(trigger.data("tooltip-timer"));
+                    tooltip.removeClass("show").css("display", "none");
+                    var escBlob = tooltip.attr("data-blob-url");
+                    if (escBlob) {
+                        try { (window.URL || window.webkitURL).revokeObjectURL(escBlob); } catch (escErr) {}
+                        tooltip.removeAttr("data-blob-url");
+                    }
+                }
+            });
+            // ★ 语义：popup 声明为 tooltip 角色
+            tooltip.attr("role", "tooltip");
 
             trigger.attr("data-tooltip-initialized", "true");
         });
@@ -17881,6 +18206,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 //   现改为等待容器可见（rAF 轮询，上限约 25 秒）后再渲染。
                 var fcAttempt = function(remaining) {
                     if (fc.attr("data-fc-initialized") === "true") return;
+                    // ★ 节点已脱离文档（预览重渲染/编辑器销毁）时立即终止重试，避免 rAF 空转 ~25 秒
+                    if (!fc[0] || !fc[0].isConnected) return;
                     var fcHidden = false, fcWidth = 0;
                     try { fcHidden = fc.is(":hidden"); fcWidth = fc.width(); } catch(e) { fcHidden = true; }
                     if (fcHidden || fcWidth === 0) {
@@ -18109,17 +18436,45 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             if (firstPanel.length > 0) {
                 setTimeout(function() { reInitHiddenContent(firstPanel, settings, editorRef); }, 50);
             }
-            nav.off("click", "li").on("click", "li", function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                var li = dom(this);
+            var activateTab = function(li) {
                 var index = li.attr("data-index");
-                nav.find("li").removeClass("active");
-                li.addClass("active");
+                nav.find("li").removeClass("active").attr("aria-selected", "false").attr("tabindex", "-1");
+                li.addClass("active").attr("aria-selected", "true").attr("tabindex", "0");
                 bodyEl.find(".xf_editor-tab-panel").removeClass("active");
                 var panel = bodyEl.find('.xf_editor-tab-panel[data-index="' + index + '"]');
                 panel.addClass("active");
                 setTimeout(function() { reInitHiddenContent(panel, settings, editorRef); }, 50);
+            };
+            nav.off("click", "li").on("click", "li", function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                activateTab(dom(this));
+            });
+            // ★ 键盘导航：← → 切换相邻 tab，Home/End 跳首尾
+            nav.off("keydown", "li").on("keydown", "li", function(e) {
+                var key = e.key || "";
+                var code = e.keyCode;
+                var isLeft = (key === "ArrowLeft" || code === 37);
+                var isRight = (key === "ArrowRight" || code === 39);
+                var isHome = (key === "Home" || code === 36);
+                var isEnd = (key === "End" || code === 35);
+                if (!isLeft && !isRight && !isHome && !isEnd) return;
+                var tabsList = nav.find("li");
+                if (!tabsList.length) return;
+                var currentIdx = parseInt(dom(this).attr("data-index"), 10);
+                if (isNaN(currentIdx)) currentIdx = tabsList.toArray().indexOf(this);
+                var nextIdx = currentIdx;
+                if (isLeft) nextIdx = (currentIdx - 1 + tabsList.length) % tabsList.length;
+                else if (isRight) nextIdx = (currentIdx + 1) % tabsList.length;
+                else if (isHome) nextIdx = 0;
+                else if (isEnd) nextIdx = tabsList.length - 1;
+                e.preventDefault();
+                e.stopPropagation();
+                var nextLi = tabsList.eq(nextIdx);
+                if (nextLi.length) {
+                    activateTab(nextLi);
+                    try { nextLi[0].focus(); } catch (focusErr) {}
+                }
             });
             tabs.attr("data-initialized", "true");
         });
@@ -18199,6 +18554,25 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 banner.on("click", ".xf_editor-banner-dot", function(e) {
                     e.preventDefault(); e.stopPropagation();
                     goTo(parseInt(dom(this).attr("data-index"), 10) || 0); play();
+                });
+                // ★ 键盘可达：箭头与圆点支持 Enter/Space 激活；圆点支持左右键切换
+                banner.on("keydown", ".xf_editor-banner-prev, .xf_editor-banner-next, .xf_editor-banner-dot", function(e) {
+                    var key = e.key || "";
+                    var code = e.keyCode;
+                    var isActivate = (key === "Enter" || key === " " || code === 13 || code === 32);
+                    var isLeftKey = (key === "ArrowLeft" || code === 37);
+                    var isRightKey = (key === "ArrowRight" || code === 39);
+                    if (!isActivate && !isLeftKey && !isRightKey) return;
+                    e.preventDefault(); e.stopPropagation();
+                    var target = dom(this);
+                    if (target.hasClass("xf_editor-banner-prev")) { goTo(index - 1); play(); return; }
+                    if (target.hasClass("xf_editor-banner-next")) { goTo(index + 1); play(); return; }
+                    var targetIdx = parseInt(target.attr("data-index"), 10) || 0;
+                    if (isLeftKey) targetIdx = (targetIdx - 1 + count) % count;
+                    else if (isRightKey) targetIdx = (targetIdx + 1) % count;
+                    goTo(targetIdx); play();
+                    var dotNode = banner.find('.xf_editor-banner-dot[data-index="' + ((targetIdx + count) % count) + '"]')[0];
+                    if (dotNode) { try { dotNode.focus(); } catch (dotFocusErr) {} }
                 });
                 // 悬停暂停自动播放
                 banner.on("mouseenter", stop).on("mouseleave", play);
@@ -18613,13 +18987,16 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var markdownParsed = xfEditor._renderMarkdownPipeline(markdownDoc, markedOptions, rendererOptions, settings);
         
         // ★ 重复调用同一容器时必须先清空旧渲染结果，否则内容累积。
-        //   保存源文本 textarea 引用与值，清空后按需恢复，保证幂等性。
+        //   保留 textarea 时重建并写入本次实际渲染的 markdownDoc（而非旧 textarea 内容，
+        //   否则第二次传入新的 markdown 参数会把旧源码写回 textarea）。
+        //   markdownSourceCode 关闭时不保留 textarea，仅用闭包变量保存本次源文，保证 getMarkdown() 可用。
         var saveSourceOn = !!settings.markdownSourceCode && saveTo.length > 0;
-        var savedSourceText = saveSourceOn ? saveTo.val() : "";
         div.empty();
+        var activeSourceTextarea = null;
         if (saveSourceOn) {
             div.append("<textarea></textarea>");
-            div.find("textarea").val(savedSourceText == null ? "" : savedSourceText);
+            activeSourceTextarea = div.find("textarea");
+            activeSourceTextarea.val(markdownDoc);
         }
         
         div.addClass("xf_editor markdown-body " + this.classPrefix + "html-preview").append(markdownParsed);
@@ -18761,7 +19138,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         }
         
         div.getMarkdown = function() {            
-            return saveTo.val();
+            // 保留 textarea 时优先取用户/外部改动后的当前值；否则返回本次渲染的 markdown 参数
+            if (activeSourceTextarea && activeSourceTextarea.length) return activeSourceTextarea.val();
+            return markdownDoc;
         };
         
         return div;
@@ -18811,7 +19190,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         callback   = callback || function() {};
         
         this.loadScript(fileName, function() {
-            xfEditor.loadFiles.plugin.push(fileName);
+            // 失败记录由 loadScript 写入 failed/failedJS；若本次加载失败则不写入已加载列表，
+            // 否则后续调用会误判插件已加载并跳过重新加载。
+            var normalizedName = (fileName || "").replace(/^\.\//, "").replace(/[?#].*$/, "");
+            var failed = (xfEditor.loadFiles.failedJS && xfEditor.loadFiles.failedJS.indexOf(normalizedName) >= 0);
+            if (!failed && xfEditor.loadFiles.plugin.indexOf(fileName) < 0) {
+                xfEditor.loadFiles.plugin.push(fileName);
+            }
             callback();
         }, into);
     };
@@ -18884,7 +19269,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var css    = document.createElement("link");
         css.type   = "text/css";
         css.rel    = "stylesheet";
-        
+        // ★ 先在挂入 DOM 前绑定 onload/onerror 再赋值 href，避免缓存命中时错过 onload 回调
         css.onload = function() {
             // 检测 CSS 样式表是否真正可用（某些浏览器 404 也会触发 onload）
             try {
@@ -18900,8 +19285,6 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             if (pi >= 0) xfEditor.loadFiles.pendingCSS.splice(pi, 1);
             xfEditor._flushLoadQueue(xfEditor.loadFiles.pendingQueuesCSS, normalizedName);
         };
-
-        css.href   = (/\.css(?:[?#]|$)/i.test(fileName)) ? fileName : (fileName + ".css");
 
         // 优雅处理 CSS 加载失败（避免静默失败且便于排查 404）
         css.onerror = function() {
@@ -18921,6 +19304,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             // 即使加载失败也统一刷新排队回调，避免加载链中断
             xfEditor._flushLoadQueue(xfEditor.loadFiles.pendingQueuesCSS, normalizedName);
         };
+
+        // href 最后赋值：此时两个处理器均已就绪
+        css.href   = (/\.css(?:[?#]|$)/i.test(fileName)) ? fileName : (fileName + ".css");
 
         if(into === "head") {
             document.getElementsByTagName("head")[0].appendChild(css);
@@ -18998,10 +19384,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             xfEditor._flushLoadQueue(xfEditor.loadFiles.pendingQueuesJS, normalizedName);
         };
 
-        if (into === "head") {
-            document.getElementsByTagName("head")[0].appendChild(script);
-        } else {
-            document.body.appendChild(script);
+        // ★ onload/onerror 已在赋值 src 之前绑定，可直接挂载（避免脚本缓存命中时回调丢失）
+        var container = (into === "head") ? document.getElementsByTagName("head")[0] : document.body;
+        if (container && container.appendChild) {
+            container.appendChild(script);
         }
     };
     
@@ -19186,7 +19572,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         options          = deepMerge( defaults, options);
         
         var self        = this;
-        var editor       = this.editor;
+        var editor       = this && this.editor;
+        // ★ 空守卫：静态/未挂载实例调用 createDialog 时返回空集合，避免 "Cannot read properties of undefined (reading 'append')"
+        if (!editor || !editor.length) return xfEditor.dom([]);
         var classPrefix  = xfEditor.classPrefix;
         var guid         = (new Date()).getTime();
         var dialogName   = ( (options.name === "") ? classPrefix + "dialog-" + guid : options.name);
@@ -19222,6 +19610,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         editor.append(html);
 
         var dialog = editor.find("." + dialogName);
+        // 无障碍：标记对话框角色，辅助技术可识别为模态对话框
+        dialog.attr({ role : "dialog", "aria-modal" : "true" });
 
         dialog.lockScreen = function(lock) {
             if (options.lockScreen)
@@ -19279,15 +19669,42 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var dialogNs = "resize.xf_editor-dialog." + self._uid + "." + (++xfEditor._dialogSeq);
         dom(window).off(dialogNs).on(dialogNs, dialogPosition);
 
+        // 统一关闭对话框：解绑定位监听、恢复页面滚动、隐藏遮罩并触发关闭后置钩子
         var closeDialog = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
+            if (e && typeof e.preventDefault === "function") {
+                e.preventDefault();
+                e.stopPropagation();
+            }
             dom(window).off(dialogNs);
+            if (dialog._escNs) { dom(document).off(dialog._escNs); dialog._escNs = null; }
             dialog.hide().lockScreen(false).hideMask();
+            if (typeof options.onClose === "function") {
+                try { options.onClose.call(dialog); } catch (closeErr) {
+                    if (typeof console !== "undefined" && console.error) console.error("[xfEditor] dialog onClose error:", closeErr);
+                }
+            }
         };
+        dialog.close = closeDialog;
         dialog.children("." + classPrefix + "dialog-close").on(mouseOrTouch("click", "touchend"), closeDialog).on("keydown", function(e) {
             if (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32) closeDialog(e);
         });
+        // Esc 关闭：仅当当前对话框可见且位于最上层时响应，避免嵌套对话框被一次性全部关闭
+        var escNs = "keydown.xf_editor-dialogesc." + self._uid + "." + (++xfEditor._dialogSeq);
+        var onDialogEsc = function(e) {
+            var isEsc = e.key === "Escape" || e.key === "Esc" || e.keyCode === 27;
+            if (!isEsc || dialog.css("display") === "none") return;
+            var topDialog = null;
+            var allDialogs = editor.find("." + classPrefix + "dialog");
+            for (var di = 0; di < allDialogs.length; di++) {
+                var candidate = allDialogs[di];
+                if (!candidate || candidate.style.display === "none") continue;
+                var candidateZ = parseInt(candidate.style.zIndex, 10) || 0;
+                if (!topDialog || candidateZ >= topDialog.z) topDialog = { node: candidate, z: candidateZ };
+            }
+            if (topDialog && topDialog.node === dialog[0]) closeDialog(e);
+        };
+        dom(document).off(escNs).on(escNs, onDialogEsc);
+        dialog._escNs = escNs;
 
         if (typeof options.buttons === "object")
         {
@@ -19489,7 +19906,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         var hour    = addZero(date.getHours());
         var min     = addZero(date.getMinutes());
         var second  = addZero(date.getSeconds());
-        var ms      = addZero(date.getMilliseconds()); 
+        var msValue = date.getMilliseconds();
+        // ★ 毫秒固定 3 位（012 / 006 / 500）；历史实现误用两位 addZero，6 毫秒输出 "06" 而非 "006"
+        var ms      = msValue < 10 ? "00" + msValue : (msValue < 100 ? "0" + msValue : String(msValue));
         var datefmt = "";
 
         var ymd     = year2 + "-" + month + "-" + day;
@@ -19843,7 +20262,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
 
         isSelfPreviewScroll: function() {
             var state = this.state;
-            if (state.expectPreview == null) return false;
+            if (state.expectPreview == null || !this.preview) return false;
             var age = this.now() - state.expectPreviewTs;
             if (age > 300 || Math.abs(this.preview.scrollTop - state.expectPreview) > 4) {
                 state.expectPreview = null;

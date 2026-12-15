@@ -74,6 +74,7 @@
                 columns          : "Multi-column",
                 tooltip          : "Tooltip",
                 color            : "Text Color",
+                formula          : "Insert Formula",
                 "bg-color"       : "Background Color",
                 draft            : "Draft",
                 restoreDraft     : "Restore Draft",

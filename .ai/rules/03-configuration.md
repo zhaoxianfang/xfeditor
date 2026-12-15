@@ -56,6 +56,7 @@
 | `toolbarAutoFixed` | `true` | 滚动固定 |
 | `toolbarIcons` | `"full"` | `"full"` / `"simple"` / `"mini"` 或自定义数组 |
 | `toolbarDropdown` | `true` | 下拉分组 |
+| `toolbarTitles` | `{}` | 自定义按钮 hover / aria-label 提示（优先级高于语言包） |
 | `toolbarCustomIcons` / `toolbarHandlers` | `{}` | 自定义按钮与处理器 |
 | `codeFold` | `false` | 代码折叠 |
 | `gotoLine` | `true` | 跳转到行 |

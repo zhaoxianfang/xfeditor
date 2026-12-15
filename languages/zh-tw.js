@@ -74,6 +74,7 @@
                 columns          : "多欄排版",
                 tooltip          : "懸浮提示",
                 color            : "文字顏色",
+                formula          : "插入公式",
                 "bg-color"       : "背景顏色",
                 draft            : "草稿",
                 restoreDraft     : "恢復草稿",
