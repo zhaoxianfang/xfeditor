@@ -1051,6 +1051,12 @@ hr.xf_editor-page-break {
     cursor: help;
     position: relative;
     display: inline;
+    transition: color .15s, border-color .15s;
+
+    &:hover {
+        color: #1a6fd6;
+        border-bottom-color: #1a6fd6;
+    }
 
     &:focus {
         outline: 2px solid #2C7EEA;
@@ -1066,34 +1072,41 @@ hr.xf_editor-page-break {
     color: #333;              // ★ 深色文字
     padding: 0;               // ★ padding 为 0
     margin: 0;                // ★ margin 为 0
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 13px;
-    line-height: 1.5;
-    max-width: 320px;
+    line-height: 1.6;
+    max-width: 340px;
     word-wrap: break-word;
     display: none;
     opacity: 0;
-    transition: opacity 0.2s;
+    transition: opacity .18s ease, transform .18s ease;
+    transform: translateY(2px);
     pointer-events: auto;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, .16), 0 2px 6px rgba(15, 23, 42, .08);
+    will-change: opacity, transform;
 
     &.show {
         opacity: 1;
+        transform: translateY(0);
     }
 
-    // Text content — 纯文本类型保持黑色背景
+    // Text content — 纯文本类型保持深色背景
     &#{$prefix}tooltip-text {
-        background: #1e1e1e;
-        color: #d4d4d4;
+        background: #1f2937;
+        color: #e5e7eb;
+        max-width: 360px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
     }
 
     #{$prefix}tooltip-text-content {
         white-space: pre-wrap;
-        background: #1e1e1e;
-        color: #d4d4d4;
-        padding: 10px 16px;
-        border-radius: 8px;
+        background: #1f2937;
+        color: #e5e7eb;
+        padding: 10px 14px;
+        border-radius: 10px;
         display: inline-block;
+        font-size: 13px;
+        line-height: 1.6;
     }
 
     // Image/iframe tooltip — 白色背景
@@ -1107,6 +1120,7 @@ hr.xf_editor-page-break {
         pointer-events: auto;
         min-width: 100px;
         min-height: 60px;
+        overflow: visible;
 
         img {
             display: block;
@@ -1114,16 +1128,18 @@ hr.xf_editor-page-break {
             max-height: 220px;
             width: auto;
             height: auto;
-            border-radius: 4px;
+            border-radius: 10px;
             object-fit: contain;
+            background: #fff;
         }
 
         iframe {
             display: block;
             width: 340px;
             height: 210px;
-            border-radius: 4px;
+            border-radius: 10px;
             background: #fff;
+            border: 0;
         }
     }
 
@@ -1170,107 +1186,105 @@ hr.xf_editor-page-break {
         align-items: center;
         justify-content: center;
         padding: 20px;
-        color: #999;
+        color: #94a3b8;
         font-size: 12px;
         background: #fff;
     }
-    
-    // ★ Tooltip 最大化/关闭按钮
+
+    // ★ Tooltip 最大化/关闭按钮（悬浮时才显示，避免遮挡内容）
     #{$prefix}tooltip-max-btn,
     #{$prefix}tooltip-close-btn {
         position: absolute;
-        top: 5px;
+        top: 6px;
         z-index: 10001;
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         border: none;
-        border-radius: 3px;
-        font-size: 12px;
-        line-height: 22px;
+        border-radius: 6px;
+        font-size: 13px;
+        line-height: 24px;
         text-align: center;
         cursor: pointer;
-        opacity: 0.6;
-        transition: opacity 0.15s;
+        opacity: 0;
+        transition: opacity .15s, background .15s, color .15s;
         padding: 0;
-        color: #666;
-        background: rgba(255, 255, 255, 0.85);
-        
+        color: #475569;
+        background: rgba(255, 255, 255, .9);
+        box-shadow: 0 1px 4px rgba(15, 23, 42, .16);
+
         &:hover {
             opacity: 1;
         }
     }
-    
+
+    &:hover #{$prefix}tooltip-max-btn,
+    &:hover #{$prefix}tooltip-close-btn,
+    &:focus-within #{$prefix}tooltip-max-btn,
+    &:focus-within #{$prefix}tooltip-close-btn {
+        opacity: 1;
+    }
+
     #{$prefix}tooltip-close-btn {
-        right: 5px;
-        
+        right: 6px;
+
         &:hover {
-            background: #e74c3c;
+            background: #ef4444;
             color: #fff;
         }
     }
-    
+
     #{$prefix}tooltip-max-btn {
-        right: 30px;
+        right: 34px;
         font-size: 14px;
-        
+
         &:hover {
-            background: #3498db;
+            background: #3b82f6;
             color: #fff;
         }
     }
 }
 
-// Arrow styles
+// Arrow styles — 旋转 45° 的菱形，继承弹窗背景色
 #{$prefix}tooltip-arrow {
     position: absolute;
     left: 50%;
-    margin-left: -8px;
-    width: 0;
-    height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
+    margin-left: -7px;
+    width: 14px;
+    height: 14px;
     z-index: 10000;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    background: inherit;
+    box-shadow: 2px 2px 4px rgba(15, 23, 42, .12);
+    pointer-events: none;
 }
 
 #{$prefix}tooltip-arrow-bottom #{$prefix}tooltip-arrow {
-    top: 100%;
-    border-top: 7px solid #1e1e1e;
+    bottom: -6px;
+    top: auto;
 }
 
 #{$prefix}tooltip-arrow-top #{$prefix}tooltip-arrow {
-    bottom: 100%;
-    border-bottom: 7px solid #1e1e1e;
+    top: -6px;
+    bottom: auto;
 }
 
-// Image/iframe arrow colors (white background)
-#{$prefix}tooltip-arrow-top#{$prefix}tooltip-image #{$prefix}tooltip-arrow,
-#{$prefix}tooltip-arrow-top#{$prefix}tooltip-iframe #{$prefix}tooltip-arrow {
-    border-bottom-color: #fff;
+#{$prefix}tooltip-popup#{$prefix}tooltip-text #{$prefix}tooltip-arrow {
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, .3);
+    background: #1f2937;
 }
 
-#{$prefix}tooltip-arrow-bottom#{$prefix}tooltip-image #{$prefix}tooltip-arrow,
-#{$prefix}tooltip-arrow-bottom#{$prefix}tooltip-iframe #{$prefix}tooltip-arrow {
-    border-top-color: #fff;
+// 暗色主题适配
+[data-theme="dark"] #{$prefix}tooltip-popup:not(#{$prefix}tooltip-text),
+[data-theme="dark"] #{$prefix}tooltip-html-content,
+[data-theme="dark"] #{$prefix}tooltip-loading {
+    background: #1e293b;
+    color: #e2e8f0;
 }
 
-// Text tooltip arrow colors (dark background)
-#{$prefix}tooltip-arrow-top#{$prefix}tooltip-text #{$prefix}tooltip-arrow {
-    border-bottom-color: #1e1e1e;
-}
-
-#{$prefix}tooltip-arrow-bottom#{$prefix}tooltip-text #{$prefix}tooltip-arrow {
-    border-top-color: #1e1e1e;
-}
-
-// HTML/Html-selector tooltip arrow colors (white background)
-#{$prefix}tooltip-arrow-top#{$prefix}tooltip-html #{$prefix}tooltip-arrow,
-#{$prefix}tooltip-arrow-top#{$prefix}tooltip-html-selector #{$prefix}tooltip-arrow {
-    border-bottom-color: #fff;
-}
-
-#{$prefix}tooltip-arrow-bottom#{$prefix}tooltip-html #{$prefix}tooltip-arrow,
-#{$prefix}tooltip-arrow-bottom#{$prefix}tooltip-html-selector #{$prefix}tooltip-arrow {
-    border-top-color: #fff;
+[data-theme="dark"] #{$prefix}tooltip-popup#{$prefix}tooltip-image,
+[data-theme="dark"] #{$prefix}tooltip-popup#{$prefix}tooltip-iframe {
+    background: #1e293b;
 }
 
 // ★ 组合上下标容器：<<下标>^<上标>> → 上下标垂直堆叠、同级并列
@@ -1363,14 +1377,21 @@ hr.xf_editor-page-break {
     }
 }
 
-/* Text alignment */
+/* Text alignment — :<<:左:: / :>>:右:: / :><:中:: / :<>:两端:: */
 #{$prefix}text-align {
     display: block;
     margin: 0.5em 0;
 
-    &-left   { text-align: left !important; }
-    &-center { text-align: center !important; }
-    &-right  { text-align: right !important; }
+    &-left    { text-align: left !important; }
+    &-center  { text-align: center !important; }
+    &-right   { text-align: right !important; }
+    &-justify { text-align: justify !important; text-justify: inter-ideograph !important; }
+
+    &-inline {
+        display: inline-block;
+        width: 100%;
+        box-sizing: border-box;
+    }
 }
 
 /* Image resize in preview */

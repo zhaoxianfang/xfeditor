@@ -69,7 +69,7 @@
                 <li><strong>多列排版</strong>：<code>[[columns:N]]...[[/columns]]</code> 报纸式多栏布局</li>
                 <li><strong>栅格化布局</strong> <span class="badge badge-new">NEW</span>：<code>[[row]]...[[col:N]]...[[/row]]</code> Bootstrap 风格 10 栏栅格</li>
                 <li><strong>悬浮提示</strong>：文本/图片/iframe/HTML选择器/iframe:pre 五种类型悬浮提示</li>
-                <li><strong>文本对齐</strong>：Unicode 行内对齐，支持居中/左/右/两端</li>
+                <li><strong>文本对齐</strong>：<code>:&lt;&lt;:</code> 左对齐、<code>:&gt;&gt;:</code> 右对齐、<code>:&gt;&lt;:</code> 居中、<code>:&lt;&gt;:</code> 两端对齐，统一 <code>:::</code> 结束标记</li>
                 <li><strong>视频/附件</strong>：<code>[[video]]</code> 和 <code>[[file]]</code> 标签</li>
                 <li><strong>图片尺寸</strong>：<code>![alt](url)&lt;W,H&gt;</code> 语法 + 拖拽调整（精准追踪同图多次出现）</li>
                 <li><strong>草稿暂存</strong>：浏览器端自动保存，防止误刷新丢失内容</li>
@@ -133,7 +133,7 @@
 | 组件 | Tabs 标签页 | `tabs` | 七 |
 | 布局 | Columns 多列 / Grid 栅格 | `columns` / `grid` | 八 / 九 |
 | 交互 | Tooltip 悬浮提示 | `tooltip` | 十 |
-| 排版 | 文本对齐（居中/两端/右对齐） | `textAlign` | 十一 |
+| 排版 | 文本对齐（左/右/居中/两端对齐） | `textAlign` | 十一 |
 | 文字 | 拼音标注、上标、下标、组合上下标、字体大小 | 见各章 | 十二 / 二十四 / 二十五 |
 | 公式 | KaTeX 行内与块级公式 | `tex` | 十三 |
 | 图表 | 流程图、时序图 | `flowChart` / `sequenceDiagram` | 十四 / 十五 |
@@ -1088,24 +1088,26 @@ def merge(left, right):
 
 ## 十一、文本对齐 <span class="badge badge-new">NEW</span>
 
-使用 Unicode 行内对齐标记（工具栏按钮插入）：
+使用对齐标记（工具栏按钮或快捷键插入），开标记为两个冒号中间夹着对齐方向标记，结束标记统一为 `:::`：
 
-⁑欢迎使用 xfEditor — 开源在线 Markdown 编辑器⁑
+:<<: 欢迎使用 xfEditor — 开源在线 Markdown 编辑器 :::
 
-⁑⁖开源、简洁、强大，支持实时预览与扩展语法⁖⁑
+:>>: 版本号：v2.1.3 | 许可证：MIT :::
 
-⠪版本号：v2.1.3 | 许可证：MIT⠪
+:><: 开源、简洁、强大，支持实时预览与扩展语法 :::
+
+:<>: 两端对齐会让段落内除最后一行外的每一行都撑满容器宽度，适合排版说明性文字。这段示例文本用于演示两端对齐效果。 :::
 
 ### 标题中的对齐
 
-# ⁑一级标题居中⁑
+# :><: 一级标题居中 :::
 
-## ⠪二级标题右对齐⠪
+## :>>: 二级标题右对齐 :::
 
 ### 列表项中的对齐
 
-- ⁑列表项中的居中对齐⁑
-- ⠪列表项中的右对齐⠪
+- :><: 列表项中的居中对齐 :::
+- :>>: 列表项中的右对齐 :::
 
 ---
 
@@ -1534,7 +1536,7 @@ xfEditor 持续迭代，致力于为开发者和内容创作者提供最优秀�
                 flowChart           : true,             // 启用流程图 flow，默认 false
                 sequenceDiagram     : true,             // 启用时序图 seq，默认 false
                 pinyin              : true,             // 启用拼音标注 {文本|拼音}，默认 false
-                textAlign           : true,             // 启用 Unicode 文本对齐语法 ⁑居中⁑ ⠪右对齐⠪，默认 true
+                textAlign           : true,             // 启用文本对齐语法 :<<:左:: / :>>:右:: / :><:中:: / :<>:两端::，默认 true
                 tableEdit           : true,             // 启用表格行列插入/删除编辑，默认 true
                 imageResize         : true,             // 启用图片尺寸拖拽调整，默认 true
                 echarts             : true,             // 启用 ECharts 图表支持，默认 false

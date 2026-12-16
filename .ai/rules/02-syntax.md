@@ -60,7 +60,7 @@ ECharts 配置示例（树图支持 `theme: "dark"|"light"`、`height`、折叠�
 | `[[tabs]] [[tab:标题]]...[[/tab]] [[/tabs]]` | 标签页，支持嵌套 | `tabs: true` |
 | `[[row]] [[col:N]]...[[/col]] [[/row]]` | 10 栏栅格，`N` 为份数 | `grid: true` |
 | `[[page:A4]]...[[/page]]` | 纸张页面：A0–A8 / AN / LETTER / LEGAL，超出页高自动分页 | `pageBlock: true` |
-| `⁑居中⁑` / `⠪右对齐⠪` | Unicode 行内对齐 | `textAlign: true` |
+| `:<<: 内容 :::` / `:>>: 内容 :::` / `:><: 内容 :::` / `:<>: 内容 :::` | 文本对齐：左 / 右 / 居中 / 两端（justify）；结束标记统一 `:::`；块级（行首开标记 + 行尾闭标记，可跨行含 Markdown 块）与行内（标题/段落/列表项/表格单元格）均支持；不可嵌套；代码中的标记不解析 | `textAlign: true` |
 
 ## 五、文本增强
 
@@ -80,13 +80,14 @@ ECharts 配置示例（树图支持 `theme: "dark"|"light"`、`height`、折叠�
 
 | 写法 | 说明 |
 |------|------|
-| `[文本](tooltip:text:内容)` | 文本提示 |
-| `[文本](tooltip:image:url)<宽,高>` | 图片提示，按 `object-fit: contain` 缩放 |
-| `[文本](tooltip:iframe:url)<宽,高>` | 页面提示，仅允许 http(s) 且带 sandbox |
-| `[文本](tooltip:html:#id)` | DOM 元素提示 |
-| `[文本](tooltip:iframe:pre#id)` | 代码块内容提示 |
+| `[文本](tooltip:text:内容)` | 文本提示（内容含空格可用成对 `"..."` 包裹，引号会自动去除） |
+| `[文本](tooltip:image:url)<宽,高>` | 图片提示，按 `object-fit: contain` 缩放；支持相对路径 / http(s) / data:image 位图 base64 |
+| `[文本](tooltip:iframe:url)<宽,高>` | 页面提示；支持同源相对路径与 http(s)；禁止 javascript/vbscript/data/blob/file 等协议。同源页面不加 sandbox，跨域页面自动 `sandbox="allow-scripts"` |
+| `[文本](tooltip:html:#id)` | DOM 元素提示；选择器支持 `#id` / `.class` / `[attr]` / 标签与组合器（`>`、`+`、`~`、`,`、`*`），非法选择器降级为错误文本提示 |
+| `[文本](tooltip:iframe:pre#id)` / `pre.class` | 代码块内容提示（提取 pre 内代码经 Blob 渲染为独立页面） |
+| `![alt](url "tooltip:类型:内容")` | 图片自身带悬浮提示（与链接写法同构，不支持 `<w,h>`） |
 
-固定宽高时内容超出自动出现滚动条；image / iframe / html / html-selector 类型弹窗右上角有最大化与关闭按钮。
+交互：鼠标悬停显示 / 移出延迟隐藏；点击（触屏）切换显示；键盘 Tab 聚焦显示、Enter/Space 切换、Esc 关闭；弹窗内可停留互动，带方向箭头自动避让视口边缘，窗口缩放时自动重定位。固定宽高时 text / html 类内容自动出现滚动条；image / iframe / html / html-selector 类型弹窗右上角有最大化（还原）与关闭按钮（悬停渐显）。
 
 ## 七、字帖与教育
 

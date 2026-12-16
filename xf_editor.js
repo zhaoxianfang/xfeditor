@@ -1781,7 +1781,7 @@
             "|",
             { "page" : ["page-a3", "page-a4", "page-a5"] },
             "|",
-            { "align" : ["align-left", "align-center", "align-right"] },
+            { "align" : ["align-left", "align-center", "align-right", "align-justify"] },
             "|",
             "pinyin",
             "|",
@@ -1961,7 +1961,7 @@
         sequenceDiagram      : false,          // 启用时序图（仅支持 IE9+）
         previewCodeHighlight : true,           // 启用预览区代码高亮
         pinyin               : false,          // 启用拼音标注语法 {text | pinyin}
-        textAlign            : true,           // 启用文本对齐语法
+        textAlign            : true,           // 启用文本对齐语法（:<<:左对齐内容::: 等）
         tableEdit            : true,           // 启用表格行列插入/删除
         toolbarDropdown      : true,           // 启用工具栏下拉分组
         echarts              : false,          // 启用 Apache ECharts 图表支持
@@ -2042,6 +2042,7 @@
             "align-left"     : "fa-align-left",
             "align-center"   : "fa-align-center",
             "align-right"    : "fa-align-right",
+            "align-justify"  : "fa-align-justify",
             "table-edit"     : "fa-table",
             "insert"         : "fa-plus",
             "pinyin"         : "fa-language",
@@ -2126,6 +2127,7 @@
                 "align-left"     : "左对齐",
                 "align-center"   : "居中对齐",
                 "align-right"    : "右对齐",
+                "align-justify"  : "两端对齐",
                 "table-edit"     : "表格编辑",
                 insert           : "插入",
                 pinyin           : "拼音标注",
@@ -6438,9 +6440,8 @@
             // 与 regexs 中 superscript/subscript/supsub 保持一致，避免旧写法 ~...~ 误判
             r.supsub = /\^[\^]?[^\^\n\r]+\^[\^]?/.test(md) || /<<[^>\n]+>\^<[^>\n]+>>/.test(md);
 
-            // 文字对齐：Unicode 标记（⁑居中⁑ / ⁑⁖左对齐⁖⁑ / ⠪右对齐⠪）
-            // 历史实现误检 "->" / "<-"（从未支持的语法），导致使用了对齐语法时返回 false
-            r.textAlign = /⁑(⁖)?[^\n]+?(⁖)?⁑|⠪[^\n]+?⠪/.test(md);
+            // 文字对齐：:<<:左:: / :>>:右:: / :><:中:: / :<>:两端::
+            r.textAlign = /:(?:<<|>>|><|<>):/.test(md);
 
             // Badge 标签：%badge:...%
             r.badge = /%badge\s*:[^%]+%/.test(md);
@@ -7501,14 +7502,16 @@
             }
             // --- tooltip 悬浮提示 ---
             if (f.tooltip) {
-                c.push('.xf_editor-tooltip-trigger{border-bottom:1px dashed #2C7EEA;color:#2C7EEA;cursor:help;position:relative;display:inline;}.xf_editor-tooltip-trigger:focus{outline:2px solid #2C7EEA;outline-offset:2px;border-radius:2px;}');
-                c.push('.xf_editor-tooltip-popup{position:fixed;z-index:99999;background:#fff;color:#333;padding:0;margin:0;border-radius:8px;font-size:13px;line-height:1.5;max-width:320px;word-wrap:break-word;display:none;opacity:0;transition:opacity 0.2s;pointer-events:auto;box-shadow:0 4px 20px rgba(0,0,0,0.2);}.xf_editor-tooltip-popup.show{opacity:1;}');
-                c.push('.xf_editor-tooltip-popup.xf_editor-tooltip-text{background:#1e1e1e;color:#d4d4d4;}.xf_editor-tooltip-text-content{white-space:pre-wrap;background:#1e1e1e;color:#d4d4d4;padding:10px 16px;border-radius:8px;display:inline-block;}');
-                c.push('.xf_editor-tooltip-arrow{position:absolute;left:50%;margin-left:-8px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;z-index:10000;}.xf_editor-tooltip-arrow-bottom .xf_editor-tooltip-arrow{top:100%;border-top:7px solid #1e1e1e;}.xf_editor-tooltip-arrow-top .xf_editor-tooltip-arrow{bottom:100%;border-bottom:7px solid #1e1e1e;}');
-                c.push('.xf_editor-tooltip-popup.xf_editor-tooltip-image,.xf_editor-tooltip-popup.xf_editor-tooltip-iframe{padding:0;margin:0;max-width:90vw;background:#fff;border:none;pointer-events:auto;min-width:100px;min-height:60px;}.xf_editor-tooltip-popup.xf_editor-tooltip-image img{display:block;max-width:340px;max-height:220px;width:auto;height:auto;border-radius:4px;object-fit:contain;}.xf_editor-tooltip-popup.xf_editor-tooltip-iframe iframe{display:block;width:340px;height:210px;border-radius:4px;background:#fff;}');
-                c.push('.xf_editor-tooltip-arrow-top.xf_editor-tooltip-image .xf_editor-tooltip-arrow,.xf_editor-tooltip-arrow-top.xf_editor-tooltip-iframe .xf_editor-tooltip-arrow{border-bottom-color:#fff;}.xf_editor-tooltip-arrow-bottom.xf_editor-tooltip-image .xf_editor-tooltip-arrow,.xf_editor-tooltip-arrow-bottom.xf_editor-tooltip-iframe .xf_editor-tooltip-arrow{border-top-color:#fff;}.xf_editor-tooltip-arrow-top.xf_editor-tooltip-text .xf_editor-tooltip-arrow{border-bottom-color:#1e1e1e;}.xf_editor-tooltip-arrow-bottom.xf_editor-tooltip-text .xf_editor-tooltip-arrow{border-top-color:#1e1e1e;}');
-                c.push('.xf_editor-tooltip-popup.xf_editor-tooltip-html,.xf_editor-tooltip-popup.xf_editor-tooltip-html-selector{max-width:420px;max-height:360px;overflow-y:auto;overflow-x:hidden;background:#fff;color:#333;padding:0;margin:0;pointer-events:auto;}.xf_editor-tooltip-html-content{overflow-wrap:break-word;background:#fff;color:#333;padding:0;margin:0;}.xf_editor-tooltip-html-content img{max-width:100%;height:auto;}.xf_editor-tooltip-html-content table{font-size:12px;border-collapse:collapse;width:100%;}.xf_editor-tooltip-html-content table th,.xf_editor-tooltip-html-content table td{border:1px solid rgba(0,0,0,0.15);padding:4px 8px;}.xf_editor-tooltip-html-content table th{background:rgba(0,0,0,0.05);}.xf_editor-tooltip-html-content a{color:#2C7EEA;}.xf_editor-tooltip-html-content code{background:rgba(0,0,0,0.06);padding:1px 5px;border-radius:3px;font-size:12px;color:#d63384;}.xf_editor-tooltip-html-content pre{background:rgba(0,0,0,0.04);padding:8px;border-radius:4px;overflow-x:auto;font-size:12px;}.xf_editor-tooltip-html-content ul,.xf_editor-tooltip-html-content ol{padding-left:20px;}.xf_editor-tooltip-html-content hr{border-color:rgba(0,0,0,0.15);}.xf_editor-tooltip-html-content blockquote{border-left:3px solid rgba(0,0,0,0.2);padding-left:10px;margin:4px 0;color:rgba(0,0,0,0.65);}.xf_editor-tooltip-loading{display:flex;align-items:center;justify-content:center;padding:20px;color:#999;font-size:12px;background:#fff;}');
-                c.push('.xf_editor-tooltip-max-btn,.xf_editor-tooltip-close-btn{position:absolute;top:5px;z-index:10001;width:22px;height:22px;border:none;border-radius:3px;font-size:12px;line-height:22px;text-align:center;cursor:pointer;opacity:0.6;transition:opacity 0.15s;padding:0;color:#666;background:rgba(255,255,255,0.85);}.xf_editor-tooltip-max-btn:hover,.xf_editor-tooltip-close-btn:hover{opacity:1;}.xf_editor-tooltip-close-btn{right:5px;}.xf_editor-tooltip-max-btn{right:30px;font-size:14px;}.xf_editor-tooltip-close-btn:hover{background:#e74c3c;color:#fff;}.xf_editor-tooltip-max-btn:hover{background:#3498db;color:#fff;}');
+                c.push('.xf_editor-tooltip-trigger{border-bottom:1px dashed #2C7EEA;color:#2C7EEA;cursor:help;position:relative;display:inline;transition:color .15s,border-color .15s;}.xf_editor-tooltip-trigger:hover{color:#1a6fd6;border-bottom-color:#1a6fd6;}.xf_editor-tooltip-trigger:focus{outline:2px solid #2C7EEA;outline-offset:2px;border-radius:2px;}');
+                c.push('.xf_editor-tooltip-popup{position:fixed;z-index:99999;background:#fff;color:#333;padding:0;margin:0;border-radius:10px;font-size:13px;line-height:1.6;max-width:340px;word-wrap:break-word;display:none;opacity:0;transition:opacity .18s ease,transform .18s ease;transform:translateY(2px);pointer-events:auto;box-shadow:0 6px 24px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.08);will-change:opacity,transform;}.xf_editor-tooltip-popup.show{opacity:1;transform:translateY(0);}');
+                c.push('.xf_editor-tooltip-popup.xf_editor-tooltip-text{background:#1f2937;color:#e5e7eb;max-width:360px;box-shadow:0 8px 24px rgba(0,0,0,.28);}.xf_editor-tooltip-text-content{white-space:pre-wrap;background:#1f2937;color:#e5e7eb;padding:10px 14px;border-radius:10px;display:inline-block;font-size:13px;line-height:1.6;}');
+                c.push('.xf_editor-tooltip-arrow{position:absolute;left:50%;margin-left:-7px;width:14px;height:14px;z-index:10000;transform:rotate(45deg);border-radius:2px;background:inherit;box-shadow:2px 2px 4px rgba(15,23,42,.12);pointer-events:none;}.xf_editor-tooltip-arrow-top .xf_editor-tooltip-arrow{bottom:-6px;top:auto;}.xf_editor-tooltip-arrow-bottom .xf_editor-tooltip-arrow{top:-6px;bottom:auto;}');
+                c.push('.xf_editor-tooltip-popup.xf_editor-tooltip-text .xf_editor-tooltip-arrow{box-shadow:2px 2px 6px rgba(0,0,0,.3);background:#1f2937;}');
+                c.push('.xf_editor-tooltip-popup.xf_editor-tooltip-image,.xf_editor-tooltip-popup.xf_editor-tooltip-iframe{padding:0;margin:0;max-width:90vw;background:#fff;border:none;pointer-events:auto;min-width:100px;min-height:60px;overflow:visible;}.xf_editor-tooltip-popup.xf_editor-tooltip-image img{display:block;max-width:340px;max-height:220px;width:auto;height:auto;border-radius:10px;object-fit:contain;background:#fff;}.xf_editor-tooltip-popup.xf_editor-tooltip-iframe iframe{display:block;width:340px;height:210px;border-radius:10px;background:#fff;border:0;}');
+                c.push('.xf_editor-tooltip-popup.xf_editor-tooltip-html,.xf_editor-tooltip-popup.xf_editor-tooltip-html-selector{max-width:420px;max-height:360px;overflow-y:auto;overflow-x:hidden;background:#fff;color:#333;padding:0;margin:0;pointer-events:auto;}.xf_editor-tooltip-html-content{overflow-wrap:break-word;background:#fff;color:#333;padding:0;margin:0;}.xf_editor-tooltip-html-content img{max-width:100%;height:auto;}.xf_editor-tooltip-html-content table{font-size:12px;border-collapse:collapse;width:100%;}.xf_editor-tooltip-html-content table th,.xf_editor-tooltip-html-content table td{border:1px solid rgba(0,0,0,0.15);padding:4px 8px;}.xf_editor-tooltip-html-content table th{background:rgba(0,0,0,0.05);}.xf_editor-tooltip-html-content a{color:#2C7EEA;}.xf_editor-tooltip-html-content code{background:rgba(0,0,0,0.06);padding:1px 5px;border-radius:3px;font-size:12px;color:#d63384;}.xf_editor-tooltip-html-content pre{background:rgba(0,0,0,0.04);padding:8px;border-radius:4px;overflow-x:auto;font-size:12px;}.xf_editor-tooltip-html-content ul,.xf_editor-tooltip-html-content ol{padding-left:20px;}.xf_editor-tooltip-html-content hr{border-color:rgba(0,0,0,0.15);}.xf_editor-tooltip-html-content blockquote{border-left:3px solid rgba(0,0,0,0.2);padding-left:10px;margin:4px 0;color:rgba(0,0,0,0.65);}');
+                c.push('.xf_editor-tooltip-loading{display:flex;align-items:center;justify-content:center;padding:20px;color:#94a3b8;font-size:12px;background:#fff;}');
+                c.push('.xf_editor-tooltip-max-btn,.xf_editor-tooltip-close-btn{position:absolute;top:6px;z-index:10001;width:24px;height:24px;border:none;border-radius:6px;font-size:13px;line-height:24px;text-align:center;cursor:pointer;opacity:0;transition:opacity .15s,background .15s,color .15s;padding:0;color:#475569;background:rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(15,23,42,.16);}.xf_editor-tooltip-popup:hover .xf_editor-tooltip-max-btn,.xf_editor-tooltip-popup:hover .xf_editor-tooltip-close-btn,.xf_editor-tooltip-popup:focus-within .xf_editor-tooltip-max-btn,.xf_editor-tooltip-popup:focus-within .xf_editor-tooltip-close-btn{opacity:1;}.xf_editor-tooltip-close-btn{right:6px;}.xf_editor-tooltip-max-btn{right:34px;font-size:14px;}.xf_editor-tooltip-close-btn:hover{background:#ef4444;color:#fff;}.xf_editor-tooltip-max-btn:hover{background:#3b82f6;color:#fff;}');
+                c.push('[data-theme="dark"] .xf_editor-tooltip-popup:not(.xf_editor-tooltip-text){background:#1e293b;color:#e2e8f0;}[data-theme="dark"] .xf_editor-tooltip-html-content,[data-theme="dark"] .xf_editor-tooltip-loading{background:#1e293b;color:#e2e8f0;}[data-theme="dark"] .xf_editor-tooltip-popup.xf_editor-tooltip-image,[data-theme="dark"] .xf_editor-tooltip-popup.xf_editor-tooltip-iframe{background:#1e293b;}');
             }
             // --- tabs 多标签 ---
             if (f.tabs) {
@@ -7569,7 +7572,7 @@
             c.push('.xfeditor-canvas-graffiti-title{display:block;width:100%;text-align:center;margin-top:6px;font-size:13px;color:#555;}');
             // --- textAlign 文字对齐 ---
             if (f.textAlign) {
-                c.push('.xf_editor-text-align{display:block;margin:0.5em 0;}.xf_editor-text-align-center{text-align:center!important;}.xf_editor-text-align-left{text-align:left!important;}.xf_editor-text-align-right{text-align:right!important;}');
+                c.push('.xf_editor-text-align{display:block;margin:0.5em 0;}.xf_editor-text-align-left{text-align:left!important;}.xf_editor-text-align-center{text-align:center!important;}.xf_editor-text-align-right{text-align:right!important;}.xf_editor-text-align-justify{text-align:justify!important;text-justify:inter-ideograph!important;}.xf_editor-text-align-inline{display:inline-block;width:100%;box-sizing:border-box;}.xf_editor-text-align-inline.xf_editor-text-align-left{text-align:left!important;}.xf_editor-text-align-inline.xf_editor-text-align-center{text-align:center!important;}.xf_editor-text-align-inline.xf_editor-text-align-right{text-align:right!important;}.xf_editor-text-align-inline.xf_editor-text-align-justify{text-align:justify!important;text-justify:inter-ideograph!important;}');
             }
             // --- badge 徽章标签 ---
             if (f.badge) {
@@ -8312,7 +8315,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('        if(tooltipWidth){istyle+="width:"+tooltipWidth+"px;max-width:"+tooltipWidth+"px;";}else{istyle+="max-width:340px;";}');
             s.push('        if(tooltipHeight){istyle+="height:"+tooltipHeight+"px;max-height:"+tooltipHeight+"px;";}else{istyle+="max-height:220px;";}');
             s.push('        if(tooltipWidth||tooltipHeight){istyle+="object-fit:contain;";}');
-            s.push('        htmlContent=\'<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><img src="\'+escapeAttrInline(tooltipContent)+\'" alt="" style="\'+istyle+\'" onload="this.previousElementSibling.style.display=\\\'none\\\';this.style.display=\\\'block\\\';" onerror="this.previousElementSibling.innerHTML=\\\'<span>图片加载失败</span>\\\';" />\';');
+            s.push('        htmlContent=\'<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><img src="\'+escapeAttrInline(tooltipContent)+\'" alt="" style="\'+istyle+\'" onload="var pv=this.previousElementSibling;if(pv){pv.style.display=\\\'none\\\';}this.style.display=\\\'block\\\';var t=this.closest&&this.closest(\\\'.xf_editor-tooltip-popup\\\');if(t&&t._xfReposition)t._xfReposition();" onerror="var pv=this.previousElementSibling;if(pv){pv.innerHTML=\\\'<span>图片加载失败</span>\\\';}var t=this.closest&&this.closest(\\\'.xf_editor-tooltip-popup\\\');if(t&&t._xfReposition)t._xfReposition();" />\';');
             s.push('      }else if(tooltipType==="iframe"){');
             s.push('        var fstyle="display:none;";');
             s.push('        if(tooltipWidth){fstyle+="width:"+tooltipWidth+"px;max-width:"+tooltipWidth+"px;";}else{fstyle+="width:340px;";}');
@@ -8343,12 +8346,17 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('              var langCls=preEl.className||"";');
             s.push('              // ★ 将原始代码构建为完整的独立 HTML 页面，确保 JS 和 CSS 能在 iframe 中正常执行');
             s.push('              _rawPreCode=buildIframeHTML(rawCode,langCls);');
-            s.push('              htmlContent=\'<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="about:blank" frameborder="0" style="\'+fstyle+\'" onload="this.previousElementSibling.style.display=\\\'none\\\';this.style.display=\\\'block\\\';"></iframe>\';');
+            s.push('              htmlContent=\'<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="about:blank" frameborder="0" style="\'+fstyle+\'" onload="var pv=this.previousElementSibling;if(pv){pv.style.display=\\\'none\\\';}this.style.display=\\\'block\\\';var t=this.closest&&this.closest(\\\'.xf_editor-tooltip-popup\\\');if(t&&t._xfReposition)t._xfReposition();"></iframe>\';');
             s.push('            }else{htmlContent=\'<div class="xf_editor-tooltip-loading"><span>Pre 元素不存在</span></div><iframe src="about:blank" frameborder="0" style="\'+fstyle+\'"></iframe>\';}');
             s.push('          }catch(ex){htmlContent=\'<div class="xf_editor-tooltip-loading"><span>加载失败</span></div><iframe src="about:blank" frameborder="0" style="\'+fstyle+\'"></iframe>\';}');
             s.push('        }else{');
-            s.push('          var iframeTarget=/^https?:\\/\\//i.test(tooltipContent||"")?tooltipContent:"about:blank";');
-            s.push('          htmlContent=\'<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="\'+escapeAttrInline(iframeTarget)+\'" sandbox="allow-scripts" referrerpolicy="no-referrer" frameborder="0" style="\'+fstyle+\'" onload="this.previousElementSibling.style.display=\\\'none\\\';this.style.display=\\\'block\\\';"></iframe>\';');
+            s.push('          var iframeTarget=String(tooltipContent||"").trim();');
+            s.push('          var iframeLow=iframeTarget.toLowerCase().replace(/[\\u0000-\\u0020\\u007f]+/g,"");');
+            s.push('          var iframeBad=!iframeTarget||/^(javascript|vbscript|mocha|livescript|blob|file|jar|about|chrome|resource|filesystem):/.test(iframeLow)||/^data:/.test(iframeLow)||(/^[a-zA-Z][a-zA-Z0-9+.\\-]*:/.test(iframeTarget)&&!/^https?:\\/\\//i.test(iframeTarget));');
+            s.push('          if(iframeBad)iframeTarget="about:blank";');
+            s.push('          var iframeSandboxAttr="";');
+            s.push('          if(iframeTarget!=="about:blank"){try{if(new URL(iframeTarget,_win.location.href).origin!==_win.location.origin)iframeSandboxAttr=\' sandbox="allow-scripts"\';}catch(oe){iframeSandboxAttr=\' sandbox="allow-scripts"\';}}else{iframeSandboxAttr=\' sandbox="allow-scripts"\';}');
+            s.push('          htmlContent=\'<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="\'+escapeAttrInline(iframeTarget)+\'"\'+iframeSandboxAttr+\' referrerpolicy="no-referrer" frameborder="0" style="\'+fstyle+\'" onload="var pv=this.previousElementSibling;if(pv){pv.style.display=\\\'none\\\';}this.style.display=\\\'block\\\';var t=this.closest&&this.closest(\\\'.xf_editor-tooltip-popup\\\');if(t&&t._xfReposition)t._xfReposition();"></iframe>\';');
             s.push('        }');
             s.push('      }else if(tooltipType==="html-selector"){');
             s.push('        htmlContent=\'<div class="xf_editor-tooltip-html-content">正在加载HTML内容...</div>\';');
@@ -8358,7 +8366,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('');
             s.push('      var popup=document.createElement("div");');
             s.push('      popup.className="xf_editor-tooltip-popup xf_editor-tooltip-"+tooltipType;');
-            s.push('      popup.innerHTML=htmlContent;');
+            s.push('      popup.innerHTML=htmlContent+\'<span class="xf_editor-tooltip-arrow" aria-hidden="true"></span>\';');
             s.push('      popup.style.display="none";');
             s.push('      popup.style.opacity="0";');
             s.push('');
@@ -8475,6 +8483,43 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('        popup.style.display="block";popup.style.visibility="hidden";popup.style.opacity="0";');
             s.push('        var tr=trigger.getBoundingClientRect();');
             s.push('        var pw=popup.offsetWidth,ph=popup.offsetHeight;');
+            s.push('        if(tooltipType==="image"||tooltipType==="iframe"){var ce=popup.querySelector("img,iframe");if((ce&&ce.style.display==="none")||pw<100||ph<50){pw=parseInt(tooltipWidth,10)||340;ph=parseInt(tooltipHeight,10)||(tooltipType==="iframe"?210:220);}}');
+            s.push('        var left=tr.left+(tr.width/2)-(pw/2);');
+            s.push('        var top=tr.top-ph-8;');
+            s.push('        var ww=_win.innerWidth,wh=_win.innerHeight;');
+            s.push('        if(left<10)left=10;');
+            s.push('        if(left+pw>ww-10)left=Math.max(10,ww-pw-10);');
+            s.push('        var below=false;');
+            s.push('        if(top<10){below=true;top=tr.bottom+8;if(top+ph>wh-10)top=Math.max(10,wh-ph-10);}');
+            s.push('        popup.style.left=left+"px";popup.style.top=top+"px";');
+            s.push('        rmCls(popup,"xf_editor-tooltip-arrow-top");rmCls(popup,"xf_editor-tooltip-arrow-bottom");');
+            s.push('        addCls(popup,below?"xf_editor-tooltip-arrow-top":"xf_editor-tooltip-arrow-bottom");');
+            s.push('        var ae=popup.querySelector(".xf_editor-tooltip-arrow");if(ae){var al=(tr.left+tr.width/2)-left;al=Math.max(14,Math.min(pw-14,al));ae.style.left=al+"px";ae.style.marginLeft="-7px";}');
+            s.push('        popup.style.display="block";popup.style.visibility="visible";');
+            s.push('        popup.offsetHeight;');
+            s.push('        popup.style.opacity="";addCls(popup,"show");');
+            s.push('      }');
+            // Hide tooltip
+            s.push('      function clearHideTimer(){if(trigger._tooltipTimer){clearTimeout(trigger._tooltipTimer);trigger._tooltipTimer=null;}}');
+            s.push('      function releaseBlob(){var bu=getAttr(popup,"data-blob-url");if(bu){try{(_win.URL||_win.webkitURL).revokeObjectURL(bu);}catch(ex){}rmAttr(popup,"data-blob-url");}}');
+            s.push('      function closeNow(){clearHideTimer();rmCls(popup,"show");popup.style.display="none";popup.style.visibility="hidden";releaseBlob();}');
+            s.push('      function hideTooltip(){');
+            s.push('        clearHideTimer();');
+            s.push('        trigger._tooltipTimer=setTimeout(function(){');
+            s.push('          rmCls(popup,"show");');
+            s.push('          releaseBlob();');
+            s.push('          setTimeout(function(){if(!hasCls(popup,"show")){popup.style.display="none";popup.style.visibility="hidden";}},220);');
+            s.push('        },200);');
+            s.push('      }');
+            // ★ 重新定位（图片/iframe 加载完成后调用；窗口缩放时也调用）
+            s.push('      function reposition(){');
+            s.push('        if(!hasCls(popup,"show"))return;');
+            s.push('        var tr=trigger.getBoundingClientRect();');
+            s.push('        var pw=popup.offsetWidth,ph=popup.offsetHeight;');
+            s.push('        if(tooltipType==="image"||tooltipType==="iframe"){');
+            s.push('          var ce=popup.querySelector("img,iframe");');
+            s.push('          if((ce&&ce.style.display==="none")||pw<100||ph<50){pw=parseInt(tooltipWidth,10)||340;ph=parseInt(tooltipHeight,10)||(tooltipType==="iframe"?210:220);}');
+            s.push('        }');
             s.push('        var left=tr.left+(tr.width/2)-(pw/2);');
             s.push('        var top=tr.top-ph-8;');
             s.push('        var ww=_win.innerWidth,wh=_win.innerHeight;');
@@ -8482,27 +8527,23 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('        if(left+pw>ww-10)left=Math.max(10,ww-pw-10);');
             s.push('        if(top<10){top=tr.bottom+8;if(top+ph>wh-10)top=Math.max(10,wh-ph-10);}');
             s.push('        popup.style.left=left+"px";popup.style.top=top+"px";');
-            s.push('        popup.style.display="block";popup.style.visibility="visible";');
-            s.push('        popup.offsetHeight;');
-            s.push('        popup.style.opacity="";addCls(popup,"show");');
             s.push('      }');
-            // Hide tooltip
-            s.push('      function hideTooltip(){');
-            s.push('        trigger._tooltipTimer=setTimeout(function(){');
-            s.push('          rmCls(popup,"show");');
-            s.push('          var bu=getAttr(popup,"data-blob-url");');
-            s.push('          if(bu){try{(_win.URL||_win.webkitURL).revokeObjectURL(bu);}catch(ex){}rmAttr(popup,"data-blob-url");}');
-            s.push('          setTimeout(function(){if(!hasCls(popup,"show"))popup.style.display="none";},220);');
-            s.push('        },200);');
-            s.push('      }');
+            s.push('      popup._xfReposition=reposition;');
             // Events
+            s.push('      var lastTouch=0;');
             s.push('      addEvt(trigger,"mouseenter",showTooltip);');
             s.push('      addEvt(trigger,"mouseleave",hideTooltip);');
-            s.push('      addEvt(trigger,"focus",showTooltip);');
+            s.push('      addEvt(trigger,"click",function(){if(!hasCls(popup,"show"))showTooltip();});');
+            s.push('      addEvt(trigger,"touchstart",function(){lastTouch=Date.now();});');
+            s.push('      addEvt(trigger,"touchend",function(e){if(Date.now()-lastTouch<700){if(e.preventDefault)e.preventDefault();if(hasCls(popup,"show"))closeNow();else showTooltip();}});');
+            s.push('      addEvt(trigger,"focus",function(){if(Date.now()-lastTouch<800)return;showTooltip();});');
             s.push('      addEvt(trigger,"blur",hideTooltip);');
-            s.push('      addEvt(popup,"mouseenter",function(){clearTimeout(trigger._tooltipTimer);});');
+            s.push('      addEvt(trigger,"keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeNow();else if(e.key==="Enter"||e.key===" "||e.keyCode===13||e.keyCode===32){if(e.preventDefault)e.preventDefault();if(hasCls(popup,"show"))closeNow();else showTooltip();}});');
+            s.push('      addEvt(popup,"mouseenter",function(){clearHideTimer();});');
             s.push('      addEvt(popup,"mouseleave",hideTooltip);');
-            s.push('      addEvt(popup,"mousedown",function(){clearTimeout(trigger._tooltipTimer);});');
+            s.push('      addEvt(popup,"mousedown",function(){clearHideTimer();});');
+            s.push('      addEvt(popup,"keydown",function(e){if(e.key==="Escape"||e.keyCode===27)closeNow();});');
+            s.push('      setAttr(popup,"role","tooltip");');
             s.push('    })(triggers[i]);');
             s.push('  }');
             s.push('}');
@@ -8527,6 +8568,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             s.push('    try{inits[i].fn();}catch(e){if(_hasConsole)console.warn("[xfEditor] init \'"+inits[i].name+"\':",e.message);}');
             s.push('  }');
             s.push('}');
+            if (f.tooltip) {
+                s.push('addEvt(_win,"resize",function(){var ps=_doc.querySelectorAll("body > .xf_editor-tooltip-popup");for(var pi=0;pi<ps.length;pi++){var pp=ps[pi];if(hasCls(pp,"show")&&typeof pp._xfReposition==="function")pp._xfReposition();}});');
+            }
             s.push('');
             s.push('if(_doc.readyState==="loading"){_doc.addEventListener("DOMContentLoaded",initAll);}else{setTimeout(initAll,10);}');
             s.push('})();');
@@ -11997,43 +12041,41 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             this.showInfoDialog();
         },
         
-        "align-left" : function() {
+        /**
+         * 文本对齐通用插入逻辑：按开标记（:<<: / :>>: / :><: / :<>:）包裹选区，
+         * 无选区时插入带示例文本的完整块，并把光标置于示例文本开头。
+         * @param {String} openMark 开标记（含冒号，如 ":<<:"）
+         * @param {String} defaultText 无选区时的示例文本
+         */
+        _insertTextAlign : function(openMark, defaultText) {
             var cm        = this.cm;
             var cursor    = cm.getCursor();
             var selection = cm.getSelection();
+            var closeMark = ":::";
 
             if (selection === "") {
-                cm.replaceSelection("⁑⁖左对齐内容⁖⁑");
-                cm.setCursor(cursor.line, cursor.ch + 3);
+                var snippet = openMark + " " + defaultText + " " + closeMark;
+                cm.replaceSelection(snippet);
+                cm.setCursor(cursor.line, cursor.ch + openMark.length + 1);
             } else {
-                cm.replaceSelection("⁑⁖" + selection + "⁖⁑");
+                cm.replaceSelection(openMark + " " + selection + " " + closeMark);
             }
+        },
+
+        "align-left" : function() {
+            xfEditor.toolbarHandlers._insertTextAlign.call(this, ":<<:", "左对齐内容");
         },
 
         "align-center" : function() {
-            var cm        = this.cm;
-            var cursor    = cm.getCursor();
-            var selection = cm.getSelection();
-
-            if (selection === "") {
-                cm.replaceSelection("⁑居中对齐内容⁑");
-                cm.setCursor(cursor.line, cursor.ch + 2);
-            } else {
-                cm.replaceSelection("⁑" + selection + "⁑");
-            }
+            xfEditor.toolbarHandlers._insertTextAlign.call(this, ":><:", "居中对齐内容");
         },
 
         "align-right" : function() {
-            var cm        = this.cm;
-            var cursor    = cm.getCursor();
-            var selection = cm.getSelection();
+            xfEditor.toolbarHandlers._insertTextAlign.call(this, ":>>:", "右对齐内容");
+        },
 
-            if (selection === "") {
-                cm.replaceSelection("⠪右对齐内容⠪");
-                cm.setCursor(cursor.line, cursor.ch + 2);
-            } else {
-                cm.replaceSelection("⠪" + selection + "⠪");
-            }
+        "align-justify" : function() {
+            xfEditor.toolbarHandlers._insertTextAlign.call(this, ":<>:", "两端对齐内容");
         },
 
         pinyin : function() {
@@ -12769,6 +12811,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         "Ctrl-Alt-L"       : "align-left",      // 左对齐
         "Ctrl-Alt-C"       : "align-center",    // 居中对齐
         "Ctrl-Alt-R"       : "align-right",     // 右对齐
+        "Ctrl-Alt-J"       : "align-justify",   // 两端对齐
         
         "Shift-Alt-C"      : function() {
             var cm        = this.cm;
@@ -12873,9 +12916,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         pageBreak     : /^\[[=]{8,}\]$/,
         // 支持 {text|pinyin}(!width:NNN) 可选的组级宽度参数
         pinyin        : /\{([^|{}]+)\s*\|\s*([^|{}]+)\}(?:\s*\(!width:(\d+)\))?/g,
-        unicodeAlignCenter : /⁑([\s\S]*?)⁑/g,
-        unicodeAlignLeft   : /⁑⁖([\s\S]*?)⁖⁑/g,
-        unicodeAlignRight  : /⠪([\s\S]*?)⠪/g,
+        // 文本对齐块/行内语法：开标记 :<<: / :>>: / :><: / :<>:，闭标记 :::
+        textAlignOpen : /:(<<|>>|><|<>):/g,
+        textAlignClose : /:::/g,
+        textAlignBlock : /:(<<|>>|><|<>):([\s\S]*?):::/g,
         imageSizeNew    : /!\[([^\]]*)\]\(([^)]+)\)<(\d+),\s*(\d+)>/g,
         copybookPinyin : /\[\[copybookPinyin\]\]/g,
         copybookPinyinEnd : /\[\[\/copybookPinyin\]\]/g,
@@ -13794,9 +13838,14 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
         // 例如 \[\[columns:3\]\] 将显示为普通文本 [[columns:3]]
         var escapePlaceholders = [];
         var escId = 0;
-        markdown = markdown.replace(/\\(\[\[|\]\])/g, function(match) {
+        markdown = markdown.replace(/\\(\[\[|\]\]|:::|:(?:<<|>>|><|<>):)/g, function(match) {
             var id = "xf_editor-esc-" + (++escId);
-            escapePlaceholders.push({ id: id, html: match.substring(1) }); // 去掉反斜杠
+            var literalText = match.substring(1); // 去掉反斜杠
+            // 对齐标记用 HTML 实体还原，避免还原后的文本被 postProcessInline 再次当成对齐语法解析
+            var escapedHtml = /^:/.test(literalText)
+                ? literalText.replace(/:/g, "&#58;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                : literalText;
+            escapePlaceholders.push({ id: id, html: escapedHtml });
             return "<!--" + id + "-->";
         });
 
@@ -14014,6 +14063,91 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 }
             }
             return blocks;
+        }
+
+        // ★ 处理文本对齐块级语法：:<<:内容::: / :>>:内容::: / :><:内容::: / :<>:内容:::
+        //   开标记需位于行首（允许 ≤3 个前导空格，避免强缩进代码块误判）；
+        //   内容允许跨多行并包含 Markdown 块（标题/列表/引用等），递归渲染后再包裹对齐容器。
+        //   行内（段落/标题/列表项/表格单元格中的短用法）由 postProcessInline 处理。
+        if (options.textAlign !== false) {
+            var textAlignClassMap = { "<<": "left", ">>": "right", "><": "center", "<>": "justify" };
+            var textAlignBlocks = (function findTextAlignBlockRanges(text) {
+                var ranges = [];
+                if (!text || typeof text !== "string" || text.indexOf(":") < 0) return ranges;
+                // 块级判定：开标记位于行首（允许 ≤3 个前导空格），且配对的 ::: 位于行尾（其后到行尾仅空白）。
+                // 使用栈配对：
+                //   - 所有开标记（含行内）都入栈，行尾的 ::: 弹出栈顶最近的开标记；
+                //   - 仅当被弹出的开标记位于行首时，才记为一个块级对齐块；
+                //   - 未闭合的开标记留在栈中不影响后续块；嵌套块（外层内容递归预处理时再解析）。
+                var tokenRe = /:(<<|>>|><|<>):|:::/g;
+                var stack = [];
+                var tm;
+                while ((tm = tokenRe.exec(text)) !== null) {
+                    if (tm[1]) {
+                        // 开标记：判断是否位于行首
+                        var lineStartPos = text.lastIndexOf("\n", tm.index - 1) + 1;
+                        var leading = text.substring(lineStartPos, tm.index);
+                        var atLineStart = /^[ \t]{0,3}$/.test(leading);
+                        stack.push({
+                            start: tm.index,
+                            contentStart: tm.index + tm[0].length,
+                            align: tm[1],
+                            atLineStart: atLineStart
+                        });
+                    } else {
+                        // 闭标记 :::
+                        var closeIdx = tm.index;
+                        var tailEnd = closeIdx + 3;
+                        if (!stack.length) continue;
+                        var tailMatch = /^[ \t]*(?=\r?\n|$)/.exec(text.substring(tailEnd));
+                        if (!tailMatch) continue; // 闭标记后行内还有内容：行尾条件不成立，留待行内处理
+                        var opener = stack.pop();
+                        if (!opener.atLineStart) continue; // 行内开标记配对的块级不成立
+                        ranges.push({
+                            start  : opener.start,
+                            end    : tailEnd,
+                            align  : opener.align,
+                            content: text.substring(opener.contentStart, closeIdx)
+                        });
+                    }
+                }
+                if (ranges.length <= 1) return ranges;
+                // 只渲染最外层块（嵌套的内层块在递归预处理中被解析）
+                ranges.sort(function (ra, rb) { return ra.start - rb.start; });
+                var outer = [];
+                var lastEnd = -1;
+                for (var rix = 0; rix < ranges.length; rix++) {
+                    if (ranges[rix].start >= lastEnd) {
+                        outer.push(ranges[rix]);
+                        lastEnd = ranges[rix].end;
+                    } else if (ranges[rix].end > lastEnd) {
+                        outer.push(ranges[rix]);
+                        lastEnd = ranges[rix].end;
+                    }
+                }
+                return outer;
+            })(markdown);
+
+            for (var tai = textAlignBlocks.length - 1; tai >= 0; tai--) {
+                var taBlock = textAlignBlocks[tai];
+                if (!taBlock) continue;
+                try {
+                    var taMarkedOptions = createMarkedOptions(options, true);
+                    // 恢复内容中的代码占位符后递归预处理（支持内部 tabs/columns/列表/标题等）
+                    var taContent = restoreCodeBlocks(taBlock.content.trim(), codeProtection.placeholders);
+                    var taPre = xfEditor.preprocessMarkdownBlocks(taContent, options);
+                    var taContentHtml = xfEditor.marked(taPre.markdown, taMarkedOptions);
+                    taContentHtml = xfEditor.restorePlaceholders(taContentHtml, taPre.placeholders);
+                    var taClass = textAlignClassMap[taBlock.align] || "left";
+                    var taHtml = '<div class="xf_editor-text-align xf_editor-text-align-' + taClass + '">' + taContentHtml + '</div>';
+                    var taPlaceholder = addPlaceholder(taHtml);
+                    markdown = markdown.substring(0, taBlock.start) + taPlaceholder + markdown.substring(taBlock.end);
+                } catch (taErr) {
+                    if (typeof console !== "undefined" && console.warn) {
+                        console.warn("[xfEditor] Text-align processing error:", taErr);
+                    }
+                }
+            }
         }
 
         // 处理标签页语法：[[tabs]]...[[/tabs]]（支持嵌套）
@@ -15721,15 +15855,29 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             
             text = this.pinyin(text);
             
+            // ★ 文本对齐行内语法：:<<:内容::: 左对齐 / :>>:内容::: 右对齐 / :><:内容::: 居中 / :<>:内容::: 两端对齐
+            //   单个块内跨多行的块级写法已由 preprocessMarkdownBlocks 预处理（支持内部 Markdown 块）；
+            //   此处处理位于段落 / 标题 / 列表项 / 表格单元格内的行内写法。
             if (settings.textAlign) {
-                text = text.replace(xfEditor.regexs.unicodeAlignCenter, function($0, $1) {
-                    return '<span class="xf_editor-text-align xf_editor-text-align-center" style="display:inline-block;width:100%;text-align:center;">' + $1 + '</span>';
+                // marked 会把 < > 转义为 &lt; &gt;（如 :<<: → :&lt;&lt;:），未转义/已转义两种形式都要匹配
+                // ★ 先保护 <code>/<pre> 区域，避免代码样例中的 :<<: ... ::: 被误转换
+                var taCodeGuards = [];
+                var taProtected = text.replace(/<(code|pre)\b[^>]*>[\s\S]*?<\/\1>/gi, function (codeSeg) {
+                    var guardId = "\u0003TAC" + (taCodeGuards.length) + "\u0003";
+                    taCodeGuards.push(codeSeg);
+                    return guardId;
                 });
-                text = text.replace(xfEditor.regexs.unicodeAlignLeft, function($0, $1) {
-                    return '<span class="xf_editor-text-align xf_editor-text-align-left" style="display:inline-block;width:100%;text-align:left;">' + $1 + '</span>';
+                taProtected = taProtected.replace(/(:&lt;&lt;:|:&gt;&gt;:|:&gt;&lt;:|:&lt;&gt;:|:<<:|:>>:|:><:|:<>:)([\s\S]*?):::/g, function($0, openMark, content) {
+                    var alignClassMap = {
+                        ":<<:" : "left", ":>>:" : "right", ":><:" : "center", ":<>:" : "justify",
+                        ":&lt;&lt;:" : "left", ":&gt;&gt;:" : "right", ":&gt;&lt;:" : "center", ":&lt;&gt;:" : "justify"
+                    };
+                    var alignClass = alignClassMap[openMark];
+                    if (!alignClass) return $0;
+                    return '<span class="xf_editor-text-align xf_editor-text-align-inline xf_editor-text-align-' + alignClass + '">' + content + '</span>';
                 });
-                text = text.replace(xfEditor.regexs.unicodeAlignRight, function($0, $1) {
-                    return '<span class="xf_editor-text-align xf_editor-text-align-right" style="display:inline-block;width:100%;text-align:right;">' + $1 + '</span>';
+                text = taProtected.replace(/\u0003TAC(\d+)\u0003/g, function (m, idx) {
+                    return taCodeGuards[parseInt(idx, 10)] || m;
                 });
             }
             
@@ -15815,36 +15963,43 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     }
                 }
                 
+                    // ★ 先识别 iframe:pre 变体：它是 iframe 的子语法，指向页面内 pre 代码块选择器，
+                //   不是 URL。旧正则 ^(text|image|iframe|html): 会先吃掉 "iframe:"，
+                //   把 "pre#id" 当成 iframe URL 交给协议白名单，导致内容被置空、悬浮窗永不生成。
+                var preTypeMatch = tooltipBody.match(/^iframe:(pre[#.][\s\S]+)$/i);
+                if (preTypeMatch) {
+                    tooltipType = "iframe";
+                    tooltipContent = preTypeMatch[1].trim();
+                } else {
                     var typeMatch = tooltipBody.match(/^(text|image|iframe|html):/);
-                if (typeMatch) {
-                    tooltipType = typeMatch[1];
-                    tooltipContent = tooltipBody.substring(typeMatch[0].length);
-                    
-                    if (tooltipType === "image" || tooltipType === "iframe") {
-                        // 图片和 iframe 类型：支持引号包围的 URL
-                        if (tooltipContent.match(/^["']/) && tooltipContent.match(/["']$/)) {
-                            tooltipContent = tooltipContent.replace(/^["']|["']$/g, '');
+                    if (typeMatch) {
+                        tooltipType = typeMatch[1];
+                        tooltipContent = tooltipBody.substring(typeMatch[0].length);
+
+                        // 所有类型都支持成对引号包裹（文档约定：文字含空格用引号包裹）
+                        if (tooltipContent.length >= 2 && tooltipContent.match(/^["']/) && tooltipContent.match(/["']$/) && tooltipContent.charAt(0) === tooltipContent.charAt(tooltipContent.length - 1)) {
+                            tooltipContent = tooltipContent.slice(1, -1);
                         }
-                    }
-                    // ★ tooltip image / iframe 类型 URL 协议白名单校验：
-                    //   image 仅允许 http(s) / 协议相对 / 相对路径 / data:image 位图 base64（拒绝 svg / text/html / javascript）
-                    //   iframe 运行时已限定 http(s)（已在构建 tooltipHtml 时兜底为 about:blank），此处同步剔除危险协议
-                    //   避免 data-tooltip 属性里残留可执行 URL，也防止含引号/尖括号的值破坏属性结构
-                    if (tooltipType === "image" || tooltipType === "iframe") {
-                        var rawTipUrl = String(tooltipContent || "").trim();
-                        var tipUrlLower = rawTipUrl.toLowerCase().replace(/[\u0000-\u0020\u007f]+/g, "");
-                        var tipUrlDangerous = /^(javascript|vbscript|mocha|livescript|blob|file|jar|about|chrome|resource|filesystem):/.test(tipUrlLower)
-                            || /^data:/.test(tipUrlLower) && !/^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-ms-bmp);base64,/.test(tipUrlLower);
-                        if (tooltipType === "iframe" && !/^https?:\/\//i.test(rawTipUrl) && !tipUrlDangerous) {
-                            // iframe 仅支持 http(s)，其他一律置空（运行时也会兜底 about:blank）
-                            tooltipContent = "";
-                        } else if (tipUrlDangerous) {
-                            tooltipContent = "";
-                        } else {
-                            tooltipContent = rawTipUrl;
+                        // ★ tooltip image / iframe 类型 URL 协议白名单校验：
+                        //   image 仅允许 http(s) / 协议相对 / 相对路径 / data:image 位图 base64（拒绝 svg / text/html / javascript）
+                        //   iframe 允许 http(s)、协议相对与相对路径（运行时以 about:blank 为基址安全解析），
+                        //   但拒绝 javascript/vbscript/data/blob/file 等可执行或本地协议
+                        //   避免 data-tooltip 属性里残留可执行 URL，也防止含引号/尖括号的值破坏属性结构
+                        if (tooltipType === "image" || tooltipType === "iframe") {
+                            var rawTipUrl = String(tooltipContent || "").trim();
+                            var tipUrlLower = rawTipUrl.toLowerCase().replace(/[\u0000-\u0020\u007f]+/g, "");
+                            var tipUrlDangerous = /^(javascript|vbscript|mocha|livescript|blob|file|jar|about|chrome|resource|filesystem):/.test(tipUrlLower)
+                                || /^data:/.test(tipUrlLower) && !/^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-ms-bmp);base64,/.test(tipUrlLower);
+                            // 相对路径/协议相对路径（./a.html、/a.html、a.html）?iframe 合法；
+                            // 仅有其它自定义 scheme（如 yoc://）时置空，防止把任意协议塞进 iframe
+                            var hasOtherScheme = /^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(rawTipUrl) && !/^https?:\/\//i.test(rawTipUrl);
+                            if (tipUrlDangerous || (tooltipType === "iframe" && hasOtherScheme)) {
+                                tooltipContent = "";
+                            } else {
+                                tooltipContent = rawTipUrl;
+                            }
                         }
-                    }
-                    if (tooltipType === "html") {
+                        if (tooltipType === "html") {
                         // HTML 类型：仅支持CSS选择器格式
                         var selector = tooltipContent;
                         
@@ -15853,8 +16008,9 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                             selector = selector.replace(/^["']|["']$/g, '');
                         }
                         
-                        // 验证选择器格式（必须是以#、.、[开头的有效CSS选择器）
-                        if (selector.match(/^[.#\[][a-zA-Z0-9\-_\[\]="'#\.:\s]*$/)) {
+                        // 验证选择器：允许常见 CSS 选择器（#id/.class/[attr]/标签/组合器/逗号），
+                        // 以字符白名单先拦截注入字符，再用 querySelector 判定语法合法性
+                        if (/^[a-zA-Z*.#\[][a-zA-Z0-9\-_\[\]="'#\.:\s>+~,*]*$/.test(selector) && xfEditor._isValidCssSelector(selector)) {
                             // 构建属性字符串 - 使用 html-selector 类型
                             var attrs = 'data-tooltip="' + xfEditor.escapeHtml(selector) + '" data-tooltip-type="html-selector"';
                             if (tooltipWidth) attrs += ' data-tooltip-width="' + tooltipWidth + '"';
@@ -15866,9 +16022,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                             var errAttrs = 'data-tooltip="无效选择器:' + xfEditor.escapeHtml(tooltipContent) + '" data-tooltip-type="text"';
                             return '<span class="xf_editor-tooltip-trigger" ' + errAttrs + ' tabindex="0">' + text + '</span>';
                         }
+                        }
                     }
                 }
-                
+
                     var attrs = 'data-tooltip="' + xfEditor.escapeHtml(tooltipContent) + '" data-tooltip-type="' + xfEditor.escapeHtml(tooltipType) + '"';
                 if (tooltipWidth) attrs += ' data-tooltip-width="' + tooltipWidth + '"';
                 if (tooltipHeight) attrs += ' data-tooltip-height="' + tooltipHeight + '"';
@@ -16014,22 +16171,64 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             var tooltipAttr = "";
             
             // 新版建议使用：[![alt](url)](tooltip:type:content)<w,h>
+            // 也支持在图片 title 中写 tooltip：![alt](url "tooltip:type:content")
             if (settings.tooltip && title && title.indexOf("tooltip:") === 0) {
                 var imgTooltipBody = title.substring(8);
                 var imgTooltipType = "text";
                 var imgTooltipContent = imgTooltipBody;
-                var imgTypeMatch = imgTooltipBody.match(/^(text|image|iframe|html):/);
-                if (imgTypeMatch) {
-                    imgTooltipType = imgTypeMatch[1];
-                    imgTooltipContent = imgTooltipBody.substring(imgTypeMatch[0].length);
-                    
-                    // 处理引号包围的内容
-                    if ((imgTooltipType === "image" || imgTooltipType === "iframe") && 
-                        imgTooltipContent.match(/^["']/) && imgTooltipContent.match(/["']$/)) {
-                        imgTooltipContent = imgTooltipContent.replace(/^["']|["']$/g, '');
+                var imgTooltipWidth = "";
+                var imgTooltipHeight = "";
+                // 与 link 渲染器一致：title 末尾可带尺寸 <w,h>（语法 [text](tooltip:...)<w,h> 预处理后落入此处）
+                var imgSizeMatch = imgTooltipBody.match(/^(.*?)\s*"<\s*(\d+)\s*,\s*(\d+)\s*>"/);
+                if (imgSizeMatch) {
+                    imgTooltipBody = imgSizeMatch[1];
+                    imgTooltipWidth = imgSizeMatch[2];
+                    imgTooltipHeight = imgSizeMatch[3];
+                }
+                // ★ 先识别 iframe:pre 变体（详见 link 渲染器说明）
+                var imgPreMatch = imgTooltipBody.match(/^iframe:(pre[#.][\s\S]+)$/i);
+                if (imgPreMatch) {
+                    imgTooltipType = "iframe";
+                    imgTooltipContent = imgPreMatch[1].trim();
+                } else {
+                    var imgTypeMatch = imgTooltipBody.match(/^(text|image|iframe|html):/);
+                    if (imgTypeMatch) {
+                        imgTooltipType = imgTypeMatch[1];
+                        imgTooltipContent = imgTooltipBody.substring(imgTypeMatch[0].length);
+                        // 处理引号包围的内容（所有类型一致）
+                        if (imgTooltipContent.length >= 2 && imgTooltipContent.match(/^["']/) && imgTooltipContent.match(/["']$/) && imgTooltipContent.charAt(0) === imgTooltipContent.charAt(imgTooltipContent.length - 1)) {
+                            imgTooltipContent = imgTooltipContent.slice(1, -1);
+                        }
                     }
                 }
-                tooltipAttr = ' data-tooltip="' + xfEditor.escapeHtml(imgTooltipContent) + '" data-tooltip-type="' + xfEditor.escapeHtml(imgTooltipType) + '" class="xf_editor-tooltip-trigger"';
+                // ★ 与 link 渲染器保持一致：image/iframe 类型 URL 协议白名单校验
+                if (imgTooltipType === "image" || imgTooltipType === "iframe") {
+                    var rawImgTipUrl = String(imgTooltipContent || "").trim();
+                    var imgTipUrlLower = rawImgTipUrl.toLowerCase().replace(/[\u0000-\u0020\u007f]+/g, "");
+                    var imgTipUrlDangerous = /^(javascript|vbscript|mocha|livescript|blob|file|jar|about|chrome|resource|filesystem):/.test(imgTipUrlLower)
+                        || (/^data:/.test(imgTipUrlLower) && !/^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-ms-bmp);base64,/.test(imgTipUrlLower));
+                    var imgHasOtherScheme = /^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(rawImgTipUrl) && !/^https?:\/\//i.test(rawImgTipUrl);
+                    if (imgTipUrlDangerous || (imgTooltipType === "iframe" && imgHasOtherScheme)) {
+                        imgTooltipContent = "";
+                    } else {
+                        imgTooltipContent = rawImgTipUrl;
+                    }
+                }
+                if (imgTooltipType === "html") {
+                    // 与 link 渲染器一致：html 类型仅支持 CSS 选择器，转换为 html-selector
+                    var imgSelector = String(imgTooltipContent || "").trim();
+                    if (imgSelector.match(/^["']/) && imgSelector.match(/["']$/)) {
+                        imgSelector = imgSelector.replace(/^["']|["']$/g, '');
+                    }
+                    if (/^[a-zA-Z*.#\[][a-zA-Z0-9\-_\[\]="'#\.:\s>+~,*]*$/.test(imgSelector) && xfEditor._isValidCssSelector(imgSelector)) {
+                        imgTooltipType = "html-selector";
+                        imgTooltipContent = imgSelector;
+                    }
+                }
+                tooltipAttr = ' data-tooltip="' + xfEditor.escapeHtml(imgTooltipContent) + '" data-tooltip-type="' + xfEditor.escapeHtml(imgTooltipType) + '"';
+                if (imgTooltipWidth) tooltipAttr += ' data-tooltip-width="' + imgTooltipWidth + '"';
+                if (imgTooltipHeight) tooltipAttr += ' data-tooltip-height="' + imgTooltipHeight + '"';
+                tooltipAttr += ' class="xf_editor-tooltip-trigger" tabindex="0"';
                 out = "<img src=\"" + safeHref + "\" alt=\"" + safeText + "\"" + tooltipAttr;
                 title = "";
             }
@@ -16072,12 +16271,11 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             
             text = trim(text);
             
-            // 避免 TOC 中出现 ⁑居中对齐标题⁑ 或 ⠪右对齐标题⠪ 这样的原始语法标记
+            // 避免 TOC 中出现 :><:居中标题::: 这样的原始对齐语法标记
             var tocText = text
-                .replace(/⁑(⁖)?/g, "")          // 移除对齐开始标记（居中⁑、左⁑⁖）
-                .replace(/⁖⁑/g, "")             // 移除左对齐结束标记
-                .replace(/⠪/g, "")              // 移除右对齐标记
-                .replace(/~~/g, "")             // 移除删除线标记
+                .replace(/:(?:&lt;|&gt;|<|>){2}:/g, "")   // 移除对齐开始标记（含 marked 转义形式）
+                .replace(/:::/g, "")                       // 移除对齐结束标记
+                .replace(/~~/g, "")                        // 移除删除线标记
                 // ★ 标题含公式时，protectTeXSyntax 会把 ^ / \ 替换为内部占位符；
                 //   TOC 文案与锚点 slug 不应泄漏占位符字符串，这里还原为可读符号
                 .replace(/EDITORMDCARETPLACEHOLDER9E4B/g, "^")
@@ -17376,6 +17574,25 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
      * @param   {HTMLElement|XfDom} el  code 元素
      * @returns {string}                  解码后的原始代码文本
      */
+    /**
+     * 校验 CSS 选择器语法是否合法（不抛异常，不匹配任何元素也不算非法）。
+     * @param {String} selector
+     * @returns {Boolean}
+     */
+    xfEditor._isValidCssSelector = function(selector) {
+        if (!selector || typeof selector !== "string") return false;
+        try {
+            if (typeof document !== "undefined" && document.querySelector) {
+                document.querySelector(selector);
+                return true;
+            }
+            // 非浏览器环境（SSR/测试）退回宽松判定
+            return true;
+        } catch (selectorErr) {
+            return false;
+        }
+    };
+
     xfEditor.extractCodeText = function(el) {
         if (!el) return "";
         // 支持 XfDom 多元素集合 — 逐个提取后合并
@@ -17616,7 +17833,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 if (tooltipHeight) imgStyle += 'height:' + tooltipHeight + 'px;max-height:' + tooltipHeight + 'px;';
                 else imgStyle += 'max-height:220px;';
                 if (tooltipWidth || tooltipHeight) imgStyle += 'object-fit:contain;';
-                tooltipHtml = '<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><img src="' + xfEditor.escapeHtml(tooltipContent) + '" alt="" style="' + imgStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;});" onerror="var p=this.previousElementSibling;if(p){p.innerHTML=\'<span>图片加载失败</span>\';}" />';
+                tooltipHtml = '<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><img src="' + xfEditor.escapeHtml(tooltipContent) + '" alt="" style="' + imgStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;var tp=e.closest&&e.closest(\'.xf_editor-tooltip-popup\');if(tp&&typeof tp._xfReposition===\'function\'){tp._xfReposition();}});" onerror="var p=this.previousElementSibling;if(p){p.innerHTML=\'<span>图片加载失败</span>\';}var tp=this.closest&&this.closest(\'.xf_editor-tooltip-popup\');if(tp&&typeof tp._xfReposition===\'function\'){tp._xfReposition();}" />';
             } else if (tooltipType === "iframe") {
                 // 新增 iframe:pre 类型：提取页面中指定 pre 元素内容并以 iframe 展示
                 // 语法：[text](tooltip:iframe:pre#id) 或 [text](tooltip:iframe:pre.class)
@@ -17650,18 +17867,37 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 else iframeStyle += 'height:210px;';
                 if (isPreContent) {
                     // iframe:pre 类型：初始 src 留空，在 showTooltip 时动态注入 Blob URL
-                    tooltipHtml = '<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="about:blank" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;});"></iframe>';
+                    tooltipHtml = '<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="about:blank" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;var tp=e.closest&&e.closest(\'.xf_editor-tooltip-popup\');if(tp&&typeof tp._xfReposition===\'function\'){tp._xfReposition();}});"></iframe>';
                 } else if (tooltipContent && /^pre[#.][a-zA-Z_\-][\w\-]*$/.test(tooltipContent)) {
                     // pre 选择器模式匹配但 DOM 中未找到对应元素（如元素尚未渲染、选择器拼写错误等）
                     // 防御性处理：使用 about:blank 避免将 "pre.xxx" 当作相对 URL 发起 404 请求
                     console.warn('iframe:pre tooltip: 未找到 pre 元素 "' + tooltipContent + '"，请检查选择器是否正确。');
-                    tooltipHtml = '<div class="xf_editor-tooltip-loading" style="display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;"><span>Pre 元素不存在</span></div><iframe src="about:blank" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;});"></iframe>';
+                    tooltipHtml = '<div class="xf_editor-tooltip-loading" style="display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;"><span>Pre 元素不存在</span></div><iframe src="about:blank" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;var tp=e.closest&&e.closest(\'.xf_editor-tooltip-popup\');if(tp&&typeof tp._xfReposition===\'function\'){tp._xfReposition();}});"></iframe>';
                 } else {
-                    // ★ 外部 iframe 仅允许 http(s)，禁止 data:text/html 等可执行协议；
-                    //   sandbox 不授予 allow-same-origin，避免 iframe 脚本访问宿主页面 DOM。
-                    var iframeTarget = String(tooltipContent || "");
-                    if (!/^https?:\/\//i.test(iframeTarget)) iframeTarget = "about:blank";
-                    tooltipHtml = '<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="' + xfEditor.escapeHtml(iframeTarget) + '" sandbox="allow-scripts" referrerpolicy="no-referrer" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;});"></iframe>';
+                    // ★ 外部 iframe：
+                    //   - 允许 http(s)、协议相对(//host/...)与相对路径（./a.html、/a.html、a.html），
+                    //     相对路径相对宿主页面解析，兼容文档站常见的同源嵌入页面；
+                    //   - 禁止 javascript/vbscript/data/blob/file 等可执行或本地协议，以及其它自定义 scheme；
+                    //   - sandbox 不授予 allow-same-origin，避免 iframe 脚本访问宿主页面 DOM。
+                    var iframeTarget = String(tooltipContent || "").trim();
+                    var iframeTargetLower = iframeTarget.toLowerCase().replace(/[\u0000-\u0020\u007f]+/g, "");
+                    var iframeUnsafe = !iframeTarget
+                        || /^(javascript|vbscript|mocha|livescript|blob|file|jar|about|chrome|resource|filesystem):/.test(iframeTargetLower)
+                        || /^data:/.test(iframeTargetLower)
+                        || (/^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(iframeTarget) && !/^https?:\/\//i.test(iframeTarget));
+                    if (iframeUnsafe) iframeTarget = "about:blank";
+                    // ★ 沙箱策略：
+                    //   - 同源页面（相对路径 / 同源绝对 URL）：不加 sandbox —— 内容同属站点自身，允许其正常执行 XHR/存储/focus；
+                    //     （加 sandbox 会导致其内部 focus 被 Permissions Policy 拒绝并污染控制台）
+                    //   - 跨域页面 & about:blank：sandbox="allow-scripts"（不授予 same-origin），防止访问宿主页面 DOM。
+                    var iframeIsSameOrigin = false;
+                    if (iframeTarget && iframeTarget !== "about:blank") {
+                        try {
+                            iframeIsSameOrigin = (new URL(iframeTarget, window.location.href).origin === window.location.origin);
+                        } catch (originErr) { iframeIsSameOrigin = false; }
+                    }
+                    var iframeSandboxAttr = iframeIsSameOrigin ? "" : ' sandbox="allow-scripts"';
+                    tooltipHtml = '<div class="xf_editor-tooltip-loading"><span>加载中...</span></div><iframe src="' + xfEditor.escapeHtml(iframeTarget) + '"' + iframeSandboxAttr + ' referrerpolicy="no-referrer" frameborder="0" style="' + iframeStyle + '" onload="var p=this.previousElementSibling;if(p){p.style.display=\'none\';}this.style.display=\'\';var e=this;e.style.opacity=0;e.style.transition=\'opacity 200ms\';requestAnimationFrame(function(){e.style.opacity=1;var tp=e.closest&&e.closest(\'.xf_editor-tooltip-popup\');if(tp&&typeof tp._xfReposition===\'function\'){tp._xfReposition();}});"></iframe>';
                 }
             } else if (tooltipType === "html") {
                     // ★ 防护：将 HTML 内容转为纯文本后重新包裹，防止 XSS 注入
@@ -17674,7 +17910,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 tooltipHtml = '<div class="xf_editor-tooltip-text-content">' + xfEditor.escapeHtml(tooltipContent) + '</div>';
             }
             
-            var tooltip = dom('<div class="xf_editor-tooltip-popup xf_editor-tooltip-' + tooltipType + '">' + tooltipHtml + '</div>');
+            var tooltip = dom('<div class="xf_editor-tooltip-popup xf_editor-tooltip-' + tooltipType + '">' + tooltipHtml + '<span class="xf_editor-tooltip-arrow" aria-hidden="true"></span></div>');
             
             // iframe:pre 类型：存储原始代码内容，每次 hover 时动态创建 Blob URL
             if (isPreContent && _rawPreCode) {
@@ -17690,11 +17926,13 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 tooltip.css({height: tooltipHeight + "px", "max-height": tooltipHeight + "px"});
                 tooltip.find("img,iframe,div.xf_editor-tooltip-html-content,div.xf_editor-tooltip-text-content").css("max-height", tooltipHeight + "px");
             }
-            // 固定尺寸时自动溢出滚动
+            // 固定尺寸时自动溢出滚动（仅 text / html 类内容需要；image/iframe 自身即固定尺寸，滚动会裁掉箭头）
             if (tooltipWidth || tooltipHeight) {
                 var overflowX = tooltipWidth ? "auto" : "hidden";
                 var overflowY = tooltipHeight ? "auto" : "hidden";
-                tooltip.css({overflowX: overflowX, overflowY: overflowY});
+                if (tooltipType === "text" || tooltipType === "html" || tooltipType === "html-selector") {
+                    tooltip.css({overflowX: overflowX, overflowY: overflowY});
+                }
                 // 内容区也设置滚动
                 tooltip.find(".xf_editor-tooltip-text-content,.xf_editor-tooltip-html-content").css({
                     overflowY: tooltipHeight ? "auto" : "hidden",
@@ -17773,6 +18011,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         overflowY: "auto",
                         position: "fixed"
                     });
+                    tooltip.attr("data-maximized", "true");
                     
                     // 调整内部内容元素尺寸
                     tooltip.children("img,iframe,div.xf_editor-tooltip-html-content,div.xf_editor-tooltip-text-content,.xf_editor-tooltip-loading").css({
@@ -17817,6 +18056,7 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     }
                     
                     maxBtn.text("□").attr("title", "最大化");
+                    tooltip.removeAttr("data-maximized");
                     _isMaximized = false;
                 }
                 
@@ -17825,24 +18065,12 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
             });
             } // end if ($maxBtn)
             
-            // 关闭功能
+            // 关闭功能 —— 统一走 closeNow（无延迟立即隐藏并复位最大化状态）
             if (closeBtn) {
                 closeBtn.on("click", function(e) {
                     e.stopPropagation();
                     e.preventDefault();
-                    clearTimeout(trigger.data("tooltip-timer"));
-                    tooltip.removeClass("show");
-                    // 释放 Blob URL
-                    var blobUrl2 = tooltip.attr("data-blob-url");
-                    if (blobUrl2) {
-                        try { (window.URL || window.webkitURL).revokeObjectURL(blobUrl2); } catch(ex) {}
-                        tooltip.removeAttr("data-blob-url");
-                    }
-                    setTimeout(function() {
-                        if (!tooltip.hasClass("show")) {
-                            tooltip.css({ display: "none" });
-                        }
-                    }, 220);
+                    closeNow();
                 });
             }
             
@@ -17963,8 +18191,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                         } else {
                             tooltip.append('<div class="xf_editor-tooltip-html-content">' + cloneHtml + '</div>');
                         }
-                        tooltip.removeClass('xf_editor-tooltip-text xf_editor-tooltip-image xf_editor-tooltip-iframe xf_editor-tooltip-html');
-                        tooltip.addClass('xf_editor-tooltip-html');
+                        // ★ 保留 html-selector 类型类（样式按 html-selector 规则），仅补上 html 以兼容
+                        tooltip.addClass('xf_editor-tooltip-html-selector xf_editor-tooltip-html');
                     } else {
                         // 未找到元素，显示错误信息
                         if (typeof console !== "undefined" && console.warn) {
@@ -17981,8 +18209,8 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     }
                 }
                 
-                // 先临时显示以获取真实尺寸
-                tooltip.css({ display: "block", visibility: "hidden" });
+                // 先临时显示以获取真实尺寸（visibility hidden 避免布局抖动；显示时再恢复）
+                tooltip.css({ display: "block", visibility: "hidden", opacity: "" });
                 
                 // 使用 getBoundingClientRect() 获取 viewport-relative 坐标
                 // 空值防护：如果 trigger 元素已不存在于 DOM 中则直接返回
@@ -18019,8 +18247,10 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 if (left < 10) left = 10;
                 if (left + tooltipW > winW - 10) left = Math.max(10, winW - tooltipW - 10);
                 
+                var placedBelow = false;
                 if (top < 10) {
                     // 上方空间不足，显示在下方
+                    placedBelow = true;
                     top = triggerRect.bottom + 8;
                     if (top + tooltipH > winH - 10) {
                         top = Math.max(10, winH - tooltipH - 10);
@@ -18033,6 +18263,17 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                     display: "block",
                     visibility: "visible"
                 });
+                // ★ 箭头方向：显示在上方时箭头朝下，显示在下方时箭头朝上
+                tooltip.removeClass("xf_editor-tooltip-arrow-top xf_editor-tooltip-arrow-bottom");
+                tooltip.addClass(placedBelow ? "xf_editor-tooltip-arrow-top" : "xf_editor-tooltip-arrow-bottom");
+                // ★ 箭头水平位置与触发元素中心对齐（避免触发元素偏离中心时箭头错位）
+                var arrowEl = tooltip.children(".xf_editor-tooltip-arrow").first();
+                if (arrowEl.length && arrowEl[0]) {
+                    var arrowLeft = (triggerRect.left + triggerRect.width / 2) - left;
+                    arrowLeft = Math.max(14, Math.min(tooltipW - 14, arrowLeft));
+                    arrowEl[0].style.left = arrowLeft + "px";
+                    arrowEl[0].style.marginLeft = "-7px";
+                }
                 
                 // Force reflow so the CSS opacity transition fires
                 // eslint-disable-next-line no-unused-expressions
@@ -18041,69 +18282,171 @@ c.push('.xf_editor-html-preview pre code{display:block;max-width:100%;overflow-x
                 tooltip.addClass("show");
             };
 
-            /**
-             * 隐藏 tooltip —— 延迟后重置 opacity，然后隐藏元素
-             */
-            var hideTooltip = function() {
+            // （隐藏逻辑统一由下方 clearHideTimer/releaseBlob/closeNow/scheduleHide 提供）
+
+            // ★ 统一隐藏：清除定时器、释放 Blob URL、过渡结束后彻底隐藏
+            var clearHideTimer = function() {
+                var t = trigger.data("tooltip-timer");
+                if (t) { clearTimeout(t); trigger.data("tooltip-timer", null); }
+            };
+            var releaseBlob = function() {
+                var blobUrl = tooltip.attr("data-blob-url");
+                if (blobUrl) {
+                    try { (window.URL || window.webkitURL).revokeObjectURL(blobUrl); } catch(blobErr) {}
+                    tooltip.removeAttr("data-blob-url");
+                }
+            };
+            // 立即关闭（关闭按钮 / ESC）：无延迟、立即隐藏
+            var closeNow = function() {
+                clearHideTimer();
+                tooltip.removeClass("show").css({ display: "none", visibility: "hidden" });
+                releaseBlob();
+                // 关闭时恢复最大化前的尺寸，避免下次打开仍保持全屏
+                if (_isMaximized) {
+                    _isMaximized = false;
+                    tooltip.removeAttr("data-maximized");
+                    tooltip.css({
+                        width: _origCss.width || "",
+                        height: _origCss.height || "",
+                        maxWidth: _origCss.maxWidth || "",
+                        maxHeight: _origCss.maxHeight || "",
+                        minWidth: _origCss.minWidth || "",
+                        minHeight: _origCss.minHeight || "",
+                        left: _origCss.left || "",
+                        top: _origCss.top || "",
+                        position: _origCss.position || "",
+                        borderRadius: _origCss.borderRadius || "",
+                        overflowX: _origCss.overflowX || "",
+                        overflowY: _origCss.overflowY || ""
+                    });
+                    if (_origCss._innerStyles) {
+                        for (var si = 0; si < _origCss._innerStyles.length; si++) {
+                            var ist = _origCss._innerStyles[si];
+                            if (ist.el && ist.el.style) {
+                                ist.el.style.width = ist.width || "";
+                                ist.el.style.height = ist.height || "";
+                                ist.el.style.maxWidth = ist.maxWidth || "";
+                                ist.el.style.maxHeight = ist.maxHeight || "";
+                                ist.el.style.display = ist.display || "";
+                            }
+                        }
+                    }
+                    if (maxBtn) maxBtn.text("□").attr("title", "最大化");
+                }
+            };
+            // 延迟隐藏（鼠标移出、失焦）：留 200ms 让用户把鼠标移入 popup
+            var scheduleHide = function() {
+                clearHideTimer();
                 trigger.data("tooltip-timer", setTimeout(function() {
                     tooltip.removeClass("show");
-                    // 释放 iframe:pre 类型的 Blob URL，避免内存泄漏
-                    var blobUrl = tooltip.attr("data-blob-url");
-                    if (blobUrl) {
-                        try { (window.URL || window.webkitURL).revokeObjectURL(blobUrl); } catch(ex) {}
-                        tooltip.removeAttr("data-blob-url");
-                    }
-                    // 等待 CSS transition 完成后彻底隐藏
+                    releaseBlob();
                     setTimeout(function() {
-                        if (!tooltip.hasClass("show")) {
-                            tooltip.css({ display: "none" });
-                        }
+                        if (!tooltip.hasClass("show")) tooltip.css({ display: "none", visibility: "hidden" });
                     }, 220);
                 }, 200));
             };
 
-            // 绑定事件 — popup 与 trigger 之间平滑过渡，避免闪烁关闭
-            trigger.on("mouseenter", showTooltip).on("mouseleave", hideTooltip);
-            tooltip.on("mouseenter", function() {
-                // 鼠标从 trigger 移到 popup：取消隐藏定时器，popup 保持显示
-                clearTimeout(trigger.data("tooltip-timer"));
-            }).on("mouseleave", function() {
-                // 鼠标离开 popup：同样使用延迟隐藏，给用户回到 trigger 的机会
-                trigger.data("tooltip-timer", setTimeout(function() {
-                    tooltip.removeClass("show");
-                    // ★ 释放 iframe:pre 类型的 Blob URL，避免内存泄漏
-                    var blobUrl2 = tooltip.attr("data-blob-url");
-                    if (blobUrl2) {
-                        try { (window.URL || window.webkitURL).revokeObjectURL(blobUrl2); } catch(ex) {}
-                        tooltip.removeAttr("data-blob-url");
-                    }
-                    setTimeout(function() {
-                        if (!tooltip.hasClass("show")) {
-                            tooltip.css({ display: "none" });
-                        }
-                    }, 220);
-                }, 200));
-            });
-            // 点击 popup 内部链接或按钮时保持 popup 显示
-            tooltip.on("mousedown", function(e) {
-                clearTimeout(trigger.data("tooltip-timer"));
-            });
-            trigger.on("focus", showTooltip).on("blur", hideTooltip);
-            // ★ 键盘 ESC 关闭（鼠标悬停触发的弹窗也可用）
-            tooltip.on("keydown", function(e) {
-                if (e.key === "Escape" || e.keyCode === 27) {
-                    clearTimeout(trigger.data("tooltip-timer"));
-                    tooltip.removeClass("show").css("display", "none");
-                    var escBlob = tooltip.attr("data-blob-url");
-                    if (escBlob) {
-                        try { (window.URL || window.webkitURL).revokeObjectURL(escBlob); } catch (escErr) {}
-                        tooltip.removeAttr("data-blob-url");
+            // 重新定位（供图片加载完成 / 窗口缩放 / 内容变化后调用）
+            var reposition = function() {
+                if (!tooltip.hasClass("show") || !trigger[0]) return;
+                if (tooltip.attr("data-maximized") === "true") return;
+                var triggerRect = trigger[0].getBoundingClientRect();
+                var tooltipW = tooltip.outerWidth() || 0;
+                var tooltipH = tooltip.outerHeight() || 0;
+                if (tooltipType === "image" || tooltipType === "iframe") {
+                    var contentEl = tooltip[0] && tooltip[0].querySelector("img, iframe");
+                    var stillLoading = contentEl && contentEl.style.display === "none";
+                    if (stillLoading || tooltipW < 100 || tooltipH < 50) {
+                        tooltipW = tooltipWidth ? parseInt(tooltipWidth, 10) : 340;
+                        tooltipH = tooltipHeight ? parseInt(tooltipHeight, 10) : (tooltipType === "iframe" ? 210 : 220);
                     }
                 }
-            });
-            // ★ 语义：popup 声明为 tooltip 角色
-            tooltip.attr("role", "tooltip");
+                var left = triggerRect.left + (triggerRect.width / 2) - (tooltipW / 2);
+                var top  = triggerRect.top - tooltipH - 8;
+                var winW = window.innerWidth;
+                var winH = window.innerHeight;
+                if (left < 10) left = 10;
+                if (left + tooltipW > winW - 10) left = Math.max(10, winW - tooltipW - 10);
+                var placedBelow2 = false;
+                if (top < 10) {
+                    placedBelow2 = true;
+                    top = triggerRect.bottom + 8;
+                    if (top + tooltipH > winH - 10) top = Math.max(10, winH - tooltipH - 10);
+                }
+                tooltip.css({ left: left + "px", top: top + "px" });
+                tooltip.removeClass("xf_editor-tooltip-arrow-top xf_editor-tooltip-arrow-bottom");
+                tooltip.addClass(placedBelow2 ? "xf_editor-tooltip-arrow-top" : "xf_editor-tooltip-arrow-bottom");
+                var arrowEl2 = tooltip.children(".xf_editor-tooltip-arrow").first();
+                if (arrowEl2.length && arrowEl2[0]) {
+                    var arrowLeft2 = (triggerRect.left + triggerRect.width / 2) - left;
+                    arrowLeft2 = Math.max(14, Math.min(tooltipW - 14, arrowLeft2));
+                    arrowEl2[0].style.left = arrowLeft2 + "px";
+                    arrowEl2[0].style.marginLeft = "-7px";
+                }
+            };
+            // 记录在全局回调中以支持窗口尺寸变化时实时重定位
+            tooltip._xfReposition = reposition;
+            tooltip._xfTrigger = trigger;
+            // 仅注册一次全局 resize 监听（按实例一次）
+            if (!xfEditor.__tooltipResizeBound) {
+                xfEditor.__tooltipResizeBound = true;
+                dom(window).on("resize", function() {
+                    dom("body").children(".xf_editor-tooltip-popup").each(function() {
+                        var pop = dom(this);
+                        if (pop.hasClass("show") && typeof pop[0]._xfReposition === "function") {
+                            pop[0]._xfReposition();
+                        }
+                    });
+                });
+            }
 
+            // ★ 点击触发（触屏设备 & 鼠标点击）：切换显示/隐藏，避免只能在 hover 时可见
+            var lastTouchAt = 0;
+            var toggleByClick = function(e) {
+                if (tooltip.hasClass("show")) {
+                    // 点击触发器本身时若已显示：保持显示（不意外收起，避免鼠标 hover 后点击触发器关闭）
+                    return;
+                }
+                showTooltip();
+            };
+            // 绑定事件 — popup 与 trigger 之间平滑过渡，避免闪烁关闭
+            trigger.on("mouseenter", showTooltip).on("mouseleave", scheduleHide);
+            trigger.on("click", toggleByClick);
+            trigger.on("touchstart", function() { lastTouchAt = Date.now(); });
+            trigger.on("touchend", function(e) {
+                if (Date.now() - lastTouchAt < 700) {
+                    e.preventDefault();
+                    if (tooltip.hasClass("show")) closeNow(); else showTooltip();
+                }
+            });
+            tooltip.on("mouseenter", function() {
+                clearHideTimer();
+            }).on("mouseleave", scheduleHide);
+            tooltip.on("mousedown", function() {
+                clearHideTimer();
+            });
+            // 焦点：仅当由键盘 Tab 聚焦时展开（避免鼠标点击触发 focus 又触发 click 造成重复），
+            // 键盘聚焦也支持 ESC 关闭
+            trigger.on("focus", function() {
+                // 点击导致的 focus 不重复展开（已经有 click / mouseenter 处理）
+                if (Date.now() - lastTouchAt < 800) return;
+                showTooltip();
+            });
+            trigger.on("blur", scheduleHide);
+            trigger.on("keydown", function(e) {
+                if (e.key === "Escape" || e.keyCode === 27) {
+                    closeNow();
+                } else if (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32) {
+                    // ★ 键盘 Enter/Space 切换显示（无障碍：键盘用户也能查看提示）
+                    e.preventDefault();
+                    if (tooltip.hasClass("show")) closeNow(); else showTooltip();
+                }
+            });
+            // ★ 语义与 ARIA：popup 声明为 tooltip 角色；透明过渡期间不拦截鼠标
+            // 图标按钮是 <button>，键盘 Enter/Space 原生可触发 click
+            tooltip.attr("role", "tooltip");
+            // 透明过渡期间不拦截鼠标
+            tooltip.css({ visibility: "hidden" });
             trigger.attr("data-tooltip-initialized", "true");
         });
     };

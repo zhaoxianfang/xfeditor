@@ -119,7 +119,7 @@ xfEditor 支持 **40+ 种语法和功能**，远超标准 Markdown。以下为�
 | `[[row]]...[[col:N]]...[[/row]]` | 栅格化布局（Bootstrap 风格 10 栏） | `grid: true` |
 | `[[tabs]]...[[/tabs]]` | 标签页组件（支持嵌套） | `tabs: true` |
 | `[[page:A4]]...[[/page]]` | 纸张页面（A0-A8/LETTER） | `pageBlock: true` |
-| `⁑居中⁑` / `⠪右对齐⠪` | Unicode 行内对齐 | `textAlign: true` |
+| `:<<: 内容 :::` / `:>>: 内容 :::` / `:><: 内容 :::` / `:<>: 内容 :::` | 文本对齐（左/右/居中/两端），结束标记统一 `:::` | `textAlign: true` |
 
 ### 🛠 文本增强
 | 语法 | 说明 | 配置 |
@@ -412,7 +412,7 @@ editor.exportFile("文档", "markdown"); // 导出文件
 | `atLink` | `true` | @链接 |
 | `emailLink` | `true` | 邮件链接 |
 | `pinyin` | `false` | 拼音标注 |
-| `textAlign` | `true` | 行内对齐 |
+| `textAlign` | `true` | 文本对齐（`:<<:`/`:>>:`/`:><:`/`:<>:` 开标记 + `:::` 结束标记） |
 | `tableEdit` | `true` | 表格编辑 |
 | `echarts` | `false` | ECharts 图表 |
 | `tabs` | `true` | Tabs 标签页 |
@@ -770,15 +770,23 @@ $$
 {你好 | nǐ hǎo} {世界 | shì jiè}
 ```
 
-### 行内对齐 (`textAlign: true`)
+### 文本对齐 (`textAlign: true`)
 ```markdown
-⁑居中⁑  ⁑⁖左对齐⁖⁑  ⠪右对齐⠪
+:<<: 左对齐内容 :::
+:>>: 右对齐内容 :::
+:><: 居中对齐内容 :::
+:<>: 两端对齐内容 :::
 ```
+
+- 开标记为两个冒号中间夹着对齐方向标记（`<<` 左 / `>>` 右 / `><` 居中 / `<>` 两端），结束标记统一为 `:::`；
+- 支持块级（开标记在行首、闭标记在行尾，可跨多行并含 Markdown 块）与行内（标题/段落/列表项/表格单元格）；
+- 标记不可嵌套；缺少结束标记 `:::` 时按普通文本输出；代码块与行内代码中的标记不解析。
 
 **键盘快捷键：**
 - `Ctrl+Alt+L` - 左对齐
 - `Ctrl+Alt+C` - 居中对齐
 - `Ctrl+Alt+R` - 右对齐
+- `Ctrl+Alt+J` - 两端对齐
 
 ### 字帖 (`copybook: true`)
 

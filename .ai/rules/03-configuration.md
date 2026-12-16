@@ -113,7 +113,7 @@
 | `pageBreak` | `true` | 分页符 |
 | `atLink` / `emailLink` | `true` | @链接 / 邮箱链接 |
 | `pinyin` | `false` | 拼音标注 |
-| `textAlign` | `true` | 行内对齐 |
+| `textAlign` | `true` | 文本对齐（`:<<:`/`:>>:`/`:><:`/`:<>:` + `:::`） |
 | `tableEdit` | `true` | 表格行列编辑 |
 | `echarts` | `false` | ECharts 图表 |
 | `tabs` / `columns` / `grid` | `true` | 标签页 / 多栏 / 栅格 |

@@ -29,7 +29,7 @@
 
 ## Tooltip 安全
 
-- iframe 类型仅允许 http(s)，并启用 `sandbox`。
+- iframe 类型禁止 javascript/vbscript/data/blob/file 等协议，仅允许 http(s)、协议相对与同源相对路径；同源页面不启用 sandbox，跨域页面启用 `sandbox="allow-scripts"`（不授予 allow-same-origin）。
 - `html-selector` 类型对选择器做白名单校验，防止伪造 `data-tooltip-type` 在过滤后二次注入标签或属性。
 - 用户手写 SVG 一律按危险标签移除。
 
